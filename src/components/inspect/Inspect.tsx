@@ -1,15 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import {
-  createContext,
-  useContext,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { getCard, terms } from "../../lib/rules";
 import type { Card, GlossaryEntry } from "../../types/vault";
 import { FlagButton } from "../flags/Flags";
@@ -43,12 +35,15 @@ export function InspectProvider({ children, suffix = "" }: { children: ReactNode
 }
 
 function cardEntry(card: Card): GlossaryEntry {
+  const glossary = terms.get(card.name);
+  if (glossary?.id === card.id && glossary.kind === "keyword") return glossary;
   const kind = card.cardKind === "Weapon" ? "weapon" : card.cardKind === "Skill" ? "skill" : "item";
   return { id: card.id, name: card.name, kind, term: card.name, def: card.summary };
 }
 
-export function InspectChip(props: { entry: GlossaryEntry } | { card: Card }) {
+export function InspectChip(props: { entry: GlossaryEntry } | { card: Card; label?: string }) {
   const entry = "entry" in props ? props.entry : cardEntry(props.card);
+  const label = "card" in props ? (props.label ?? entry.term) : entry.term;
   const { inspection, show, id, suffix } = useContext(Inspect)!;
   const chipId = useId();
   const expanded = inspection?.trigger.id === chipId;
@@ -81,9 +76,9 @@ export function InspectChip(props: { entry: GlossaryEntry } | { card: Card }) {
           show({ entry, trigger, related });
         }}
       >
-        {entry.term}
+        {label}
       </button>
-      <span className={styles.print}>{entry.term}</span>
+      <span className={styles.print}>{label}</span>
     </>
   );
 }
@@ -193,7 +188,7 @@ function Inspector({ current }: { current: Inspection }) {
               if (event.changedTouches[0].clientY - touch.current > 60) show(null);
             }}
           >
-            INSPECT: {entry.kind.toUpperCase()}
+            INSPECT: {card.kind === "rule" && entry.kind === "item" ? "RULE" : entry.kind.toUpperCase()}
           </h2>
           <div className={styles.body}>
             {nested && <button onClick={() => show({ ...current, nested: undefined })}>[← BACK]</button>}
