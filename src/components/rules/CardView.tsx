@@ -1,49 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getCard, neighbors } from "@/lib/rules";
 import type { Card, CardId } from "@/types/vault";
-import { FlagButton } from "../flags/Flags";
-import { InspectProvider, RichRuleText } from "../inspect/Inspect";
+import { FlagStrip, useFlags } from "../flags/Flags";
+import { InlineInspector, InspectProvider, RichRuleText } from "../inspect/Inspect";
+import { TuiPane } from "../terminal/TuiPane";
 import styles from "./card.module.css";
 
-function subscribe(update: () => void) {
-  window.addEventListener("popstate", update);
-  return () => window.removeEventListener("popstate", update);
-}
-
-export function CardDetail({ id }: { id: CardId }) {
-  const suffix = useSyncExternalStore(
-    subscribe,
-    () => location.search,
-    () => "",
-  );
-  return (
-    <div className={styles.detail}>
-      <Link className={styles.back} href={"/rules" + suffix} data-print="hide">
-        [← BACK TO RESULTS]
-      </Link>
-      <CardView key={id} card={getCard(id)!} suffix={suffix} />
-    </div>
-  );
-}
-
-export function Badges({ card }: { card: Card }) {
-  return (
-    <span className={styles.tags}>
-      <span>[{(card.cardKind ?? "rule").toUpperCase()}]</span>
-      <span data-status={card.status}>[{card.status.toUpperCase()}]</span>
-      {card.priceStatus === "Provisional" && <span className={styles.warning}>[PRICE PROVISIONAL]</span>}
-    </span>
-  );
-}
-
 function CopyLink({ id }: { id: CardId }) {
-  const [label, setLabel] = useState("⧉ COPY LINK");
+  const [label, setLabel] = useState("COPY LINK");
   useEffect(() => {
-    if (label === "⧉ COPY LINK") return;
-    const timer = window.setTimeout(() => setLabel("⧉ COPY LINK"), 2000);
+    if (label === "COPY LINK") return;
+    const timer = window.setTimeout(() => setLabel("COPY LINK"), 2000);
     return () => window.clearTimeout(timer);
   }, [label]);
 
@@ -62,69 +32,101 @@ function CopyLink({ id }: { id: CardId }) {
   );
 }
 
-export function CardView({
-  card,
-  suffix,
-  preview = false,
-}: {
+type Props = {
   card: Card;
   suffix: string;
-  preview?: boolean;
-}) {
+  focused: boolean;
+  onFocus: () => void;
+  flagRef: React.RefObject<HTMLButtonElement | null>;
+};
+
+export function CardView({ card, suffix, focused, onFocus, flagRef }: Props) {
   const { previous, next } = neighbors(card);
   const catalogue = card.catalogueId && getCard(card.catalogueId);
-  const Title = preview ? "h2" : "h1";
-  const Heading = preview ? "h3" : "h2";
+  const reader = useRef<HTMLElement>(null);
+  const { queue, counts } = useFlags();
+  const [flagging, setFlagging] = useState(false);
+  const queued = queue.some((flag) => flag.cardId === card.id);
+  const count = counts[card.id];
+  const credit = card.profile.find((p) => p.field === "Credits");
   const link = (id: CardId) => `/rules/${id}${suffix}`;
+
+  useLayoutEffect(() => {
+    if (focused && reader.current && !reader.current.contains(document.activeElement)) {
+      reader.current.focus({ preventScroll: true });
+      if (matchMedia("(max-width: 1023px)").matches) reader.current.scrollIntoView();
+    }
+  }, [focused]);
+
+  function closeFlag() {
+    setFlagging(false);
+    flagRef.current?.focus({ preventScroll: true });
+  }
+
   return (
-    <InspectProvider suffix={suffix}>
-      <article className={styles.card}>
-        <div className={styles.crumb}>
-          RULES › {card.cardKind || card.bookSection} › <span>{card.id}</span>
-        </div>
-        <Title tabIndex={-1} className={styles.title}>
-          {card.name}
-        </Title>
-        <Badges card={card} />
-        <Heading className={styles.section}>SUMMARY</Heading>
-        <p className={styles.summary}>{card.summary}</p>
-        {/* M1 item ruleHtml starts with the full Field/Value profile, including
-            its glossary markup. Render that table once, with both section labels. */}
-        <Heading className={styles.section}>
-          {card.profile.length > 0 && (
-            <>
-              <span>PROFILE</span> /{" "}
-            </>
-          )}
-          <span>RULE TEXT</span>
-        </Heading>
-        <RichRuleText html={card.ruleHtml} owner={card.id} />
-        <div className={styles.related}>
-          <Heading className={styles.section}>RELATED</Heading>
-          {catalogue && <Link href={link(catalogue.id)}>CATALOGUE › {catalogue.name}</Link>}
-          {card.related.map(({ id, label }) => (
-            <Link key={id} href={link(id)}>
-              {id} · {label}
-            </Link>
-          ))}
-          <div className={styles.paging} data-print="hide">
+    <InspectProvider inline suffix={suffix}>
+      <TuiPane
+        title={`${card.id} ${card.name}`}
+        className={styles.reader}
+        ref={reader}
+        tabIndex={-1}
+        focused={focused}
+        onFocus={onFocus}
+        onPointerDown={onFocus}
+        right={
+          <button ref={flagRef} onClick={() => setFlagging(true)} aria-expanded={flagging}>
+            [g] flag{queued ? " ◌ queued" : count ? ` ● ${count}` : ""}
+          </button>
+        }
+        footer={flagging ? <FlagStrip card={card} close={closeFlag} /> : <InlineInspector />}
+      >
+        <article>
+          <div className={styles.meta}>
+            <span>
+              kind <b>{card.kind}</b>
+            </span>
+            <span>
+              cat <b>{card.category}</b>
+            </span>
+            <span>
+              status <b data-status={card.status}>● {card.status}</b>
+            </span>
+            {credit && (
+              <span>
+                cost <b>{credit.value}cr</b>
+              </span>
+            )}
+            {card.priceStatus && (
+              <span className={styles.warning}>price {card.priceStatus.toLowerCase()}</span>
+            )}
+          </div>
+          {!card.ruleText.startsWith(card.summary) && <p className={styles.summary}>{card.summary}</p>}
+          <RichRuleText html={card.ruleHtml} owner={card.id} />
+          <div className={styles.related}>
+            {catalogue && <Link href={link(catalogue.id)}>catalogue · {catalogue.name}</Link>}
+            {!!card.related.length && <span>related</span>}
+            {card.related.map(({ id, label }) => (
+              <Link key={id} href={link(id)}>
+                {id} {label}
+              </Link>
+            ))}
+          </div>
+          <div className={styles.related} data-print="hide">
             {previous && (
               <Link href={link(previous.id)} title={previous.name}>
-                [← PREV {previous.id}]
+                [← prev {previous.id}]
               </Link>
             )}
             {next && (
               <Link href={link(next.id)} title={next.name}>
-                [NEXT {next.id} →]
+                [next {next.id} →]
               </Link>
             )}
+            <CopyLink id={card.id} />
+            <Link href={"/rules" + suffix}>[index]</Link>
           </div>
-        </div>
-        <div className={styles.actions} data-print="hide">
-          <FlagButton card={card} />
-          <CopyLink id={card.id} />
-        </div>
-      </article>
+        </article>
+      </TuiPane>
     </InspectProvider>
   );
 }

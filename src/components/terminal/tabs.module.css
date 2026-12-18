@@ -28,7 +28,7 @@
   .tabs { font-size: var(--st-text-xs); }
   .tabs[aria-label="Battle"] {
     position: sticky;
-    top: calc(var(--st-topbar-height) + 25px);
+    top: 0;
     z-index: 1;
   }
   .tabs + div :is(button, a, input, summary) { scroll-margin-top: 145px; }

@@ -179,8 +179,7 @@ export function Roster({ print = false }: { print?: boolean }) {
       </Tabs>
       {!print && (
         <div className={styles.bar} data-print="hide">
-          <Link href="/">[F1] INTRO</Link>
-          <small>MILESTONE 3</small>
+          <Link href="/">[1] intro</Link>
         </div>
       )}
     </InspectProvider>

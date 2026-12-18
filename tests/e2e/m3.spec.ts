@@ -83,8 +83,8 @@ for (const [name, viewport] of [
 
     test("board, marker inspector, checklist and battle navigation", async ({ page }) => {
       await page.goto("/battle/setup");
-      await expect(page.locator("nav [aria-current]")).toContainText("BATTLE");
-      await expect(page.getByRole("banner")).toContainText("SYS://SETTLEMENTS/BATTLE/SETUP");
+      await expect(page.locator("nav [aria-current]")).toContainText("⁴battle");
+      await expect(page.getByRole("banner")).toContainText("settlements v0.7");
       const map = page.locator('img[src="/map.png"]');
       await expect.poll(() => map.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
       await page.getByRole("button", { name: "Enlarge board map" }).click();

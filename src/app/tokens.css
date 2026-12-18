@@ -1,121 +1,98 @@
 /* =====================================================================
-   Settlements Playtest Web App: design tokens
-   Direction: a literal vintage computer terminal (TUI), white phosphor.
-   Source of truth for values: /workspace/settlements/playtest-app-ux-spec.md §2
-   Contrast verified with WCAG 2.x relative luminance + APCA 0.1.9 (see spec §2.6).
+   Settlements Playtest Web App: Design Tokens (TUI v2)
+   Direction: Authentic tiled Linux TUI (abtop / btop / amdtop kanagawa-wave
+              & night-owl) with crisp off-white/white primary text.
+   Source of truth: /workspace/settlements/playtest-app-tui-v2-spec.md §1
+   Contrast verified: WCAG 2.2 relative luminance + APCA 0.1.9 (spec §1.3).
    ===================================================================== */
 
 :root {
-  /* ---- Surfaces ---- */
-  --st-surface-canvas: #050608;   /* page / terminal glass */
-  --st-surface-panel: #0A0C0F;    /* terminal window body */
-  --st-surface-raised: #12151B;   /* title bars, list headers, sheet headers */
-  --st-surface-input: #1A1E26;    /* text fields, command prompt field */
-  --st-surface-hover: #1C212A;    /* hover row */
-  --st-surface-inverse: #FFFFFF;  /* inverse-video selection bar */
-  --st-surface-inverse-hover: #E6E9EE;
-  --st-surface-scrim: rgba(0, 0, 0, 0.72); /* behind dialogs/sheets; no blur */
+  /* ---- Surfaces (near-pure black tiled panes) ---- */
+  --st-surface-canvas: #080808;       /* root viewport gap behind tiled panes */
+  --st-surface-pane: #0A0B0D;         /* tiled pane body */
+  --st-surface-raised: #101216;       /* table column headers, inspector sub-header, overlay body */
+  --st-surface-input: #101216;        /* inline filter & form inputs */
+  --st-surface-hover: #15181E;        /* subtle row hover */
+  --st-surface-select-coral: #26171B; /* active selected row tint (abtop/btop muted dark coral) */
+  --st-surface-select-slate: #17202B; /* secondary/blue-crew selected row tint */
+  --st-surface-bar-track: #1D2026;    /* unfilled segment of inline horizontal stat/progress bars */
+  --st-surface-inverse: #F0F0F0;      /* crisp inverse pill / active keycap when needed */
+  --st-surface-scrim: rgba(0, 0, 0, 0.78); /* behind TUI overlays; no blur */
 
-  /* ---- Text (white phosphor) ---- */
-  --st-text-primary: #FFFFFF;
-  --st-text-bright: #F4F4F5;      /* long rule prose, slightly softer than pure white */
-  --st-text-secondary: #C9CED6;   /* summaries, helper text */
-  --st-text-muted: #9AA1AB;       /* metadata, paths, key hints (still AA) */
-  --st-text-inverse: #000000;     /* text on inverse-video / filled accents */
-  --st-text-disabled: #6B7280;    /* disabled controls only (WCAG exempt) */
-  --st-text-link: #4DD8FF;
+  /* ---- Text (white / crisp off-white primary, restrained muted chrome) ---- */
+  --st-text-bright: #FFFFFF;          /* active pane title, selected row primary value */
+  --st-text-primary: #F0F0F0;         /* primary body, rule prose, fighter names, values */
+  --st-text-secondary: #C4C9D4;       /* summaries, descriptions, secondary columns */
+  --st-text-muted: #9299A8;           /* column headers, keybind labels, metadata (>=4.5:1 AA) */
+  --st-text-inverse: #080808;         /* text on inverse / filled accent chips */
+  --st-text-disabled: #5E6472;        /* disabled / offline controls only (WCAG exempt) */
 
-  /* ---- Accents (restrained) ---- */
-  --st-accent-amber: #FFB000;     /* alerts, Stress, warnings, PROVISIONAL/OPEN ITEM */
-  --st-accent-cyan: #4DD8FF;      /* links, interactive, popover chips, focus, prompts */
-  --st-accent-crimson: #FF6B7A;   /* wounds, Down, danger, destructive, errors */
-  --st-accent-emerald: #5FE39B;   /* ready, confirmed, saved, success */
-  --st-accent-steel: #7FB2FF;     /* informational / secondary accent */
+  /* ---- Accents (Kanagawa-Wave / Night-Owl restrained phosphor — zero neon) ---- */
+  --st-accent-sage: #87C38F;          /* OK, ready, saved, positive stat bar */
+  --st-accent-amber: #DCA561;         /* Stress, ALERT, warnings, provisional, mid stat bar */
+  --st-accent-steel: #7FB4CA;         /* interactive keywords, filter prompt, keybind keys, focus ring */
+  --st-accent-coral: #E46876;         /* active pane border, wounds, Down, danger, Red Crew, high bar */
+  --st-accent-blue: #7DA6E8;          /* Blue Crew, secondary informational highlight */
 
-  /* ---- Crews (always with the crew letter + name) ---- */
-  --st-crew-red: #FF6B7A;
-  --st-crew-blue: #7FB2FF;
+  /* ---- Crew semantic aliases (always paired with RED / BLUE label) ---- */
+  --st-crew-red: #E46876;
+  --st-crew-blue: #7DA6E8;
 
-  /* ---- Lines, focus, controls ---- */
-  --st-border-frame: #3A404A;     /* decorative box-drawing frames only */
-  --st-border-control: #7A828E;   /* inputs, buttons, checkboxes (>=3:1) */
-  --st-border-active: #4DD8FF;
-  --st-focus-ring: #4DD8FF;
-  --st-focus-ring-inverse: #000000;
-  --st-border-disabled: #3A404A;
+  /* ---- Borders & focus ---- */
+  --st-border-pane: #3A3D45;          /* 1px inactive tiled pane hairline (decorative layout frame) */
+  --st-border-rule: #262930;          /* 1px internal table / section divider */
+  --st-border-control: #6E7584;       /* interactive input / checkbox border (>=3:1 WCAG 1.4.11) */
+  --st-border-focus: #E46876;         /* active / focused tiled pane border (Kanagawa-Wave coral) */
+  --st-focus-ring: #7FB4CA;           /* keyboard :focus-visible outline (>=3:1) */
+  --st-focus-ring-inverse: #080808;
+  --st-border-disabled: #2A2D34;
 
-  /* ---- Typography: pure monospace ---- */
+  /* ---- Typography: ONE uniform compact monospace everywhere (no H1 escalation) ---- */
   --st-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
-  --st-font-display: "VT323", "JetBrains Mono", ui-monospace, monospace; /* wordmark + boot screen ONLY, >=32px */
   --st-weight-regular: 400;
   --st-weight-medium: 500;
   --st-weight-bold: 700;
 
-  --st-text-xs: 0.8125rem;  /* 13px: key hints, status line, metadata only */
-  --st-text-sm: 0.875rem;   /* 14px: labels, tags, table heads, breadcrumbs */
-  --st-text-md: 1rem;       /* 16px: body, rule prose, inputs, buttons */
-  --st-text-lg: 1.1875rem;  /* 19px: card titles, section heads */
-  --st-text-xl: 1.4375rem;  /* 23px: page titles (mobile) */
-  --st-text-2xl: 1.75rem;   /* 28px: page titles (desktop) */
-  --st-text-3xl: 2.125rem;  /* 34px: intro headline */
-  --st-text-display: 3rem;  /* 48px: VT323 wordmark only */
+  --st-font-size: 0.875rem;           /* 14px standard uniform TUI cell size */
+  --st-font-size-dense: 0.8125rem;    /* 13px compact table / status bar / keybind bar */
+  --st-leading-ui: 1.3;               /* tight TUI grid line-height */
+  --st-leading-prose: 1.45;           /* rule reader body prose (still compact, legible at table) */
+  --st-tracking-tight: 0em;
+  --st-measure-prose: 74ch;
 
-  --st-leading-tight: 1.25;
-  --st-leading-body: 1.5;
-  --st-leading-prose: 1.6;
-  --st-tracking-label: 0.06em;  /* UPPERCASE chrome labels */
-  --st-measure-prose: 72ch;     /* max line length for rule text */
+  /* ---- TUI Spacing & Density ---- */
+  --st-gap-pane: 4px;                 /* gap between tiled panes (abtop/btop) */
+  --st-pad-pane-x: 6px;               /* horizontal inner pane padding */
+  --st-pad-pane-y: 4px;               /* vertical inner pane padding */
+  --st-row-h: 24px;                   /* desktop single-line tabular row height */
+  --st-row-h-mobile: 36px;            /* mobile touch-safe compact row height */
+  --st-bar-h: 26px;                   /* 1-line top status bar & 1-line bottom keybind bar */
+  --st-bar-h-mobile: 36px;            /* touch-safe 1-line mobile pane switcher & action bar */
+  --st-stat-bar-h: 8px;               /* inline horizontal stat/progress bar height */
 
-  /* ---- Spacing (4/8pt) ---- */
-  --st-space-0: 0;
-  --st-space-1: 4px;
-  --st-space-2: 8px;
-  --st-space-3: 12px;
-  --st-space-4: 16px;
-  --st-space-5: 24px;
-  --st-space-6: 32px;
-  --st-space-7: 48px;
-  --st-space-8: 64px;
+  /* ---- Geometry (zero web-card tropes) ---- */
+  --st-radius: 0;                     /* border-radius: 0 everywhere */
+  --st-shadow: none;                  /* box-shadow: none everywhere */
+  --st-border-width: 1px;
 
-  /* ---- Terminal geometry: the anti-SaaS rules ---- */
-  --st-radius: 0;            /* border-radius: 0 everywhere */
-  --st-shadow: none;         /* box-shadow: none everywhere */
-  --st-border-width: 1px;    /* frames, rules */
-  --st-border-width-strong: 2px;
-  --st-border-style-frame: solid;  /* CSS border standing in for ┌─┐ │ └─┘ */
-  --st-border-style-double: double;/* stands in for ╔═╗ ║ ╚═╝ (3px double) on dialogs */
-  --st-nesting-max: 1;       /* at most one bordered container level */
-
-  /* ---- Targets & layout ---- */
-  --st-target-min: 44px;     /* iOS 44pt / WCAG 2.5.8 minimum */
-  --st-target-android: 48px; /* preferred on touch */
-  --st-topbar-height: 48px;
-  --st-statusbar-height: 32px;
-  --st-bottomnav-height: 56px;
-  --st-rail-width: 72px;     /* tablet rail */
-  --st-sidebar-width: 272px; /* desktop sidebar */
-  --st-content-max: 1280px;
+  /* ---- Breakpoints ---- */
   --st-bp-tablet: 768px;
   --st-bp-desktop: 1024px;
   --st-bp-wide: 1440px;
 
   /* ---- Focus ---- */
   --st-focus-width: 2px;
-  --st-focus-offset: 2px;
+  --st-focus-offset: 1px;
 
-  /* ---- Motion (minimal; no flicker, no blink by default) ---- */
-  --st-motion-fast: 80ms;
-  --st-motion-base: 140ms;
-  --st-motion-ease: steps(2, end); /* terminal-like stepped transitions */
-  --st-cursor-blink: 0;            /* 1 = blinking block cursor allowed (never under reduced motion) */
-  --st-scanlines-opacity: 0;       /* scanline overlay off by default */
+  /* ---- Motion (instant / stepped terminal feel; no flicker) ---- */
+  --st-motion-fast: 60ms;
+  --st-motion-base: 100ms;
+  --st-motion-ease: steps(2, end);
 
   /* ---- Z-index ---- */
-  --st-z-sticky: 100;
-  --st-z-nav: 200;
+  --st-z-bar: 100;
   --st-z-popover: 300;
-  --st-z-sheet: 400;
-  --st-z-dialog: 500;
+  --st-z-overlay: 500;
   --st-z-toast: 600;
 }
 
@@ -123,42 +100,45 @@
   :root {
     --st-motion-fast: 0ms;
     --st-motion-base: 0ms;
-    --st-cursor-blink: 0;
-    --st-scanlines-opacity: 0;
   }
 }
 
 /* =====================================================================
-   Print: crisp black on white, terminal type and box borders kept.
+   Print: crisp black on white, 1-page cheat sheet & clean roster sheets.
    ===================================================================== */
 @media print {
   :root {
     --st-surface-canvas: #FFFFFF;
-    --st-surface-panel: #FFFFFF;
-    --st-surface-raised: #FFFFFF;
+    --st-surface-pane: #FFFFFF;
+    --st-surface-raised: #F4F4F4;
     --st-surface-input: #FFFFFF;
     --st-surface-hover: #FFFFFF;
+    --st-surface-select-coral: #FFFFFF;
+    --st-surface-select-slate: #FFFFFF;
+    --st-surface-bar-track: #E5E5E5;
     --st-surface-inverse: #000000;
     --st-surface-scrim: transparent;
 
-    --st-text-primary: #000000;
     --st-text-bright: #000000;
-    --st-text-secondary: #000000;
+    --st-text-primary: #000000;
+    --st-text-secondary: #1A1A1A;
     --st-text-muted: #333333;
     --st-text-inverse: #FFFFFF;
-    --st-text-link: #000000;
+    --st-text-disabled: #555555;
 
+    --st-accent-sage: #000000;
     --st-accent-amber: #000000;
-    --st-accent-cyan: #000000;
-    --st-accent-crimson: #000000;
-    --st-accent-emerald: #000000;
     --st-accent-steel: #000000;
+    --st-accent-coral: #000000;
+    --st-accent-blue: #000000;
     --st-crew-red: #000000;
     --st-crew-blue: #000000;
 
-    --st-border-frame: #000000;
+    --st-border-pane: #000000;
+    --st-border-rule: #666666;
     --st-border-control: #000000;
-    --st-border-active: #000000;
+    --st-border-focus: #000000;
+    --st-focus-ring: #000000;
 
     --st-print-rule-hairline: 0.5pt;
     --st-print-rule: 1pt;

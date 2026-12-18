@@ -161,8 +161,7 @@ export function Setup() {
         </div>
       </div>
       <div className="commands" data-print="hide">
-        <Link href="/">[F1] INTRO</Link>
-        <small>MILESTONE 3</small>
+        <Link href="/">[1] intro</Link>
       </div>
     </InspectProvider>
   );

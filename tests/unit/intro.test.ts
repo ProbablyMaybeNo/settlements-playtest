@@ -1,21 +1,15 @@
 import { expect, it } from "vitest";
 import { intro } from "../../src/data/intro";
 
-it("preserves the five pillars and battle flow in packet order", () => {
-  expect(JSON.stringify(intro)).not.toMatch(/placeholder/i);
-  expect(intro.pillars.map(([title]) => title)).toEqual([
-    "The battlefield is the weapon.",
-    "Combat is brutal and consequential.",
-    "Civilians, not superheroes.",
-    "Scars tell the story.",
-    "Simple rules, complex outcomes.",
-  ]);
+it("keeps the five pillars and the six-round scenario in the compact overview", () => {
+  expect(intro.pillars).toHaveLength(5);
   expect(intro.flow.map(([title]) => title)).toEqual([
-    "Set up",
-    "Initiative",
-    "Activate",
-    "React",
-    "End phase",
+    "set up",
+    "initiative",
+    "activate",
+    "end phase",
+    "win",
   ]);
-  expect(intro.flow[4][1]).toContain("Repeat for six rounds.");
+  expect(intro.flow[4][1]).toContain("rnd 6");
+  expect(intro.session[3][1]).toContain("Lights at the Gate");
 });

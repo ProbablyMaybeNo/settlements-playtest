@@ -1,270 +1,270 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Fragment, useLayoutEffect, useMemo, useRef, useState } from "react";
 import meta from "@/data/generated/meta.json";
-import { itemKinds, queryCards, ruleChapters, sections, stats, type Filters } from "@/lib/rules";
-import { Badges, CardView } from "./CardView";
+import { getCard, queryCards } from "@/lib/rules";
+import type { Card } from "@/types/vault";
+import { usePaneCommands } from "../shell/commands";
+import { TuiPane } from "../terminal/TuiPane";
+import { CardView } from "./CardView";
 import styles from "./index.module.css";
 
-const counts = { all: meta.totalCount, rules: meta.ruleCount, items: meta.itemCount };
-const ruleSections = sections.map((title) => ({
-  title,
-  count: queryCards({ type: "rules", cat: title }).length,
-}));
 const types = ["all", "rules", "items"] as const;
-type State = Filters & { card?: string };
+type Scope = (typeof types)[number];
 
-function readFilters(params: Pick<URLSearchParams, "get">) {
+function groupName(card: Card) {
+  return card.kind === "rule" ? (card.bookSection ?? card.category) : card.category;
+}
+
+export function RuleIndex() {
+  const path = usePathname();
+  const params = useSearchParams();
   const type = types.find((t) => t === params.get("type")) ?? "all";
   const q = params.get("q") ?? "";
   const cat = params.get("cat") ?? "";
   const stat = params.get("stat") ?? "";
-  return { type, q, cat, stat };
-}
-
-function serialize({ q, type, cat, stat, card }: State) {
-  const params = new URLSearchParams();
-  if (q) params.set("q", q);
-  if (type && type !== "all") params.set("type", type);
-  if (cat) params.set("cat", cat);
-  if (stat) params.set("stat", stat);
-  if (card) params.set("card", card);
-  return params.size ? "?" + params : "";
-}
-
-function move(event: KeyboardEvent<HTMLElement>) {
-  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-  const links = [...event.currentTarget.querySelectorAll<HTMLElement>("[data-result]")];
-  const index = links.indexOf(document.activeElement as HTMLElement);
-  const next = links[index + (event.key === "ArrowDown" ? 1 : -1)];
-  if (next) {
-    event.preventDefault();
-    next.focus();
-  }
-}
-
-export function RuleIndex() {
-  const params = useSearchParams();
-  const { type, q, cat, stat } = readFilters(params);
-  const selected = params.get("card")?.toUpperCase();
-  const results = useMemo(() => queryCards({ q, type, cat, stat }), [q, type, cat, stat]);
-  const card = results.find((c) => c.id === selected) ?? results[0];
-  const suffix = serialize({ q, type, cat, stat, card: selected });
-  const [draft, setDraft] = useState<string | null>(null);
-  const input = useRef<HTMLInputElement>(null);
-  const delay = useRef<number>(undefined);
+  const direct = getCard(path.split("/")[2] ?? "");
+  const [reader, focusReader] = useState(!!direct);
+  const [collapsed, collapse] = useState<string[]>([]);
   const list = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (location.hash === "#search-rules") input.current?.focus();
-    function restore() {
-      window.clearTimeout(delay.current);
-      setDraft(null);
+  const search = useRef<HTMLInputElement>(null);
+  const flag = useRef<HTMLButtonElement>(null);
+  const groups = useMemo(() => {
+    const groups = new Map<string, Card[]>();
+    for (const item of queryCards({ q, type, cat, stat })) {
+      const name = groupName(item);
+      if (!groups.has(name)) groups.set(name, []);
+      groups.get(name)!.push(item);
     }
-    window.addEventListener("popstate", restore);
-    return () => {
-      window.removeEventListener("popstate", restore);
-      window.clearTimeout(delay.current);
-    };
+    return [...groups];
+  }, [q, type, cat, stat]);
+  const visible = groups.flatMap(([name, items]) => (collapsed.includes(name) ? [] : items));
+  const selected = direct?.id ?? params.get("card")?.toUpperCase();
+  const card =
+    direct && !collapsed.includes(groupName(direct))
+      ? direct
+      : (visible.find((item) => item.id === selected) ?? visible[0]);
+  const filters = new URLSearchParams(params);
+  filters.delete("card");
+  const suffix = filters.size ? "?" + filters : "";
+
+  // Native typing can outrun the router. Never replace newer keystrokes with
+  // a stale render while synchronizing history navigation and clear actions.
+  useLayoutEffect(() => {
+    const input = search.current!;
+    const latest = new URLSearchParams(location.search).get("q") ?? "";
+    if (q === latest && input.value !== q) input.value = q;
+  }, [q, params]);
+
+  useLayoutEffect(() => {
+    if (location.hash === "#search-rules") search.current?.focus();
   }, []);
 
-  useEffect(() => {
-    const pane = list.current;
-    if (!pane || !matchMedia("(min-width: 1024px)").matches) return;
+  useLayoutEffect(() => {
+    const pane = list.current!;
     const row = pane.querySelector<HTMLElement>('[aria-current="true"]');
     if (!row) return;
     const bounds = pane.getBoundingClientRect();
     const rect = row.getBoundingClientRect();
-    if (rect.top < bounds.top) pane.scrollTop += rect.top - bounds.top;
+    const top = bounds.top + (pane.querySelector("thead")?.offsetHeight ?? 0);
+    if (rect.top < top) pane.scrollTop += rect.top - top;
     if (rect.bottom > bounds.bottom) pane.scrollTop += rect.bottom - bounds.bottom;
-  }, [card]);
+  }, [card, collapsed]);
 
-  function update(change: State, typing = false) {
-    window.clearTimeout(delay.current);
-    setDraft(null);
-    // A keypress can land before Next renders the previous history change.
-    // Merge against the current URL when the debounce fires.
-    const current = readFilters(new URLSearchParams(location.search));
-    const next = serialize({ ...current, q: draft ?? current.q, ...change });
-    if (next === location.search) return;
-    const href = "/rules" + next;
-    if (typing && current.q) history.replaceState(null, "", href);
+  function filter(text: string, scope: Scope, typing = false) {
+    const next = new URLSearchParams();
+    if (text) next.set("q", text);
+    if (scope !== "all") next.set("type", scope);
+    if (typing && cat) next.set("cat", cat);
+    if (typing && stat) next.set("stat", stat);
+    const href = "/rules" + (next.size ? "?" + next : "");
+    if (typing && new URLSearchParams(location.search).has("q")) history.replaceState(null, "", href);
     else history.pushState(null, "", href);
+    collapse([]);
+    focusReader(false);
   }
 
-  function category(title: string, count: number, group: State["type"]) {
-    const active = cat === title && group === type;
-    return (
-      <button
-        key={title}
-        aria-pressed={active}
-        onClick={() => update({ type: group, cat: active ? "" : title, stat: "" })}
-      >
-        <span>{title}</span> <span>{count}</span>
-      </button>
-    );
+  function move(step: number) {
+    if (!visible.length) return;
+    const index = (visible.indexOf(card) + step + visible.length) % visible.length;
+    const next = visible[index];
+    const query = new URLSearchParams(filters);
+    query.set("card", next.id);
+    history.replaceState(null, "", "/rules?" + query);
+    list.current
+      ?.querySelector<HTMLElement>(`[data-result="${next.id}"]`)
+      ?.focus({ preventScroll: true });
+    focusReader(false);
   }
+  function cycle(step: number) {
+    filter(q, types[(types.indexOf(type) + step + types.length) % types.length]);
+  }
+  function open(item: Card) {
+    const href = "/rules/" + item.id + suffix;
+    if (location.pathname + location.search !== href) history.pushState(null, "", href);
+    focusReader(true);
+  }
+  usePaneCommands({
+    arrowdown: () => move(1),
+    j: () => move(1),
+    arrowup: () => move(-1),
+    k: () => move(-1),
+    "[": () => cycle(-1),
+    "]": () => cycle(1),
+    arrowleft: () => cycle(-1),
+    arrowright: () => cycle(1),
+    enter: () => card && open(card),
+    g: () => {
+      focusReader(true);
+      flag.current?.click();
+    },
+    escape: () => {
+      if (!document.querySelector('aside[aria-label="Keyword inspector"]') && q) filter("", type);
+    },
+  });
 
-  const value = draft ?? q;
   return (
-    <div className={styles.index}>
-      <div className={styles.controls} data-print="hide">
-        <div className={styles.heading}>
-          <h1 tabIndex={-1}>RULES INDEX</h1>
-          <span role="status" aria-live="polite">
-            {results.length} {results.length === 1 ? "CARD" : "CARDS"}
-          </span>
-        </div>
-        <div className={styles.commands}>
-          <div className={styles.prompt}>
-            <label htmlFor="search-rules">
-              <span aria-hidden="true">&gt; SEARCH_RULES:</span>
-              <span className={styles.hidden}>Search rules and items</span>
-            </label>
+    <div className={styles.split}>
+      <TuiPane
+        page
+        title="rules"
+        number="²"
+        focused={!reader}
+        bodyRef={list}
+        className={styles.index}
+        onFocus={() => focusReader(false)}
+        onPointerDown={() => focusReader(false)}
+        left={
+          <label className={styles.filter}>
+            /
             <input
-              ref={input}
+              ref={search}
               id="search-rules"
+              aria-label="Search rules and items"
               type="search"
-              value={value}
-              placeholder="█"
               autoComplete="off"
               spellCheck={false}
-              onChange={(event) => {
-                const text = event.target.value;
-                setDraft(text);
-                window.clearTimeout(delay.current);
-                delay.current = window.setTimeout(() => update({ q: text }, true), 150);
-              }}
+              placeholder="filter"
+              defaultValue={q}
+              onChange={(event) => filter(event.target.value, type, true)}
               onKeyDown={(event) => {
-                if (event.key !== "Escape") return;
-                event.preventDefault();
-                if (value) update({ q: "" });
-                else input.current?.blur();
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  if (event.currentTarget.value) filter("", type, true);
+                  else search.current?.blur();
+                } else if (event.key === "Enter" && card) open(card);
+                else if (event.key === "ArrowDown" && card) {
+                  event.preventDefault();
+                  list.current?.querySelector<HTMLElement>('[aria-current="true"]')?.focus();
+                }
               }}
             />
-            {value && (
-              <button
-                aria-label="Clear search"
-                onClick={() => {
-                  update({ q: "" });
-                  input.current?.focus();
-                }}
-              >
-                [×]
-              </button>
-            )}
-          </div>
-          <div className={styles.types} role="group" aria-label="Card type">
-            {types.map((t) => (
-              <button
-                key={t}
-                aria-pressed={type === t}
-                onClick={() => update({ type: t, cat: "", stat: "" })}
-              >
-                [ {t.toUpperCase()} {counts[t]} ]
-              </button>
+          </label>
+        }
+        right={
+          <div className={styles.scope} role="group" aria-label="Card type">
+            &lt;
+            {types.map((scope, i) => (
+              <Fragment key={scope}>
+                {i > 0 && "|"}
+                <button aria-pressed={scope === type} onClick={() => filter(q, scope)}>
+                  {scope}
+                </button>
+              </Fragment>
             ))}
+            &gt;
           </div>
-        </div>
-        {(type !== "all" || cat || stat) && (
-          <div className={styles.active}>
-            {type !== "all" && (
-              <button onClick={() => update({ type: "all", cat: "", stat: "" })}>
-                [{type.toUpperCase()} ×]
+        }
+        footer={
+          <div role="status" className="tui-num">
+            {(cat || stat) && (
+              <button onClick={() => filter(q, type)}>
+                [{cat} {stat} ×]{" "}
               </button>
             )}
-            {cat && (
-              <button onClick={() => update({ cat: "", stat: "" })}>[{cat.toUpperCase()} ×]</button>
-            )}
-            {stat && <button onClick={() => update({ stat: "" })}>[{stat} ×]</button>}
-            <button onClick={() => update({ type: "all", cat: "", stat: "", q: "" })}>[ CLEAR ]</button>
+            {visible.length}/{meta.totalCount} shown
+          </div>
+        }
+      >
+        <table className={`tui-table ${styles.table}`} aria-label="Rule and item index">
+          <thead>
+            <tr>
+              <th>id</th>
+              <th>title</th>
+              <th>kind</th>
+              <th>cat</th>
+            </tr>
+          </thead>
+          {groups.map(([name, items], i) => {
+            const closed = collapsed.includes(name);
+            return (
+              <tbody key={name}>
+                <tr>
+                  <td colSpan={3}>
+                    <button
+                      className={styles.group}
+                      aria-expanded={!closed}
+                      onClick={() =>
+                        collapse(closed ? collapsed.filter((g) => g !== name) : [...collapsed, name])
+                      }
+                    >
+                      <span className="tui-tree-glyph">{i === groups.length - 1 ? "└─" : "├─"}</span>
+                      {closed ? "[+]" : "[-]"} {name} ({items.length})
+                    </button>
+                  </td>
+                </tr>
+                {!closed &&
+                  items.map((item) => (
+                    <tr key={item.id} data-selected={item === card} className={styles.row}>
+                      <td>
+                        <span className="tui-tree-glyph">{item === card ? "▸" : "│"}</span>
+                        {item.id}
+                      </td>
+                      <td>
+                        <Link
+                          href={`/rules/${item.id}${suffix}`}
+                          prefetch={false}
+                          data-result={item.id}
+                          aria-label={item.id + " " + item.name}
+                          title={item.name}
+                          aria-current={item === card ? "true" : undefined}
+                          onNavigate={(event) => {
+                            event.preventDefault();
+                            open(item);
+                          }}
+                        >
+                          {item.name}
+                        </Link>
+                      </td>
+                      <td>{item.kind}</td>
+                      <td title={item.category}>{item.category}</td>
+                    </tr>
+                  ))}
+              </tbody>
+            );
+          })}
+        </table>
+        {!groups.length && (
+          <div className={styles.empty}>
+            No match for “{q}”{" "}
+            <button onClick={() => filter("", "all")}>[show all {meta.totalCount}]</button>
           </div>
         )}
-      </div>
-      <div className={styles.panes}>
-        <div className={styles.filters} data-print="hide">
-          <h2>CHAPTERS</h2>
-          <div className={styles.categories} role="group" aria-label="Categories">
-            <div className={type === "items" ? styles.desktop : styles.group}>
-              <div className={styles.divider}>BOOK ORDER</div>
-              {ruleChapters.map(({ title, ids }) =>
-                category(title, ids.length, type === "rules" ? "rules" : "all"),
-              )}
-              <div className={styles.divider}>── SECTIONS ──</div>
-              {ruleSections.map(({ title, count }) => category(title, count, "rules"))}
-            </div>
-            <div className={type === "rules" ? styles.desktop : styles.group}>
-              <div className={styles.divider}>── ITEMS ──</div>
-              {itemKinds.map(({ title, ids }) => category(title, ids.length, "items"))}
-            </div>
-          </div>
-          {type === "items" && cat === "Skill" && (
-            <div className={styles.stats} role="group" aria-label="Skill stat">
-              {stats.map((s) => (
-                <button
-                  key={s}
-                  aria-pressed={stat === s}
-                  onClick={() => update({ stat: stat === s ? "" : s })}
-                >
-                  [{s}]
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-        <div className={styles.results} onKeyDown={move}>
-          <h2>RESULTS</h2>
-          <div className={styles.list} ref={list}>
-            {results.map((item) => (
-              <div key={item.id} className={styles.row}>
-                <Link
-                  prefetch={false}
-                  data-result=""
-                  aria-current={item === card ? "true" : undefined}
-                  href={`/rules/${item.id}${suffix}`}
-                  onNavigate={(event) => {
-                    if (matchMedia("(min-width: 1024px)").matches) {
-                      event.preventDefault();
-                      update({ card: item.id });
-                    }
-                  }}
-                >
-                  <span className={styles.identifier}>{item.id}</span>
-                  <span className={styles.name}>{item.name}</span>
-                  <Badges card={item} />
-                </Link>
-                <Link
-                  prefetch={false}
-                  className={styles.direct}
-                  aria-label={`Open full card ${item.id}`}
-                  href={`/rules/${item.id}${suffix}`}
-                >
-                  ↗
-                </Link>
-              </div>
-            ))}
-            {!results.length && (
-              <div className={styles.empty}>
-                <p>NO MATCH FOR &quot;{q}&quot;</p>
-                <button onClick={() => update({ q: "" })}>[ CLEAR SEARCH ]</button>
-                <button onClick={() => update({ type: "all", cat: "", stat: "", q: "" })}>
-                  [ SHOW ALL {meta.totalCount} ]
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-        {card && (
-          <div className={styles.preview}>
-            <h2>CARD</h2>
-            <div className={styles.reader} key={card.id}>
-              <CardView card={card} suffix={suffix} preview />
-            </div>
-          </div>
-        )}
-      </div>
+      </TuiPane>
+      {card ? (
+        <CardView
+          key={card.id}
+          card={card}
+          suffix={suffix}
+          focused={reader}
+          onFocus={() => focusReader(true)}
+          flagRef={flag}
+        />
+      ) : (
+        <TuiPane title="reader">No card selected.</TuiPane>
+      )}
     </div>
   );
 }

@@ -83,7 +83,12 @@ export function FeedbackDialog({ close }: { close: () => void }) {
       form.current?.querySelector<HTMLInputElement>(`[name="${invalid[0]}"]`)?.focus();
       return;
     }
-    const item = makeSubmission(draft, flagged, location.pathname, sessionId());
+    const item = makeSubmission(
+      { ...draft, answers: { code: "", crew: "", ...answers } },
+      flagged,
+      location.pathname,
+      sessionId(),
+    );
     if (item.payload.details.length > 20000) {
       setMessage(`REPORT TOO LONG · REMOVE ${item.payload.details.length - 20000} CHARACTERS`);
       return;
@@ -101,26 +106,28 @@ export function FeedbackDialog({ close }: { close: () => void }) {
     setSubmitted(false);
     setMessage("");
     setStorageError(false);
-    requestAnimationFrame(() => form.current?.querySelector<HTMLInputElement>('[name="code"]')?.focus());
+    requestAnimationFrame(() =>
+      form.current?.querySelector<HTMLInputElement>('[name="summary"]')?.focus(),
+    );
   }
 
   return (
     <Dialog
       form
       className={styles.dialog}
-      title={received ? "FEEDBACK RECEIVED" : "FEEDBACK"}
+      title="feedback ── playtest report"
       onDismiss={dismiss}
       titleAction={
         <button type="button" disabled={busy} onClick={dismiss}>
-          [X · ESC]
+          [esc] close
         </button>
       }
     >
       {received ? (
         <div className={styles.body} role="status">
-          <strong className={styles.saved}>[✓] THANK YOU.</strong>
+          <strong className={styles.saved}>● saved · thank you</strong>
           <p>
-            SESSION {receipt.code}　 CREW {receipt.crew}
+            SESSION {receipt.code || "—"}　 CREW {receipt.crew || "—"}
           </p>
           <p>RECEIVED {receipt.time}</p>
           <p>FLAGS INCLUDED {receipt.flagCount}</p>
@@ -149,9 +156,6 @@ export function FeedbackDialog({ close }: { close: () => void }) {
           )}
           <form hidden={confirm} ref={form} noValidate onSubmit={submit}>
             <div className={styles.body}>
-              <p>
-                One copy per player, straight after the game. A specific moment beats a general opinion.
-              </p>
               {initial.restored && <strong className={styles.saved}>DRAFT RESTORED</strong>}
               {submitted && errors.length > 0 && (
                 <div className={styles.error} role="alert">
@@ -160,17 +164,9 @@ export function FeedbackDialog({ close }: { close: () => void }) {
                 </div>
               )}
               <fieldset disabled={busy || queued}>
-                <Fields
-                  answers={answers}
-                  change={change}
-                  errors={errors}
-                  checkCode={() => {
-                    if (!answers.code?.trim() && !errors.includes("code"))
-                      setErrors([...errors, "code"]);
-                  }}
-                />
+                <Fields answers={answers} change={change} errors={errors} />
               </fieldset>
-              <h3>FLAGGED RULES</h3>
+              <h3>flagged rules · {flagged.length}</h3>
               {flagged.length ? (
                 <ul>
                   {flagged.map(({ id, name }) => (
@@ -180,7 +176,7 @@ export function FeedbackDialog({ close }: { close: () => void }) {
                   ))}
                 </ul>
               ) : (
-                <p>NONE FLAGGED THIS SESSION</p>
+                <p>none this session</p>
               )}
             </div>
             <div className={styles.footer}>
@@ -190,14 +186,16 @@ export function FeedbackDialog({ close }: { close: () => void }) {
                 </p>
               )}
               {(queued || message) && (
-                <p role="alert" className={styles.error}>
-                  [✗] {queued ? "COULD NOT SEND. YOUR ANSWERS ARE SAVED." : message}
+                <p role="alert" className={queued ? styles.warning : styles.error}>
+                  {queued ? "◌ queued offline" : "✗ error · " + message}
                 </p>
               )}
               <div className={styles.actions}>
-                <span aria-live="polite">ANSWERED {answeredCount(answers)}/17</span>
+                <span aria-live="polite">
+                  {errors.length ? "✗ error" : "answered " + answeredCount(answers) + "/17"}
+                </span>
                 <button className={styles.primary} disabled={busy}>
-                  {busy ? "[ SENDING… ]" : queued ? "[ RETRY ]" : "[ SEND FEEDBACK ↵ ]"}
+                  {busy ? "[ SENDING… ]" : queued ? "[ RETRY ]" : "[↵] submit"}
                 </button>
               </div>
             </div>

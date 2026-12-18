@@ -25,7 +25,7 @@ export function StorageStatus({
 }) {
   return (
     <div role="status" data-print="hide" className="storage">
-      {offline ? <strong>[!] STORAGE UNAVAILABLE — IN-MEMORY ONLY</strong> : "[✓] LOCAL_MEM: SYNCED"}
+      {offline ? <strong>[!] STORAGE UNAVAILABLE — IN-MEMORY ONLY</strong> : "● saved"}
       {recovered && (
         <div>
           <strong>[!] CORRUPT SAVE BACKED UP · STARTED FRESH</strong>{" "}
