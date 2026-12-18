@@ -1,0 +1,513 @@
+[
+  {
+    "term": "STR",
+    "def": "Strength: ordinary melee, force and carrying.",
+    "id": "V2-457",
+    "name": "STR characteristic",
+    "kind": "characteristic"
+  },
+  {
+    "term": "DEX",
+    "def": "Dexterity: shooting and precise work.",
+    "id": "V2-458",
+    "name": "DEX characteristic",
+    "kind": "characteristic"
+  },
+  {
+    "term": "AGI",
+    "def": "Agility: movement tests and Agile melee attacks.",
+    "id": "V2-459",
+    "name": "AGI characteristic",
+    "kind": "characteristic"
+  },
+  {
+    "term": "INT",
+    "def": "Intelligence: technical work, hacking and medicine.",
+    "id": "V2-460",
+    "name": "INT characteristic",
+    "kind": "characteristic"
+  },
+  {
+    "term": "NRV",
+    "def": "Nerve: morale and leadership.",
+    "id": "V2-461",
+    "name": "NRV characteristic",
+    "kind": "characteristic"
+  },
+  {
+    "term": "MOVE",
+    "def": "MOVE is normally 6 inches.",
+    "id": "V2-462",
+    "name": "MOVE characteristic",
+    "kind": "characteristic"
+  },
+  {
+    "term": "Wounds",
+    "def": "Humans normally start with 1 Wound; maximum 3, or 4 for the crew leader.",
+    "id": "V2-463",
+    "name": "Wounds characteristic",
+    "kind": "characteristic"
+  },
+  {
+    "term": "Armour",
+    "def": "Armour is subtracted from Injury rolls. Basic worn Armour is 2, 4 or 6; it grants no separate save or defence dice.",
+    "id": "V2-464",
+    "name": "Armour characteristic",
+    "kind": "characteristic"
+  },
+  {
+    "term": "Accurate",
+    "def": "Reroll one missed Attack Die.",
+    "id": "V2-231",
+    "name": "Accurate",
+    "kind": "keyword"
+  },
+  {
+    "term": "Agile",
+    "def": "Use AGI instead of STR for melee hit totals. Damage is unchanged.",
+    "id": "V2-234",
+    "name": "Agile",
+    "kind": "keyword"
+  },
+  {
+    "term": "Close Combat",
+    "def": "The weapon may make its listed attack while the wielder is Engaged. A Close Combat firearm attack while Engaged is a ranged-set attack (V2-037).",
+    "id": "V2-236",
+    "name": "Close Combat",
+    "kind": "keyword"
+  },
+  {
+    "term": "Bash",
+    "def": "The defender must re-roll one successful defence die.",
+    "id": "V2-237",
+    "name": "Bash",
+    "kind": "keyword"
+  },
+  {
+    "term": "Piercing",
+    "def": "Roll one additional Injury die and use the highest result. This does not create an additional Wound.",
+    "id": "V2-238",
+    "name": "Piercing",
+    "kind": "keyword"
+  },
+  {
+    "term": "Ignore Cover X",
+    "def": "Reduce the shooting cover penalty by X, minimum 0. Does not remove Hidden or bypass blocked LOS.",
+    "id": "V2-239",
+    "name": "Ignore Cover X",
+    "kind": "keyword"
+  },
+  {
+    "term": "Ignore Cover",
+    "def": "Reduce the shooting cover penalty by X, minimum 0. Does not remove Hidden or bypass blocked LOS.",
+    "id": "V2-239",
+    "name": "Ignore Cover X",
+    "kind": "keyword"
+  },
+  {
+    "term": "Quiet",
+    "def": "The attack does not reveal a Hidden wielder or trigger noise or alarm consequences.",
+    "id": "V2-240",
+    "name": "Quiet",
+    "kind": "keyword"
+  },
+  {
+    "term": "Breach",
+    "def": "+4 STR when using this weapon to break down doors.",
+    "id": "V2-241",
+    "name": "Breach",
+    "kind": "keyword"
+  },
+  {
+    "term": "Suppression",
+    "def": "Hits that do not wound apply Pinned to the target.",
+    "id": "V2-242",
+    "name": "Suppression",
+    "kind": "keyword"
+  },
+  {
+    "term": "Reload",
+    "def": "The weapon starts loaded. After attacking with it (shooting or melee), it cannot attack again until its wielder spends a Core action to Reload.",
+    "id": "V2-243",
+    "name": "Reload",
+    "kind": "keyword"
+  },
+  {
+    "term": "Single-use",
+    "def": "Expend the item after one declared use, even if it fails. It must be replaced between battles.",
+    "id": "V2-244",
+    "name": "Single-use",
+    "kind": "keyword"
+  },
+  {
+    "term": "Thrown",
+    "def": "The weapon’s thrown range is STR × 2 inches. Follow its other keywords for expenditure and recovery.",
+    "id": "V2-246",
+    "name": "Thrown",
+    "kind": "keyword"
+  },
+  {
+    "term": "Blast",
+    "def": "Use the area attack procedure below. It cannot be dual-wielded or gain extra dice from Charge or skills.",
+    "id": "V2-247",
+    "name": "Blast",
+    "kind": "keyword"
+  },
+  {
+    "term": "Heavy",
+    "def": "−2 Move, and the fighter can't Sprint or Climb. Fills both the melee and ranged set.",
+    "id": "V2-456",
+    "name": "Heavy",
+    "kind": "keyword"
+  },
+  {
+    "term": "Reach",
+    "def": "Make melee attacks against enemies within 3 inches. The units are not locked in combat unless the enemy also has Reach; otherwise, the wielder may move away without Disengaging.",
+    "id": "V2-512",
+    "name": "Reach",
+    "kind": "keyword"
+  },
+  {
+    "term": "Push",
+    "def": "On a successful hit, push the target directly away by the printed distance, after the attack's Injury roll. Down units can still be pushed. If the pushed unit makes contact with a structure, it takes an injury; if it was Down and takes another wound this way, it becomes Unconscious. If it makes contact with another unit, both units are Pinned. If it is pushed over a ledge, it falls.",
+    "id": "V2-513",
+    "name": "Push",
+    "kind": "keyword"
+  },
+  {
+    "term": "Retrieve",
+    "def": "After use, the weapon is unavailable until retrieved. If it Downs an enemy, place a weapon token in base contact with that enemy. Any unit may pick it up in base contact without an action and continue moving. A miss loses the weapon for the rest of the battle.",
+    "id": "V2-514",
+    "name": "Retrieve",
+    "kind": "keyword"
+  },
+  {
+    "term": "Template",
+    "def": "Use the template printed on the weapon profile and the area-attack rules. An 8-inch flame template hits models underneath it automatically; walls and floors block it.",
+    "id": "V2-515",
+    "name": "Template",
+    "kind": "keyword"
+  },
+  {
+    "term": "Parry",
+    "def": "Add the stated number of dice when defending in melee. These are defence dice, not additional attacks.",
+    "id": "V2-543",
+    "name": "Parry",
+    "kind": "keyword"
+  },
+  {
+    "term": "Cleave",
+    "def": "If this attack takes its target Down, make 1 free attack against another enemy in base contact.",
+    "id": "V2-567",
+    "name": "Cleave",
+    "kind": "keyword"
+  },
+  {
+    "term": "Pull",
+    "def": "On a successful hit, pull the target directly toward the attacker by the printed distance, after the attack's Injury roll. It stops at base contact with the attacker. Down units can still be pulled. If the pulled unit makes contact with a structure, it takes an injury; if it was Down and takes another wound this way, it becomes Unconscious. If it makes contact with another unit, both units are Pinned. If it is pulled over a ledge, it falls.",
+    "id": "V2-568",
+    "name": "Pull",
+    "kind": "keyword"
+  },
+  {
+    "term": "Crush",
+    "def": "The defender rolls 1 fewer defence die.",
+    "id": "V2-572",
+    "name": "Crush",
+    "kind": "keyword"
+  },
+  {
+    "term": "Stationary",
+    "def": "Can't Move and fire in the same activation.",
+    "id": "V2-573",
+    "name": "Stationary",
+    "kind": "keyword"
+  },
+  {
+    "term": "Scale",
+    "def": "Re-roll failed climb tests.",
+    "id": "V2-580",
+    "name": "Scale",
+    "kind": "keyword"
+  },
+  {
+    "term": "Solo",
+    "def": "Cannot equip additional weapons.",
+    "id": "V2-581",
+    "name": "Solo",
+    "kind": "keyword"
+  },
+  {
+    "term": "Stun",
+    "def": "On a successful hit, the target gains Stunned (Equipment conditions, V2-498): it becomes Pinned and misses its next activation. Reapplying Stunned does not create extra missed activations.",
+    "id": "V2-582",
+    "name": "Stun",
+    "kind": "keyword"
+  },
+  {
+    "term": "Non-lethal",
+    "def": "Reminder: this weapon can't wound or take a unit Down. Skip the Injury roll. A successful hit still adds its normal single +1 Stress (V2-139); Non-lethal adds no extra Stress.",
+    "id": "V2-583",
+    "name": "Non-lethal",
+    "kind": "keyword"
+  },
+  {
+    "term": "Entangle",
+    "def": "An enemy hit by this weapon is locked in combat with the wielder, even through Reach (V2-512), and can't Disengage while it is within the weapon's range. The wielder stays free to move away under Reach.",
+    "id": "V2-584",
+    "name": "Entangle",
+    "kind": "keyword"
+  },
+  {
+    "term": "Impale",
+    "def": "The shot doesn't stop at the target. It continues in a straight line up to the weapon's maximum range. Resolve a hit as normal against each other enemy its line of fire touches, in the order they were hit. Friendly units in the line are skipped: they aren't hit and don't stop the shot.",
+    "id": "V2-585",
+    "name": "Impale",
+    "kind": "keyword"
+  },
+  {
+    "term": "Limited X",
+    "def": "Can make X attacks per battle.",
+    "id": "V2-586",
+    "name": "Limited X",
+    "kind": "keyword"
+  },
+  {
+    "term": "Limited",
+    "def": "Can make X attacks per battle.",
+    "id": "V2-586",
+    "name": "Limited X",
+    "kind": "keyword"
+  },
+  {
+    "term": "Pinned",
+    "def": "A Pinned unit may spend its Move action to stand up. Remove Pinned when it stands.",
+    "id": "V2-117",
+    "name": "Pinned and recovery",
+    "kind": "condition"
+  },
+  {
+    "term": "Down",
+    "def": "When a unit reaches zero Wounds, mark it Down and record the round. Remove ALERT, Hidden, Marked, Aim and sustained skill effects. Keep its Stress, but ignore it. Drop its mission objects.",
+    "id": "V2-122",
+    "name": "Down and Unconscious casualties",
+    "kind": "condition"
+  },
+  {
+    "term": "Unconscious",
+    "def": "When a unit reaches zero Wounds, mark it Down and record the round. Remove ALERT, Hidden, Marked, Aim and sustained skill effects. Keep its Stress, but ignore it. Drop its mission objects.",
+    "id": "V2-122",
+    "name": "Down and Unconscious casualties",
+    "kind": "condition"
+  },
+  {
+    "term": "Out of Action",
+    "def": "When a unit reaches zero Wounds, mark it Down and record the round. Remove ALERT, Hidden, Marked, Aim and sustained skill effects. Keep its Stress, but ignore it. Drop its mission objects.",
+    "id": "V2-122",
+    "name": "Down and Unconscious casualties",
+    "kind": "condition"
+  },
+  {
+    "term": "Stress",
+    "def": "Stress ranges from 0 to 5. Each successful hit adds 1 Stress before Injury. Injury rolls add none. Down and Unconscious units keep their Stress but ignore it.",
+    "id": "V2-139",
+    "name": "Stress, Break and forced flight",
+    "kind": "condition"
+  },
+  {
+    "term": "Broken",
+    "def": "Stress ranges from 0 to 5. Each successful hit adds 1 Stress before Injury. Injury rolls add none. Down and Unconscious units keep their Stress but ignore it.",
+    "id": "V2-139",
+    "name": "Stress, Break and forced flight",
+    "kind": "condition"
+  },
+  {
+    "term": "Bolting",
+    "def": "Stress ranges from 0 to 5. Each successful hit adds 1 Stress before Injury. Injury rolls add none. Down and Unconscious units keep their Stress but ignore it.",
+    "id": "V2-139",
+    "name": "Stress, Break and forced flight",
+    "kind": "condition"
+  },
+  {
+    "term": "Bugging Out",
+    "def": "Stress ranges from 0 to 5. Each successful hit adds 1 Stress before Injury. Injury rolls add none. Down and Unconscious units keep their Stress but ignore it.",
+    "id": "V2-139",
+    "name": "Stress, Break and forced flight",
+    "kind": "condition"
+  },
+  {
+    "term": "Hidden",
+    "def": "Hide. Spend a Core action while unengaged and outside every enemy's line of sight. Gain Hidden without a test. The unit's position remains public.",
+    "id": "V2-154",
+    "name": "Hidden and Observe",
+    "kind": "condition"
+  },
+  {
+    "term": "Marked",
+    "def": "Hide. Spend a Core action while unengaged and outside every enemy's line of sight. Gain Hidden without a test. The unit's position remains public.",
+    "id": "V2-154",
+    "name": "Hidden and Observe",
+    "kind": "condition"
+  },
+  {
+    "term": "ALERT",
+    "def": "ALERT allows a unit to react during an enemy activation.",
+    "id": "V2-061",
+    "name": "ALERT and reaction eligibility",
+    "kind": "condition"
+  },
+  {
+    "term": "Aim",
+    "def": "Spend a Core action to Aim. Gain +2 to every hit die in the unit's next attack, including a shooting reaction.",
+    "id": "V2-099",
+    "name": "Aim",
+    "kind": "condition"
+  },
+  {
+    "term": "Captured",
+    "def": "Secure. An unengaged fighter in contact with a Down enemy may spend a Core action to capture it. This is automatic if no conscious, unpinned enemy is within 1 inch of either unit. Unconscious enemies cannot be captured.",
+    "id": "V2-134",
+    "name": "Securing, rescuing and extracting captives",
+    "kind": "condition"
+  },
+  {
+    "term": "Engaged",
+    "def": "While engaged, a unit may fight in melee, Grapple, use an eligible Close Combat weapon in melee, Recover, Rally itself or Disengage. It cannot shoot outside the engagement or perform ordinary interactions. Grappling and Hauler provide specific movement and weapon exceptions for the holder, including shooting outside the held engagement. The captive instead follows Grappled and its free activation-start escape.",
+    "id": "V2-093",
+    "name": "Engagement and Disengage",
+    "kind": "condition"
+  },
+  {
+    "term": "Carrying",
+    "def": "Spend Core and test STR while in base contact with a structure no larger than 3 inches or a Down unit. Success makes you Carrying it; failure spends Core and leaves it in place. No Grapple skill is required. Move at half speed and Fight or Shoot with only one one-handed weapon. During your activation you may freely Drop the load into an open position within 2 inches. One unit carries one load; there is no joint two-carrier action. Existing Sprint/Charge restrictions remain. Hauler and the load-bearing harness ignore their stated movement penalties, not the one-handed Carrying restriction. Carrying an enemy does not itself Secure it or make it a captured prisoner; use Secure and extraction for capture. Mission cargo still follows its scenario-specific handling rules.",
+    "id": "V2-090",
+    "name": "Carrying and releasing loads",
+    "kind": "condition"
+  },
+  {
+    "term": "Grappled",
+    "def": "Spend Core and make an opposed STR test against an enemy within 1 inch. Success makes it Grappled: it cannot act or react, stays within 1 inch, and gets a free opposed STR escape test at activation start. While Grappling, move at half speed and use one-handed weapons. Ranged attacks targeting you hit the captive instead. For an enemy attack through either model at another friendly, roll one d6 for the whole attack: 1–3 redirects it to the captive; 4+ keeps its target. During your activation, freely release the captive 3 inches directly away. Stop at collision: another unit Pins both; a structure Pins the captive. Resolve falls normally. Pinned, Down, Unconscious or a morale condition ends your hold in place. Throw uses its own release procedure.",
+    "id": "V2-308",
+    "name": "Grapple",
+    "kind": "condition"
+  },
+  {
+    "term": "Grappling",
+    "def": "Spend Core and make an opposed STR test against an enemy within 1 inch. Success makes it Grappled: it cannot act or react, stays within 1 inch, and gets a free opposed STR escape test at activation start. While Grappling, move at half speed and use one-handed weapons. Ranged attacks targeting you hit the captive instead. For an enemy attack through either model at another friendly, roll one d6 for the whole attack: 1–3 redirects it to the captive; 4+ keeps its target. During your activation, freely release the captive 3 inches directly away. Stop at collision: another unit Pins both; a structure Pins the captive. Resolve falls normally. Pinned, Down, Unconscious or a morale condition ends your hold in place. Throw uses its own release procedure.",
+    "id": "V2-308",
+    "name": "Grapple",
+    "kind": "condition"
+  },
+  {
+    "term": "On Fire",
+    "def": "On Fire escalates on failed d6 checks; Poisoned drains MOVE; Stunned skips an activation; Addicted causes one battle of withdrawal.",
+    "id": "V2-498",
+    "name": "Equipment conditions",
+    "kind": "condition"
+  },
+  {
+    "term": "Stunned",
+    "def": "On Fire escalates on failed d6 checks; Poisoned drains MOVE; Stunned skips an activation; Addicted causes one battle of withdrawal.",
+    "id": "V2-498",
+    "name": "Equipment conditions",
+    "kind": "condition"
+  },
+  {
+    "term": "Shocked",
+    "def": "On Fire escalates on failed d6 checks; Poisoned drains MOVE; Stunned skips an activation; Addicted causes one battle of withdrawal.",
+    "id": "V2-498",
+    "name": "Equipment conditions",
+    "kind": "condition"
+  },
+  {
+    "term": "Poisoned",
+    "def": "On Fire escalates on failed d6 checks; Poisoned drains MOVE; Stunned skips an activation; Addicted causes one battle of withdrawal.",
+    "id": "V2-498",
+    "name": "Equipment conditions",
+    "kind": "condition"
+  },
+  {
+    "term": "Addicted",
+    "def": "On Fire escalates on failed d6 checks; Poisoned drains MOVE; Stunned skips an activation; Addicted causes one battle of withdrawal.",
+    "id": "V2-498",
+    "name": "Equipment conditions",
+    "kind": "condition"
+  },
+  {
+    "term": "Powered down",
+    "def": "Drone Pilot unlocks aerial drones; Drone Operator unlocks ground drones. Buy and assign a drone before battle. Each operator controls one drone at a time; the drone reserves one equipment slot.",
+    "id": "V2-220",
+    "name": "Drone operations",
+    "kind": "condition"
+  },
+  {
+    "term": "Offline",
+    "def": "Field Engineer unlocks field deployables. Spend Core and pass INT to Deploy, using the profile’s placement distance or base contact if none is stated. A unit maintains one active field deployable; deploying another replaces it. Drones use their separate operation rules.",
+    "id": "V2-202",
+    "name": "Deploying, revealing, disarming and damaging devices",
+    "kind": "condition"
+  },
+  {
+    "term": "Destroyed",
+    "def": "Field Engineer unlocks field deployables. Spend Core and pass INT to Deploy, using the profile’s placement distance or base contact if none is stated. A unit maintains one active field deployable; deploying another replaces it. Drones use their separate operation rules.",
+    "id": "V2-202",
+    "name": "Deploying, revealing, disarming and damaging devices",
+    "kind": "condition"
+  },
+  {
+    "term": "Disarmed",
+    "def": "Field Engineer unlocks field deployables. Spend Core and pass INT to Deploy, using the profile’s placement distance or base contact if none is stated. A unit maintains one active field deployable; deploying another replaces it. Drones use their separate operation rules.",
+    "id": "V2-202",
+    "name": "Deploying, revealing, disarming and damaging devices",
+    "kind": "condition"
+  },
+  {
+    "term": "Inert",
+    "def": "Field Engineer unlocks field deployables. Spend Core and pass INT to Deploy, using the profile’s placement distance or base contact if none is stated. A unit maintains one active field deployable; deploying another replaces it. Drones use their separate operation rules.",
+    "id": "V2-202",
+    "name": "Deploying, revealing, disarming and damaging devices",
+    "kind": "condition"
+  },
+  {
+    "term": "Concealed device",
+    "def": "Field Engineer unlocks field deployables. Spend Core and pass INT to Deploy, using the profile’s placement distance or base contact if none is stated. A unit maintains one active field deployable; deploying another replaces it. Drones use their separate operation rules.",
+    "id": "V2-202",
+    "name": "Deploying, revealing, disarming and damaging devices",
+    "kind": "condition"
+  },
+  {
+    "term": "Armed",
+    "def": "Field Engineer unlocks field deployables. Spend Core and pass INT to Deploy, using the profile’s placement distance or base contact if none is stated. A unit maintains one active field deployable; deploying another replaces it. Drones use their separate operation rules.",
+    "id": "V2-202",
+    "name": "Deploying, revealing, disarming and damaging devices",
+    "kind": "condition"
+  },
+  {
+    "term": "Frozen",
+    "def": "Anyone may use a terminal. Every interactive feature also has a physical control.",
+    "id": "V2-165",
+    "name": "Hacking, terminals and repair",
+    "kind": "condition"
+  },
+  {
+    "term": "Loaded or unloaded",
+    "def": "The weapon starts loaded. After attacking with it (shooting or melee), it cannot attack again until its wielder spends a Core action to Reload.",
+    "id": "V2-243",
+    "name": "Reload",
+    "kind": "condition"
+  },
+  {
+    "term": "Braced",
+    "def": "Spend Core to Brace until the start of your next activation. Incoming attacks suffer −4 to hit. While Bracing, you cannot move, act or react.",
+    "id": "V2-311",
+    "name": "Brace",
+    "kind": "condition"
+  },
+  {
+    "term": "Revival used",
+    "def": "A conscious, unpinned, unengaged teammate in contact may spend Core and one medkit to revive a Down friendly automatically. Restore one Wound and clear its morale condition. The patient becomes Pinned with 2 Stress.",
+    "id": "V2-126",
+    "name": "Treatment and revival",
+    "kind": "condition"
+  }
+]

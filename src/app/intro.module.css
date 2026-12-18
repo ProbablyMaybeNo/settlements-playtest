@@ -1,0 +1,86 @@
+.wordmark {
+  font: 400 var(--st-text-display)/1 var(--st-font-display);
+  letter-spacing: clamp(2px, 1vw, 0.24em);
+  width: fit-content;
+}
+
+.tagline {
+  display: flex;
+  gap: 1ch;
+  margin-block: var(--st-space-2) var(--st-space-5);
+  font-size: var(--st-text-lg);
+  line-height: var(--st-leading-body);
+  text-wrap: balance;
+}
+
+.tagline span { color: var(--st-accent-cyan); }
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--st-space-3);
+  margin-bottom: var(--st-space-6);
+}
+
+.actions > :first-child { width: 100%; }
+.actions > :not(:first-child) { flex: 1 0 auto; }
+
+.windows {
+  display: grid;
+  gap: var(--st-space-5);
+}
+
+.session, .objective {
+  margin-top: var(--st-space-4);
+  padding-top: var(--st-space-4);
+  border-top: 1px solid var(--st-border-frame);
+}
+
+.session h3 { margin-bottom: var(--st-space-3); }
+.session dl { display: grid; gap: var(--st-space-2); }
+.session dl div { display: grid; grid-template-columns: 12ch 1fr; gap: var(--st-space-2); }
+.session dt {
+  text-transform: uppercase;
+  font-size: var(--st-text-sm);
+  color: var(--st-text-muted);
+  line-height: 1.7;
+}
+
+.flow, .pillars {
+  display: grid;
+  list-style: none;
+  padding: 0;
+  gap: var(--st-space-3);
+}
+.pillars { gap: var(--st-space-5); }
+.windows li { display: flex; gap: var(--st-space-3); }
+.number { flex: none; }
+.number, .flow strong { font-weight: bold; color: var(--st-text-primary); }
+.flow strong { text-transform: uppercase; }
+.pillars h3 { margin-bottom: var(--st-space-1); line-height: var(--st-leading-body); }
+.pillars p { color: var(--st-text-secondary); }
+.objective span { color: var(--st-accent-steel); white-space: nowrap; }
+
+@media (min-width: 640px) {
+  .actions > :first-child { width: auto; }
+  .actions > :not(:first-child) { flex: none; }
+}
+
+@media (min-width: 1024px) {
+  .windows { grid-template-columns: 4fr 5fr; }
+  .windows > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .pillars { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 1280px) {
+  .pillars { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media print {
+  .wordmark { font-size: 32px; }
+  .windows { gap: var(--st-space-3); }
+}
+
+@media (min-width: 640px) and (max-width: 831px), (min-width: 1024px) and (max-width: 1059px) {
+  .actions > :first-child { width: 100%; }
+  .actions > :not(:first-child) { flex: 1 0 auto; }
+}

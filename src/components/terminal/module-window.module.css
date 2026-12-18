@@ -1,0 +1,4 @@
+.module { max-width: 76ch; }
+.module h2 { margin-block: var(--st-space-5) var(--st-space-3); }
+.module p + p { margin-top: var(--st-space-4); color: var(--st-text-secondary); }
+.actions { display: flex; gap: var(--st-space-3); flex-wrap: wrap; margin-top: var(--st-space-5); }

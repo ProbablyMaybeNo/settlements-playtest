@@ -1,0 +1,40 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+body {
+  --st-font-mono: var(--jetbrains), ui-monospace, monospace;
+  --st-font-display: var(--vt323), var(--st-font-mono);
+  margin: 0;
+  font-family: var(--st-font-mono);
+  background: var(--st-surface-canvas);
+  color: var(--st-text-primary);
+  line-height: var(--st-leading-body);
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, h3, p, ol, dl, dd { margin: 0; }
+h1, h2, h3 { line-height: var(--st-leading-tight); }
+h1 { font-size: var(--st-text-xl); }
+h2 { font-size: var(--st-text-lg); }
+h3 { font-size: var(--st-text-md); }
+p { max-width: var(--st-measure-prose); color: var(--st-text-bright); line-height: var(--st-leading-prose); }
+button, a { font: inherit; color: inherit; cursor: pointer; }
+button { background: none; border: 0; padding: 0; }
+button:disabled { cursor: default; color: var(--st-text-disabled); }
+:focus-visible { outline: var(--st-focus-width) solid var(--st-focus-ring); outline-offset: var(--st-focus-offset); }
+::selection { color: var(--st-text-inverse); background: var(--st-surface-inverse); }
+html:has(dialog[open]) { overflow: hidden; }
+
+@media (min-width: 1024px) {
+  h1 { font-size: var(--st-text-2xl); }
+}
+
+@media print {
+  @page { size: letter portrait; margin: 10mm; }
+  [data-print="hide"], button, dialog { display: none !important; }
+  html { font-size: 10pt; }
+  a { text-decoration: none; }
+}
