@@ -68,7 +68,7 @@ export function CardView({ card, suffix, focused, onFocus, flagRef }: Props) {
   }
 
   return (
-    <InspectProvider inline suffix={suffix}>
+    <InspectProvider suffix={suffix}>
       <TuiPane
         title={`${card.id} ${card.name}`}
         className={styles.reader}

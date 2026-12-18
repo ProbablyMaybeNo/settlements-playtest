@@ -1,7 +1,67 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { Fragment, type ReactNode } from "react";
+import { usePaneCommands } from "../shell/commands";
 import { InspectChip } from "../inspect/Inspect";
+import { TuiPane } from "../terminal/TuiPane";
 import { getCard } from "@/lib/rules";
+
+const modes = ["setup", "scratchpad", "cheat-sheet"];
+export function BattlePane({
+  children,
+  right,
+  footer,
+  commands,
+  className,
+}: {
+  children: ReactNode;
+  right: ReactNode;
+  footer?: ReactNode;
+  commands?: Parameters<typeof usePaneCommands>[0];
+  className: string;
+}) {
+  const router = useRouter();
+  const mode = usePathname().split("/")[2] || "scratchpad";
+  function cycle(step: number) {
+    router.push("/battle/" + modes[(modes.indexOf(mode) + step + modes.length) % modes.length]);
+  }
+  usePaneCommands({
+    arrowleft: () => cycle(-1),
+    arrowright: () => cycle(1),
+    "[": () => cycle(-1),
+    "]": () => cycle(1),
+    ...commands,
+  });
+  const sheet = mode === "cheat-sheet";
+  return (
+    <TuiPane
+      page
+      number={sheet ? "⁵" : "⁴"}
+      title={sheet ? "sheet" : "battle"}
+      className={"battle-pane " + className}
+      left={
+        <div className="modes" role="group" aria-label="Battle mode">
+          &lt;
+          {modes.map((item, i) => (
+            <Fragment key={item}>
+              {i > 0 && "|"}
+              <Link href={"/battle/" + item} aria-current={mode === item ? "page" : undefined}>
+                {item === "cheat-sheet" ? "sheet" : item}
+              </Link>
+            </Fragment>
+          ))}
+          &gt;
+        </div>
+      }
+      right={right}
+      footer={footer}
+    >
+      {children}
+    </TuiPane>
+  );
+}
 
 export function References({ ids, titles }: { ids: readonly string[]; titles?: boolean }) {
   return (
@@ -23,14 +83,14 @@ export function StorageStatus({
   recovered: boolean;
   dismiss: () => void;
 }) {
+  if (!offline && !recovered) return null;
   return (
     <div role="status" data-print="hide" className="storage">
-      {offline ? <strong>[!] STORAGE UNAVAILABLE — IN-MEMORY ONLY</strong> : "● saved"}
+      {offline && <strong>! storage unavailable · in memory only</strong>}
       {recovered && (
-        <div>
-          <strong>[!] CORRUPT SAVE BACKED UP · STARTED FRESH</strong>{" "}
-          <button onClick={dismiss}>[ DISMISS ]</button>
-        </div>
+        <>
+          ! corrupt save backed up · started fresh <button onClick={dismiss}>[dismiss]</button>
+        </>
       )}
     </div>
   );

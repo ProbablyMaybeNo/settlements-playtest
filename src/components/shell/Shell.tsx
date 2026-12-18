@@ -16,8 +16,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const path = usePathname();
   const previous = useRef(path);
-  const active =
-    modules.findLast((m) => path === m.path || path.startsWith(m.path + "/"))?.label ?? "404";
+  const active = modules.findLast((m) => path === m.path || path.startsWith(m.path + "/"))?.label ?? "404";
   const [panel, setPanel] = useState<Panel | null>(null);
   const commands = useRef<Partial<Record<string, () => void>>>({});
   const close = () => setPanel(null);
@@ -37,7 +36,7 @@ export function Shell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (previous.current === path) return;
     previous.current = path;
-    if (active === "rules" || document.activeElement?.matches('[role="tab"]')) return;
+    if (active === "rules") return;
     document.querySelector<HTMLElement>("main h1")?.focus({ preventScroll: true });
     document.getElementById("content")?.scrollTo(0, 0);
   }, [active, path]);
@@ -57,14 +56,12 @@ export function Shell({ children }: { children: ReactNode }) {
       const print = document.querySelector<HTMLAnchorElement>("[data-roster-print]");
       if (print) print.click();
       else window.print();
+    } else if (key === "g" && document.querySelector("[data-drawer-flag]")) {
+      document.querySelector<HTMLButtonElement>("[data-drawer-flag]")!.click();
+    } else if (key === "enter" && document.querySelector("[data-open-card]")) {
+      document.querySelector<HTMLAnchorElement>("[data-open-card]")!.click();
     } else if (commands.current[key]) commands.current[key]();
-    else if (["[", "]", "arrowleft", "arrowright"].includes(key)) {
-      const tabs = [...document.querySelectorAll<HTMLElement>('[role="tab"]')];
-      if (!tabs.length) return false;
-      const index = tabs.findIndex((tab) => tab.ariaSelected === "true");
-      const step = key === "[" || key === "arrowleft" ? -1 : 1;
-      tabs[(index + step + tabs.length) % tabs.length].click();
-    } else return false;
+    else return false;
     return true;
   }
 
@@ -101,12 +98,7 @@ export function Shell({ children }: { children: ReactNode }) {
             Skip to main content
           </a>
           <TopBar active={active} open={() => setPanel("panes")} />
-          <main
-            id="content"
-            tabIndex={-1}
-            className={styles.content}
-            data-legacy={["roster", "battle", "sheet"].includes(active)}
-          >
+          <main id="content" tabIndex={-1} className={styles.content}>
             <OpenFeedback.Provider value={() => setPanel("feedback")}>
               <PaneCommands.Provider value={commands}>{children}</PaneCommands.Provider>
             </OpenFeedback.Provider>

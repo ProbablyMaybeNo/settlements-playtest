@@ -1,140 +1,144 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
-import { crews, gradeName, rosters, type Fighter } from "@/data/rosters";
-import { conditions, phases, reduceGame, type RecordSheet } from "@/lib/scratchpad";
+import { crews, rosters, type Crew, type Fighter } from "@/data/rosters";
+import { conditions, phases, reduceGame, type Game, type RecordSheet } from "@/lib/scratchpad";
 import { scratchpad, setup } from "@/lib/battleStorage";
-import { Dialog } from "../terminal/Dialog";
-import { StorageStatus } from "./Common";
+import { TuiMeter } from "../terminal/TuiMeter";
+import { TuiPane } from "../terminal/TuiPane";
+import { TuiPips } from "../terminal/TuiPips";
+import { BattlePane, StorageStatus } from "./Common";
 
 function dispatch(action: Parameters<typeof reduceGame>[1]) {
   scratchpad.update((game) => reduceGame(game, action));
 }
 
-function Stepper({
-  name,
-  label,
-  value,
-  min = 0,
-  max,
-  change,
-}: {
-  name: string;
-  label: string;
-  value: number;
-  min?: number;
-  max?: number;
-  change: (n: number) => void;
-}) {
+const stateLabels = { OK: "●OK", PINNED: "●PIN", DOWN: "✗DOWN", UNCONSCIOUS: "✗UNCON" };
+const phaseLabels = ["INIT", "ACT", "END"];
+const digits = (n: number) => String(n).padStart(2, "0");
+
+function Tracks({ fighter, record }: { fighter: Fighter; record: RecordSheet }) {
+  const { id, name, track } = fighter;
   return (
-    <div className="stepper">
-      <b>{label}</b>
-      <button disabled={value === min} aria-label={"Decrease " + name} onClick={() => change(value - 1)}>
-        [−]
-      </button>
-      <output aria-label={name}>
-        {value}
-        {label === "WND" && "/" + max}
-      </output>
-      <button disabled={value === max} aria-label={"Increase " + name} onClick={() => change(value + 1)}>
-        [+]
-      </button>
+    <div className="tracks" role="group" aria-label={name + " conditions and tracks"}>
+      {conditions.map((condition) => (
+        <button
+          key={condition}
+          aria-pressed={record.conditions.includes(condition)}
+          onClick={() => dispatch({ type: "condition", id, condition })}
+        >
+          {record.conditions.includes(condition) ? "*" : "·"}
+          {condition === "BUGGING OUT" ? "BUGGING" : condition}
+        </button>
+      ))}
+      {track && (
+        <span>
+          {track.label}{" "}
+          {record.spent.map((used, value) => (
+            <button
+              key={value}
+              aria-pressed={used}
+              aria-label={`${track.label} ${value + 1} spent`}
+              onClick={() => dispatch({ type: "spent", id, value })}
+            >
+              {used ? "◌" : "●"}
+            </button>
+          ))}
+        </span>
+      )}
+      {record.downRound && <strong>down R{record.downRound}</strong>}
+      {!record.wounds && <strong>✗ OUT</strong>}
+      {record.stress >= 2 && <strong>! BREAK TEST</strong>}
     </div>
   );
 }
 
-function Toggle({ label, active, toggle }: { label: string; active: boolean; toggle: () => void }) {
+function CrewPane({
+  crew,
+  fighters,
+  index,
+  select,
+}: {
+  crew: Crew;
+  fighters: Game["fighters"];
+  index: number;
+  select: (index: number) => void;
+}) {
+  const team = rosters[crew];
+  const active = team.filter(({ id }) => {
+    const f = fighters[id];
+    return f.wounds && f.casualty !== "DOWN" && f.casualty !== "UNCONSCIOUS";
+  }).length;
+  const tracks = <Tracks fighter={team[index]} record={fighters[team[index].id]} />;
   return (
-    <button aria-pressed={active} onClick={toggle}>
-      [{active ? "■" : " "}] {label}
-    </button>
-  );
-}
-
-function FighterRow({ profile, record }: { profile: Fighter; record: RecordSheet }) {
-  const { id, name, stats, track } = profile;
-  const [open, setOpen] = useState(true);
-  const { wounds, stress, casualty, downRound, activated } = record;
-  const state = casualty + (downRound ? " R" + downRound : "");
-  return (
-    <article aria-label={name} className="fighter">
-      <div className="row-title">
-        <h3>
-          <button aria-expanded={open} onClick={() => setOpen(!open)}>
-            {open ? "▾" : "▸"} <span>{id}</span> {name} <small>{gradeName(profile.grade)}</small>
-          </button>
-        </h3>
-        <Toggle label="ACT" active={activated} toggle={() => dispatch({ type: "activate", id })} />
-      </div>
-      {!open && (
-        <div>
-          WND {wounds}/{stats.WND} · STRESS {stress} · {state}
-        </div>
-      )}
-      {!wounds && <strong className="danger">[✗] OUT </strong>}
-      {stress >= 2 && <strong className="warning">[!] BREAK TEST</strong>}
-      <div hidden={!open}>
-        <div className="commands">
-          <Stepper
-            name={name + " wounds"}
-            label="WND"
-            value={wounds}
-            max={stats.WND}
-            change={(value) => dispatch({ type: "wounds", id, value })}
-          />
-          <div>
-            {Array.from({ length: stats.WND }, (_, i) => (
-              <button
-                key={i}
-                aria-label={`Wound ${i + 1}`}
-                aria-pressed={wounds > i}
-                onClick={() => dispatch({ type: "wounds", id, value: wounds > i ? i : i + 1 })}
-              >
-                [{wounds > i ? "■" : " "}]
-              </button>
+    <TuiPane
+      title={`${crew.toUpperCase()} CREW (${active} active)`}
+      data-crew={crew}
+      className="crew"
+      footer={<div className="desktop-tracks">{tracks}</div>}
+    >
+      <table className="tui-table" aria-label={crew + " fighters"}>
+        <thead>
+          <tr>
+            {["fighter", "wnd", "str", "act", "state", "cond"].map((s) => (
+              <th key={s}>{s}</th>
             ))}
-          </div>
-        </div>
-        <div className="commands">
-          <Stepper
-            name={name + " stress"}
-            label="STRESS"
-            value={stress}
-            max={5}
-            change={(value) => dispatch({ type: "stress", id, value })}
-          />
-          <button
-            className={casualty === "DOWN" || casualty === "UNCONSCIOUS" ? "danger" : ""}
-            onClick={() => dispatch({ type: "casualty", id })}
-          >
-            STATE · {state} ▸
-          </button>
-        </div>
-        <div className="switches">
-          {conditions.map((condition) => (
-            <Toggle
-              key={condition}
-              label={condition}
-              active={record.conditions.includes(condition)}
-              toggle={() => dispatch({ type: "condition", id, condition })}
-            />
-          ))}
-        </div>
-        {track && (
-          <div className="switches">
-            {record.spent.map((used, i) => (
-              <Toggle
-                key={i}
-                label={track.label + (track.count > 1 ? " " + (i + 1) : "")}
-                active={used}
-                toggle={() => dispatch({ type: "spent", id, value: i })}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-    </article>
+          </tr>
+        </thead>
+        {team.map(({ id, name, stats }, i) => {
+          const f = fighters[id];
+          const selected = i === index;
+          return (
+            <tbody key={id}>
+              <tr data-selected={selected} data-crew={crew} onClick={() => select(i)}>
+                <td>
+                  <button data-fighter={id} aria-pressed={selected}>
+                    <span aria-hidden="true">{selected ? "▸" : ""}</span>
+                    {name}
+                  </button>
+                </td>
+                <td>
+                  <TuiPips
+                    label={name + " wounds"}
+                    value={f.wounds}
+                    max={stats.WND}
+                    onChange={(value) => dispatch({ type: "wounds", id, value })}
+                  />
+                </td>
+                <td>
+                  <TuiPips
+                    label={name + " stress"}
+                    value={f.stress}
+                    max={5}
+                    onChange={(value) => dispatch({ type: "stress", id, value })}
+                  />
+                </td>
+                <td>
+                  <button aria-pressed={f.activated} onClick={() => dispatch({ type: "activate", id })}>
+                    {f.activated ? "●" : "◌"}ACT
+                  </button>
+                </td>
+                <td>
+                  <button data-state={f.casualty} onClick={() => dispatch({ type: "casualty", id })}>
+                    {stateLabels[f.casualty]}
+                  </button>
+                </td>
+                <td>
+                  {f.downRound && "R" + f.downRound + " "}
+                  {f.conditions.map((c) => "*" + c).join(" ") || "–"}
+                </td>
+              </tr>
+              {selected && (
+                <tr className="mobile-tracks">
+                  <td colSpan={5}>{tracks}</td>
+                </tr>
+              )}
+            </tbody>
+          );
+        })}
+      </table>
+    </TuiPane>
   );
 }
 
@@ -145,127 +149,148 @@ export function Scratchpad() {
     scratchpad.getServerSnapshot,
   );
   const { round, phase, firstPlayer, vp, crateScored, fighters } = state.data;
-  const query = useSearchParams().get("crew");
-  const [filter, setFilter] = useState(query === "red" || query === "blue" ? query : "both");
-  const [reset, confirm] = useState<"reset" | "resetRound" | null>(null);
+  const blueFirst = useSearchParams().get("crew") === "blue";
+  const order: readonly Crew[] = blueFirst ? ["blue", "red"] : crews;
+  const [selected, select] = useState({ red: 0, blue: 0 });
+  const [current, setCurrent] = useState(order[0]);
+  const [reset, confirm] = useState(false);
+  const resetButton = useRef<HTMLButtonElement>(null);
+
+  function move(step: number) {
+    const index = (selected[current] + step + rosters[current].length) % rosters[current].length;
+    select({ ...selected, [current]: index });
+    document.querySelector<HTMLButtonElement>(`[data-fighter="${rosters[current][index].id}"]`)?.focus();
+  }
+  function cancel() {
+    confirm(false);
+    resetButton.current?.focus({ preventScroll: true });
+  }
+  function clear() {
+    dispatch({ type: "reset" });
+    setup.reset();
+    cancel();
+  }
   return (
     <div className="pad">
-      <div className="battle-title">
-        <h1 tabIndex={-1}>SCRATCHPAD</h1>
-        <StorageStatus {...state} dismiss={scratchpad.dismiss} />
-        <button className="danger" onClick={() => confirm("reset")}>
-          [ RESET ]
-        </button>
-      </div>
-      <div className="controls">
-        <div className="commands">
-          <Stepper
-            label="ROUND"
-            name="round"
-            min={1}
-            max={6}
-            value={round}
-            change={(value) => dispatch({ type: "round", value })}
-          />
-          <button disabled={round === 6} onClick={() => dispatch({ type: "nextRound" })}>
-            [ NEXT ROUND ]
+      <BattlePane
+        className="round"
+        commands={{
+          r: () => confirm(!reset),
+          ...(reset && { y: clear, n: cancel, escape: cancel }),
+          j: () => move(1),
+          k: () => move(-1),
+          arrowdown: () => move(1),
+          arrowup: () => move(-1),
+        }}
+        right={
+          <button ref={resetButton} aria-expanded={reset} onClick={() => confirm(!reset)}>
+            [r] reset
           </button>
-          <button onClick={() => confirm("resetRound")}>[ RESET ROUND ]</button>
-          {round === 6 && <strong className="warning">ROUND 6 IS THE LAST ROUND</strong>}
-        </div>
-        <div className="commands" role="group" aria-label="Phase">
-          {phases.map((p) => (
-            <button key={p} aria-pressed={p === phase} onClick={() => dispatch({ type: "phase", phase: p })}>
-              [ {p} ]
+        }
+      >
+        <div className="line">
+          <div className="group">
+            <TuiMeter label={"rnd " + digits(round) + "/06"} max={6} value={round} display="" />
+            <button
+              aria-label="prev · Decrease round"
+              disabled={round === 1}
+              onClick={() => dispatch({ type: "round", value: round - 1 })}
+            >
+              &lt; prev
             </button>
-          ))}
-          <button
-            disabled={round === 6 && phase === "END PHASE"}
-            onClick={() => dispatch({ type: "nextPhase" })}
-          >
-            [ NEXT PHASE ↵ ]
-          </button>
+            |
+            <button
+              aria-label="next · Increase round"
+              disabled={round === 6}
+              onClick={() => dispatch({ type: "nextRound" })}
+            >
+              next &gt;
+            </button>
+          </div>
+          <div className="group" role="group" aria-label="Phase">
+            phase:
+            {phases.map((p, i) => (
+              <button
+                key={p}
+                aria-pressed={phase === p}
+                onClick={() => dispatch({ type: "phase", phase: p })}
+              >
+                {phase === p ? "●" : "◌"}
+                {phaseLabels[i]}
+              </button>
+            ))}
+          </div>
+          <div className="group" role="group" aria-label="First player">
+            first: &lt;
+            <button
+              data-crew="red"
+              aria-pressed={firstPlayer === "red"}
+              onClick={() => dispatch({ type: "first", crew: "red" })}
+            >
+              RED
+            </button>
+            |
+            <button
+              data-crew="blue"
+              aria-pressed={firstPlayer === "blue"}
+              onClick={() => dispatch({ type: "first", crew: "blue" })}
+            >
+              BLUE
+            </button>
+            &gt;
+          </div>
         </div>
-        <div className="columns">
+        <div className="scores">
           {crews.map((crew) => (
-            <div key={crew} className="commands" data-crew={crew} role="group" aria-label={crew + " score"}>
-              <Stepper
+            <div key={crew} className="group" data-crew={crew} role="group" aria-label={crew + " score"}>
+              <TuiMeter
                 label={crew.toUpperCase() + " VP"}
-                name={crew + " VP"}
                 value={vp[crew]}
-                change={(value) => dispatch({ type: "vp", crew, value })}
+                max={15}
+                tone={crew === "red" ? "coral" : "steel"}
+                display={digits(vp[crew])}
               />
-              <Toggle
-                label="CRATE SCORED"
-                active={crateScored[crew]}
-                toggle={() => dispatch({ type: "crate", crew })}
-              />
+              <button
+                aria-label={"Increase " + crew + " VP"}
+                onClick={() => dispatch({ type: "vp", crew, value: vp[crew] + 1 })}
+              >
+                [+]
+              </button>
+              <button
+                aria-label={"Decrease " + crew + " VP"}
+                disabled={!vp[crew]}
+                onClick={() => dispatch({ type: "vp", crew, value: vp[crew] - 1 })}
+              >
+                [-]
+              </button>
+              <button aria-pressed={crateScored[crew]} onClick={() => dispatch({ type: "crate", crew })}>
+                crate: [{crateScored[crew] ? "x" : " "}]
+              </button>
             </div>
           ))}
         </div>
-        <div className="commands">
-          <div role="group" aria-label="First player">
-            FIRST PLAYER{" "}
-            {crews.map((crew) => (
-              <button
-                key={crew}
-                aria-pressed={firstPlayer === crew}
-                onClick={() => dispatch({ type: "first", crew })}
-              >
-                ({firstPlayer === crew ? "•" : " "}) {crew.toUpperCase()}
-              </button>
-            ))}
+        {reset && (
+          <div className="group confirm">
+            reset battle? <button onClick={clear}>[y] confirm</button>
+            <button autoFocus onClick={cancel}>
+              [n] cancel
+            </button>
           </div>
-          <div role="group" aria-label="Crew filter">
-            SHOW{" "}
-            {["both", ...crews].map((c) => (
-              <button key={c} aria-pressed={filter === c} onClick={() => setFilter(c)}>
-                [ {c.toUpperCase()} ]
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-      <div className={filter === "both" ? "columns" : ""}>
-        {crews
-          .filter((c) => filter === "both" || filter === c)
-          .map((crew) => (
-            <section key={crew} data-crew={crew}>
-              <h2>{crew.toUpperCase()} CREW</h2>
-              {rosters[crew].map((profile) => (
-                <FighterRow key={profile.id} profile={profile} record={fighters[profile.id]} />
-              ))}
-            </section>
-          ))}
-      </div>
-      {reset && (
-        <Dialog
-          title={reset === "reset" ? "RESET GAME?" : "RESET ROUND?"}
-          form
-          onDismiss={() => confirm(null)}
-        >
-          <div className="confirm">
-            <p>
-              {reset === "reset"
-                ? "Clear both crews, scores, round and setup checklist for a new game?"
-                : "Clear activations, ALERT, REACTED and AIM for both crews?"}
-            </p>
-            <div className="commands">
-              <button onClick={() => confirm(null)}>[ CANCEL ]</button>
-              <button
-                className="danger"
-                onClick={() => {
-                  dispatch({ type: reset });
-                  if (reset === "reset") setup.reset();
-                  confirm(null);
-                }}
-              >
-                [ CONFIRM RESET ]
-              </button>
-            </div>
-          </div>
-        </Dialog>
-      )}
+        )}
+        <StorageStatus {...state} dismiss={scratchpad.dismiss} />
+      </BattlePane>
+      {order.map((crew) => (
+        <CrewPane
+          key={crew}
+          crew={crew}
+          fighters={fighters}
+          index={selected[crew]}
+          select={(index) => {
+            setCurrent(crew);
+            select({ ...selected, [crew]: index });
+          }}
+        />
+      ))}
     </div>
   );
 }

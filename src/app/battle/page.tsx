@@ -1,1 +1,1 @@
-export { default, metadata } from "./setup/page";
+export { default, metadata } from "./scratchpad/page";

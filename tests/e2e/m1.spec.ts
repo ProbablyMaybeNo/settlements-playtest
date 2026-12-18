@@ -102,7 +102,7 @@ test("live round, phase, scores and connectivity", async ({ page, context }) => 
   await telemetry.click();
   await page.getByRole("button", { name: "Increase round" }).click();
   await page.getByRole("button", { name: "Increase red VP" }).click();
-  await page.getByRole("button", { name: /NEXT PHASE/ }).click();
+  await page.getByRole("group", { name: "Phase" }).getByRole("button", { name: /ACT/ }).click();
   await expect(telemetry).toContainText(/rnd 02\s+ACT\s+R:1 B:0/);
   await context.setOffline(true);
   await expect(telemetry).toContainText("◌ local");
@@ -124,7 +124,7 @@ for (const path of [
   "/battle/scratchpad",
   "/battle/cheat-sheet",
 ]) {
-  test(`legacy shell at 320px on ${path}`, async ({ page }) => {
+  test(`tiled shell at 320px on ${path}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await page.goto(path);
     await expect(page.locator("main h1")).toBeVisible();

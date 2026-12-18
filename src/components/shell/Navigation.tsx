@@ -60,6 +60,7 @@ export function KeysHelp() {
     ["[ ] ← →", "cycle view"],
     ["g", "flag rule"],
     ["p", "print"],
+    ["r", "reset battle"],
     ["f F9", "feedback"],
     ["?", "toggle help"],
     ["esc", "close / clear"],
