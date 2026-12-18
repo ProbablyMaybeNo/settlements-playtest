@@ -121,6 +121,7 @@ export function KeysHelp() {
   ]);
   entries.push(
     ["F7 / 7", "MORE (PHONE / TABLET)"],
+    ["/", "SEARCH RULES"],
     ["P", "PRINT THIS PAGE"],
     ["?", "KEYS"],
     ["ESC", "CLOSE"],

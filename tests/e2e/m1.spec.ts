@@ -11,8 +11,8 @@ async function expectModule(page: Page, index: number) {
   await expect(page.getByRole("contentinfo")).toContainText(`MODE: ${label}`);
   const main = page.getByRole("main");
   await expect(main).not.toContainText("ERR 404");
-  if (index === 1) await expect(main).toContainText(counts);
-  if (index >= 1 && index <= 3) await expect(main).toContainText(`MILESTONE ${index === 1 ? 2 : 3}`);
+  if (index === 1) await expect(main).toContainText("RULES INDEX");
+  if (index === 2 || index === 3) await expect(main).toContainText("MILESTONE 3");
   if (index >= 4) await expect(main).toContainText("OFFLINE / COMING SOON");
 }
 
@@ -147,7 +147,7 @@ test("skip link, Intro actions and route focus", async ({ page }) => {
     await page.getByRole("main").getByRole("link", { name }).click();
     await expectModule(page, i);
     await expect(page.locator("h1")).toBeFocused();
-    await page.getByRole("main").getByRole("link", { name: /Intro/i }).click();
+    await page.getByRole(i === 1 ? "navigation" : "main").getByRole("link", { name: /Intro/i }).click();
     await expectModule(page, 0);
   }
 });

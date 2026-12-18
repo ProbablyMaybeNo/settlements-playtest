@@ -4,8 +4,7 @@ out/
 coverage/
 playwright-report/
 test-results/
-.env
-.env.*
+.env*
 !.env.example
 .DS_Store
 *.tsbuildinfo
