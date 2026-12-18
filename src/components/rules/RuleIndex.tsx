@@ -16,6 +16,14 @@ const ruleSections = sections.map((title) => ({
 const types = ["all", "rules", "items"] as const;
 type State = Filters & { card?: string };
 
+function readFilters(params: Pick<URLSearchParams, "get">) {
+  const type = types.find((t) => t === params.get("type")) ?? "all";
+  const q = params.get("q") ?? "";
+  const cat = params.get("cat") ?? "";
+  const stat = params.get("stat") ?? "";
+  return { type, q, cat, stat };
+}
+
 function serialize({ q, type, cat, stat, card }: State) {
   const params = new URLSearchParams();
   if (q) params.set("q", q);
@@ -39,10 +47,7 @@ function move(event: KeyboardEvent<HTMLElement>) {
 
 export function RuleIndex() {
   const params = useSearchParams();
-  const type = types.find((t) => t === params.get("type")) ?? "all";
-  const q = params.get("q") ?? "";
-  const cat = params.get("cat") ?? "";
-  const stat = params.get("stat") ?? "";
+  const { type, q, cat, stat } = readFilters(params);
   const selected = params.get("card")?.toUpperCase();
   const results = useMemo(() => queryCards({ q, type, cat, stat }), [q, type, cat, stat]);
   const card = results.find((c) => c.id === selected) ?? results[0];
@@ -79,7 +84,15 @@ export function RuleIndex() {
   function update(change: State, replace = false) {
     window.clearTimeout(delay.current);
     setDraft(null);
-    const next = serialize({ type, cat, stat, q: draft ?? q, ...change });
+    const live = new URLSearchParams(location.search);
+    const liveType = types.find((t) => t === live.get("type")) ?? "all";
+    const next = serialize({
+      type: liveType,
+      cat: live.get("cat") ?? "",
+      stat: live.get("stat") ?? "",
+      q: draft ?? live.get("q") ?? "",
+      ...change,
+    });
     if (next === location.search) return;
     const href = "/rules" + next;
     if (replace) history.replaceState(null, "", href);
@@ -127,7 +140,7 @@ export function RuleIndex() {
                 const text = event.target.value;
                 setDraft(text);
                 window.clearTimeout(delay.current);
-                delay.current = window.setTimeout(() => update({ q: text }, !!q), 150);
+                delay.current = window.setTimeout(() => update({ q: text }, !!new URLSearchParams(location.search).get("q")), 150);
               }}
               onKeyDown={(event) => {
                 if (event.key !== "Escape") return;
