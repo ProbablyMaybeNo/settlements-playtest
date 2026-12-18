@@ -137,7 +137,7 @@
 .bracket, .version, .vault, .logo, .caption, .future, .session, .short, .hints { display: none; }
 
 @media (max-width: 359px) {
-  .top .feedback { display: none; }
+  .top .keys { display: none; }
   .item, .more { font-size: var(--st-text-xs); }
   .status { padding-inline: var(--st-space-2); }
 }
@@ -217,7 +217,7 @@
   .bracket { display: inline; }
   .off { margin-left: auto; }
   .off span, .full { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
-  .short, .more, .top .feedback { display: none; }
+  .short, .more { display: none; }
   .top { gap: var(--st-space-3); }
   .version { font-weight: bold; }
 }
@@ -225,10 +225,6 @@
 @media print {
   .shell { margin: 0; padding: 0; }
   .content { padding: 0; }
-}
-
-@media (min-width: 768px) and (max-width: 840px) {
-  .version { display: none; }
 }
 
 .status { align-items: center; }
@@ -241,4 +237,16 @@
 }
 @media (max-width: 359px) {
   .status:has(.flagStatus button) { gap: 0; }
+}
+
+.feedback:hover { color: var(--st-accent-cyan); }
+.flagStatus { display: flex; flex-wrap: wrap; column-gap: var(--st-space-3); }
+.status:has(.flagStatus button) .hints { display: none; }
+@media (max-width: 639px) {
+  .shell:has(.flagStatus button) { --status: 68px; }
+  .shell:has(.flagStatus button):has(.flagStatus > span + span) { --status: 112px; }
+  .status:has(.flagStatus button) .flagStatus { width: 100%; }
+}
+@media (min-width: 768px) and (max-width: 960px) {
+  .version { display: none; }
 }

@@ -2,6 +2,8 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { FeedbackProvider } from "../feedback/FeedbackContext";
+import { FeedbackDialog } from "../feedback/FeedbackDialog";
 import { FlagProvider } from "../flags/Flags";
 import { Dialog } from "@/components/terminal/Dialog";
 import { modules, type Panel } from "./modules";
@@ -14,9 +16,24 @@ export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const previous = useRef(path);
   const active =
-    modules.find((m) => m.path === path || (m.path !== "/" && path.startsWith(m.path + "/")))?.label ?? "404";
+    modules.find((m) => m.path === path || (m.path !== "/" && path.startsWith(m.path + "/")))?.label ??
+    "404";
   const [panel, setPanel] = useState<Panel | null>(null);
   const close = () => setPanel(null);
+
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
+      Promise.resolve()
+        .then(() => navigator.serviceWorker.register("/sw.js"))
+        .catch(() => {
+          // The app remains usable when offline caching is blocked.
+        });
+    }
+    if (new URLSearchParams(location.search).get("feedback") === "1") {
+      const timer = window.setTimeout(() => setPanel("FEEDBACK"), 0);
+      return () => window.clearTimeout(timer);
+    }
+  }, []);
 
   useEffect(() => {
     if (previous.current !== path) {
@@ -44,10 +61,13 @@ export function Shell({ children }: { children: ReactNode }) {
         (target.isContentEditable || target.closest("input, textarea, select"))
       )
         return;
-      if (panel === "KEYS" || (!panel && document.querySelector("dialog[open]"))) return;
+      if (panel === "KEYS" || panel === "FEEDBACK" || (!panel && document.querySelector("dialog[open]")))
+        return;
       const key = event.key.toUpperCase();
       const number = /^F?[1-7]$/.test(key) ? Number(key.at(-1)) : 0;
-      if (key === "/") {
+      if (key === "F9" || key === "9") {
+        setPanel("FEEDBACK");
+      } else if (key === "/") {
         close();
         const search = document.getElementById("search-rules");
         if (search) search.focus();
@@ -73,25 +93,31 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <FlagProvider>
-      <div className={styles.shell}>
-        <a href="#content" className={styles.skip} data-print="hide">
-          Skip to main content
-        </a>
-        <TopBar
-          active={active === "BATTLE" || active === "ROSTER" ? path.slice(1).toUpperCase() : active}
-          open={setPanel}
-        />
-        <Navigation active={active} open={setPanel} />
-        <main id="content" tabIndex={-1} className={styles.content}>
-          {children}
-        </main>
-        <StatusLine active={active} />
-        {panel && (
-          <Dialog key={panel} title={panel} sheet={panel === "MORE"} onDismiss={close}>
-            {panel === "MORE" ? <MoreMenu open={setPanel} close={close} /> : <KeysHelp />}
-          </Dialog>
-        )}
-      </div>
+      <FeedbackProvider>
+        <div className={styles.shell}>
+          <a href="#content" className={styles.skip} data-print="hide">
+            Skip to main content
+          </a>
+          <TopBar
+            active={active === "BATTLE" || active === "ROSTER" ? path.slice(1).toUpperCase() : active}
+            open={setPanel}
+          />
+          <Navigation active={active} open={setPanel} />
+          <main id="content" tabIndex={-1} className={styles.content}>
+            {children}
+          </main>
+          <StatusLine active={active} />
+          {panel === "FEEDBACK" ? (
+            <FeedbackDialog close={close} />
+          ) : (
+            panel && (
+              <Dialog key={panel} title={panel} sheet={panel === "MORE"} onDismiss={close}>
+                {panel === "MORE" ? <MoreMenu open={setPanel} close={close} /> : <KeysHelp />}
+              </Dialog>
+            )
+          )}
+        </div>
+      </FeedbackProvider>
     </FlagProvider>
   );
 }

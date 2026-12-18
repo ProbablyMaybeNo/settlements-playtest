@@ -10,9 +10,11 @@ type Props = {
   onDismiss: () => void;
   sheet?: boolean;
   form?: boolean;
+  className?: string;
+  titleAction?: ReactNode;
 };
 
-export function Dialog({ title, children, onDismiss, sheet, form }: Props) {
+export function Dialog({ title, children, onDismiss, sheet, form, className, titleAction }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useLayoutEffect(() => {
@@ -27,7 +29,7 @@ export function Dialog({ title, children, onDismiss, sheet, form }: Props) {
 
   function moveFocus(event: KeyboardEvent<HTMLDialogElement>) {
     const { key, currentTarget } = event;
-    if (form && key !== "Tab") return;
+    if (form) return; // Native modal tab order includes radio groups and selects.
     if (!["Tab", "ArrowDown", "ArrowUp"].includes(key)) return;
     const items = [
       ...currentTarget.querySelectorAll<HTMLElement>(
@@ -45,7 +47,7 @@ export function Dialog({ title, children, onDismiss, sheet, form }: Props) {
       ref={ref}
       aria-modal="true"
       aria-labelledby="dialog-title"
-      className={sheet ? styles.sheet : styles.dialog}
+      className={className ?? (sheet ? styles.sheet : styles.dialog)}
       onCancel={(event) => {
         event.preventDefault();
         onDismiss();
@@ -56,7 +58,14 @@ export function Dialog({ title, children, onDismiss, sheet, form }: Props) {
       }}
     >
       <div>
-        <h2 id="dialog-title">{title}</h2>
+        {titleAction ? (
+          <div>
+            <h2 id="dialog-title">{title}</h2>
+            {titleAction}
+          </div>
+        ) : (
+          <h2 id="dialog-title">{title}</h2>
+        )}
         {children}
         {!form && (
           <div className={styles.close}>

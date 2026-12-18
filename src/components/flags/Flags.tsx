@@ -18,12 +18,14 @@ type Target = { id: string; name: string };
 type State = {
   open: (target: Target) => void;
   queue: Flag[];
+  flagged: Target[];
   counts: Record<string, number>;
   retry: () => void;
   busy: boolean;
   notice: string;
 };
 
+const rulesKey = "settlements.playtest.flags.rules.v1";
 const countsKey = "settlements.playtest.flags.saved.v1";
 const Flags = createContext<State | null>(null);
 export const useFlags = () => useContext(Flags)!;
@@ -47,6 +49,7 @@ export function FlagButton({ card }: { card: Target }) {
 export function FlagProvider({ children }: { children: ReactNode }) {
   const [target, open] = useState<Target | null>(null);
   const [queue, setQueue] = useState<Flag[]>([]);
+  const [rules, setRules] = useState<Target[]>([]);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -59,6 +62,11 @@ export function FlagProvider({ children }: { children: ReactNode }) {
       try {
         const saved = JSON.parse(sessionStorage.getItem(countsKey) ?? "{}");
         if (saved && typeof saved === "object") setCounts(saved);
+        const history = JSON.parse(sessionStorage.getItem(rulesKey) ?? "[]");
+        if (Array.isArray(history))
+          setRules(
+            history.filter((rule) => typeof rule?.id === "string" && typeof rule.name === "string"),
+          );
       } catch {
         // The status still works in memory when storage is blocked.
       }
@@ -74,6 +82,15 @@ export function FlagProvider({ children }: { children: ReactNode }) {
       // Failed session history must not affect the durable offline queue.
     }
   }, [counts]);
+
+  useEffect(() => {
+    if (!rules.length) return;
+    try {
+      sessionStorage.setItem(rulesKey, JSON.stringify(rules));
+    } catch {
+      // Keep the session list in memory.
+    }
+  }, [rules]);
 
   const saved = useCallback((flag: Flag) => {
     setCounts((prev) => ({ ...prev, [flag.cardId]: (prev[flag.cardId] || 0) + 1 }));
@@ -141,11 +158,16 @@ export function FlagProvider({ children }: { children: ReactNode }) {
         return "NOT SENT · STORAGE UNAVAILABLE · RETRY";
       }
     }
+    setRules((prev) =>
+      prev.some((rule) => rule.id === flag.cardId)
+        ? prev
+        : [...prev, { id: flag.cardId, name: flag.cardTitle }],
+    );
     open(null);
   }
 
   return (
-    <Flags.Provider value={{ open, queue, counts, retry, busy, notice }}>
+    <Flags.Provider value={{ open, queue, flagged: rules, counts, retry, busy, notice }}>
       {children}
       {target && <FlagDialog card={target} close={() => open(null)} submit={submit} />}
     </Flags.Provider>
