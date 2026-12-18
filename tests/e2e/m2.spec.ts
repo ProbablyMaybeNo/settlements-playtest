@@ -1,10 +1,16 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { checkTui, screens } from "./tui";
 
 const queueKey = "settlements.playtest.flags.queue.v1";
 const getQueue = (page: Page) =>
   page.evaluate((key) => JSON.parse(localStorage.getItem(key) || "[]"), queueKey);
 const saved = { status: 201, json: { id: "test-id", status: "saved" } };
+
+async function expectAboveStatusBar(panel: Locator) {
+  const bar = panel.page().getByRole("contentinfo");
+  const bottom = await panel.evaluate((el) => el.getBoundingClientRect().bottom);
+  expect(bottom).toBeLessThanOrEqual(await bar.evaluate((el) => el.getBoundingClientRect().top));
+}
 
 for (const viewport of screens) {
   test.describe(`${viewport.width}px rules`, () => {
@@ -16,32 +22,54 @@ for (const viewport of screens) {
         .getByRole("contentinfo")
         .getByRole("button", { name: /filter/ })
         .click();
-      const search = page.getByRole("searchbox", { name: "Search rules and items" });
+      const border = page.locator(".tui-pane-top").filter({ has: page.getByRole("searchbox") });
+      const search = border.getByRole("searchbox", { name: "Search rules and items" });
+      const scope = border.getByRole("group", { name: "Card type" });
+      await expect(border.locator("label")).toHaveText("/");
+      await expect(scope).toHaveText("<all|rules|items>");
+      await expect(scope.getByRole("button", { pressed: true })).toHaveText("all");
       await expect(search).toBeFocused();
       const rows = page.locator("[data-result]");
       await expect(rows).toHaveCount(281);
+      const index = page.getByRole("table", { name: "Rule and item index" });
+      const groups = index.locator("tbody button[aria-expanded]");
+      await expect(groups.first()).toContainText("├─[-] Introduction (1)");
+      await expect(groups.last()).toContainText("└─[-]");
       await search.pressSequentially("stress");
       await expect(search).toHaveValue("stress");
       await expect(page).toHaveURL(/q=stress/);
       await expect(rows.first()).toHaveAttribute("data-result", "V2-139");
       await search.fill("zzzzzzzzzzz");
       await expect(page.getByText(/No match for/)).toBeVisible();
+      await expect(rows).toHaveCount(0);
+      await expect(page.getByText("No card selected.")).toBeVisible();
       await page.getByRole("button", { name: /show all/ }).click();
+      await expect(page).toHaveURL("/rules");
       await page.getByRole("button", { name: "items", exact: true }).click();
       await expect(rows).toHaveCount(200);
+      await expect(page).toHaveURL("/rules?type=items");
       await page.goBack();
+      await expect(page).toHaveURL("/rules");
       await expect(rows).toHaveCount(281);
       await page.goForward();
+      await expect(page).toHaveURL("/rules?type=items");
       await expect(rows).toHaveCount(200);
       await page.keyboard.press("[");
+      await expect(scope.getByRole("button", { pressed: true })).toHaveText("rules");
       await expect(rows).toHaveCount(81);
       await page.keyboard.press("]");
       await expect(rows).toHaveCount(200);
+      await expect(scope.getByRole("button", { pressed: true })).toHaveText("items");
       await page.keyboard.press("ArrowRight");
+      await expect(scope.getByRole("button", { pressed: true })).toHaveText("all");
       await expect(rows).toHaveCount(281);
       const group = page.getByRole("button", { name: /Core Mechanics/ });
+      await expect(group).toContainText("├─[-] Core Mechanics (4)");
+      await expect(index.locator('[data-result="V2-015"]')).toHaveCount(1);
       await group.click();
       await expect(group).toHaveAttribute("aria-expanded", "false");
+      await expect(group).toContainText("[+] Core Mechanics");
+      await expect(index.locator('[data-result="V2-015"]')).toHaveCount(0);
       await expect(page.getByText("277/281 shown")).toBeVisible();
       await group.click();
       await expect(rows).toHaveCount(281);
@@ -67,6 +95,8 @@ for (const viewport of screens) {
         ["ArrowUp", "V2-002"],
       ]) {
         await page.keyboard.press(key);
+        await expect(page).toHaveURL("/rules?card=" + id);
+        await expect(current.getByRole("link")).toBeFocused();
         await expect(current).toContainText("▸" + id);
         await expect(current).toHaveCSS("background-color", "rgb(38, 23, 27)");
         await expect(page.locator("main h2").first()).toContainText(id);
@@ -77,7 +107,8 @@ for (const viewport of screens) {
       await page.keyboard.press("g");
       const note = page.getByLabel(/optional note/);
       await expect(note).toBeFocused();
-      await note.fill("f9/123?g");
+      await note.pressSequentially("f9/123?g");
+      await expect(note).toHaveValue("f9/123?g");
       await expect(page.getByRole("dialog")).toHaveCount(0);
       await note.press("Escape");
       await expect(note).toHaveCount(0);
@@ -90,7 +121,12 @@ for (const viewport of screens) {
     test("deep links, item profile, copy and pinned keyword inspection", async ({ page, context }) => {
       await page.goto("/rules?q=V2-591");
       await expect(page.getByRole("article")).toContainText("Deferred");
-      await page.goto("/rules?q=V2-57&type=items&cat=Weapon");
+      await expect(page.locator('[aria-current="true"]')).toHaveAttribute("data-result", "V2-591");
+      const filtered = "/rules?q=V2-57&type=items&cat=Weapon";
+      await page.goto(filtered);
+      const results = page.locator("[data-result]");
+      await expect(results.first()).toBeVisible();
+      const titles = await results.allTextContents();
       await page.locator('[data-result="V2-570"]').click();
       await expect(page).toHaveURL(/\/rules\/V2-570\?q=V2-57&type=items&cat=Weapon/);
       await expect(page.getByRole("article")).toContainText("price provisional");
@@ -101,8 +137,12 @@ for (const viewport of screens) {
       await chip.click();
       const inspector = page.getByRole("complementary", { name: "Keyword inspector" });
       await expect(inspector).toContainText("Heavy (V2-456)");
+      await expectAboveStatusBar(inspector);
       await expect(page.getByRole("dialog")).toHaveCount(0);
-      await expect(inspector.getByRole("link")).toHaveAttribute("href", /\/rules\/V2-456/);
+      await expect(inspector.getByRole("link")).toHaveAttribute(
+        "href",
+        "/rules/V2-456?q=V2-57&type=items&cat=Weapon",
+      );
       await page.keyboard.press("Escape");
       await expect(inspector).toHaveCount(0);
       await expect(chip).toBeFocused();
@@ -114,7 +154,113 @@ for (const viewport of screens) {
         new URL("/rules/V2-570", page.url()).href,
       );
       await page.getByRole("link", { name: "[index]" }).click();
+      await expect(page).toHaveURL(filtered);
       await expect(page.getByRole("searchbox")).toHaveValue("V2-57");
+      await expect(results).toHaveText(titles);
+    });
+
+    test("save, queue on 503, retry and automatically drain on reconnect", async ({ page, context }) => {
+      const sent: Record<string, unknown>[] = [];
+      let fail = false;
+      await page.route("**/api/rule-flags", async (route) => {
+        expect(route.request().method()).toBe("POST");
+        sent.push(route.request().postDataJSON());
+        await route.fulfill(fail ? { status: 503, json: { error: "Unavailable" } } : saved);
+      });
+      await page.goto("/rules/V2-570");
+      const flag = page.getByRole("main").getByRole("button", { name: /flag/ });
+      const status = page.getByRole("contentinfo");
+      const strip = page.getByRole("form", { name: "Flag rule" });
+      const send = strip.getByRole("button", { name: /submit/ });
+      await flag.click();
+      const note = page.getByLabel(/optional note/);
+      await expect(note).toBeFocused();
+      await expect(flag).toHaveAttribute("aria-expanded", "true");
+      await expectAboveStatusBar(strip);
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await note.fill("Why?");
+      await expect(page.getByText("4/500")).toBeVisible();
+      await note.press("Enter");
+      await expect(flag).toHaveText("[g] flag ● 1");
+      await expect(flag).toBeFocused();
+      await expect(strip).toHaveCount(0);
+      if (viewport.width >= 1024) await expect(status).toContainText("FLAG SAVED");
+      const session = await page.evaluate(() => localStorage.getItem("settlements.playtest.session.v1"));
+      expect(session).toBeTruthy();
+      expect(sent[0]).toEqual({
+        cardId: "V2-570",
+        cardTitle: "Claymore",
+        note: "Why?",
+        contextRoute: "/rules/V2-570",
+        clientSessionId: session,
+        appVersion: "0.1.0",
+        isQaTest: false,
+      });
+      fail = true;
+      await flag.click();
+      await send.click();
+      await expect(flag).toContainText("queued");
+      await expect(status).toContainText("◌ 1 retry");
+      expect(await getQueue(page)).toEqual([sent[1]]);
+      fail = false;
+      await status.getByRole("button", { name: /retry/ }).click();
+      await expect(flag).toHaveText("[g] flag ● 2");
+      expect(sent[2]).toEqual(sent[1]);
+      expect(await getQueue(page)).toEqual([]);
+      await context.setOffline(true);
+      await flag.click();
+      await note.fill("Offline note");
+      await send.click();
+      await expect(status).toContainText("◌ 1 retry");
+      expect(sent).toHaveLength(3);
+      const offline = { ...sent[0], note: "Offline note" };
+      expect(await getQueue(page)).toEqual([offline]);
+      await context.setOffline(false);
+      await expect(flag).toHaveText("[g] flag ● 3");
+      expect(sent).toHaveLength(4);
+      expect(sent[3]).toEqual(offline);
+      await expect(status.getByRole("button", { name: /retry/ })).toHaveCount(0);
+      expect(await getQueue(page)).toEqual([]);
+    });
+
+    test("inspector preserves both scroll offsets and opens nested definitions", async ({ page }) => {
+      await page.goto("/rules?card=V2-591");
+      const chip = page.getByRole("article").locator('[data-inspect-term="Stress"]').last();
+      await chip.evaluate((element) => element.scrollIntoView({ block: "center" }));
+      const offsets = () =>
+        page.locator(".tui-pane-body").evaluateAll((nodes) => ({
+          page: window.scrollY,
+          panes: nodes.map((node) => node.scrollTop),
+        }));
+      const before = await offsets();
+      expect(before.panes.every((offset) => offset > 0)).toBe(true);
+      await chip.click();
+      const reader = page.getByRole("region", { name: /V2-591/ });
+      const inspector = reader.getByRole("complementary", { name: "Keyword inspector" });
+      await expect(inspector).toBeFocused();
+      await expect(inspector).toHaveCSS("position", "static");
+      await expectAboveStatusBar(inspector);
+      await expect(inspector).toContainText("Stress (V2-139)");
+      await expect(inspector).toContainText("Stress ranges from 0 to 5");
+      await expect(chip).toHaveAttribute("aria-expanded", "true");
+      expect(await offsets()).toEqual(before);
+      const down = inspector.getByRole("button", { name: "Down" });
+      await down.click();
+      await expect(inspector).toContainText("Down (V2-122)");
+      await inspector.getByRole("button", { name: /back/ }).click();
+      await expect(inspector).toContainText("Stress (V2-139)");
+      await expect(inspector.getByRole("button", { name: /back/ })).toHaveCount(0);
+      await inspector.getByRole("button", { name: "[esc] close" }).click();
+      await expect(inspector).toHaveCount(0);
+      await expect(chip).toHaveAttribute("aria-expanded", "false");
+      await expect(chip).toBeFocused();
+      expect(await offsets()).toEqual(before);
+      await chip.press("Enter");
+      await down.click();
+      await expect(inspector.getByRole("button", { name: /back/ })).toBeVisible();
+      await expect(inspector.getByRole("link", { name: /open/ })).toHaveAttribute("href", /\/rules\/V2-122/);
+      await inspector.getByRole("link", { name: "Wounds" }).click();
+      await expect(page).toHaveURL(/\/rules\/V2-463/);
     });
 
     for (const path of ["/rules", "/rules/V2-570"]) {
@@ -122,9 +268,19 @@ for (const viewport of screens) {
         await page.goto(path);
         await expect(page.getByRole("article")).toBeVisible();
         await expect(page.locator(".tui-pane-title").first()).toHaveText("²rules");
-        await expect(page.locator("thead").first().locator("th:visible")).toHaveCount(
-          viewport.width < 768 ? 3 : 4,
+        const index = page.getByRole("table", { name: "Rule and item index" });
+        await expect(index.getByRole("columnheader")).toHaveText(
+          viewport.width < 768 ? ["id", "title", "kind"] : ["id", "title", "kind", "cat"],
         );
+        const [list, reader] = await page
+          .locator("main .tui-pane")
+          .evaluateAll((panes) => panes.map((pane) => pane.getBoundingClientRect().toJSON()));
+        if (viewport.width >= 1024) {
+          expect(reader.top).toBe(list.top);
+          expect(reader.left).toBeGreaterThan(list.right);
+        } else {
+          expect(reader.top).toBeGreaterThan(list.bottom);
+        }
         if (path.endsWith("570")) {
           await expect(page.locator('[aria-current="true"]')).toHaveText("Claymore");
           await expect(page.locator("main section").last()).toHaveAttribute("data-focused", "true");
@@ -134,77 +290,6 @@ for (const viewport of screens) {
     }
   });
 }
-
-test("save, queue on 503, retry and automatically drain on reconnect", async ({ page, context }) => {
-  const sent: Record<string, unknown>[] = [];
-  let fail = false;
-  await page.route("**/api/rule-flags", async (route) => {
-    sent.push(route.request().postDataJSON());
-    await route.fulfill(fail ? { status: 503, json: { error: "Unavailable" } } : saved);
-  });
-  await page.goto("/rules/V2-570");
-  const flag = page.getByRole("main").getByRole("button", { name: /flag/ });
-  const status = page.getByRole("contentinfo");
-  const send = page.getByRole("button", { name: /submit/ });
-  await flag.click();
-  const note = page.getByLabel(/optional note/);
-  await note.fill("Why?");
-  await expect(page.getByText("4/500")).toBeVisible();
-  await note.press("Enter");
-  await expect(flag).toHaveText("[g] flag ● 1");
-  await expect(status).toContainText("FLAG SAVED");
-  const session = await page.evaluate(() => localStorage.getItem("settlements.playtest.session.v1"));
-  expect(session).toBeTruthy();
-  expect(sent[0]).toEqual({
-    cardId: "V2-570",
-    cardTitle: "Claymore",
-    note: "Why?",
-    contextRoute: "/rules/V2-570",
-    clientSessionId: session,
-    appVersion: "0.1.0",
-    isQaTest: false,
-  });
-  fail = true;
-  await flag.click();
-  await send.click();
-  await expect(flag).toContainText("queued");
-  await expect(status).toContainText("◌ 1 retry");
-  expect(await getQueue(page)).toEqual([sent[1]]);
-  fail = false;
-  await status.getByRole("button", { name: /retry/ }).click();
-  await expect(flag).toHaveText("[g] flag ● 2");
-  expect(sent[2]).toEqual(sent[1]);
-  await context.setOffline(true);
-  await flag.click();
-  await send.click();
-  await expect(status).toContainText("◌ 1 retry");
-  expect(sent).toHaveLength(3);
-  await context.setOffline(false);
-  await expect(flag).toHaveText("[g] flag ● 3");
-  expect(await getQueue(page)).toEqual([]);
-});
-
-test("inspector preserves both scroll offsets and opens nested definitions", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/rules?card=V2-591");
-  const chip = page.getByRole("article").locator('[data-inspect-term="Stress"]').last();
-  await chip.evaluate((element) => element.scrollIntoView({ block: "center" }));
-  const offsets = () =>
-    page.locator(".tui-pane-body").evaluateAll((nodes) => nodes.map((node) => node.scrollTop));
-  const before = await offsets();
-  expect(before.every((offset) => offset > 0)).toBe(true);
-  await chip.click();
-  const inspector = page.getByRole("complementary");
-  await inspector.getByRole("button", { name: /close/ }).click();
-  await expect(chip).toBeFocused();
-  expect(await offsets()).toEqual(before);
-  await chip.press("Enter");
-  await inspector.getByRole("button", { name: "Down" }).click();
-  await expect(inspector.getByRole("button", { name: /back/ })).toBeVisible();
-  await expect(inspector.getByRole("link", { name: /open/ })).toHaveAttribute("href", /\/rules\/V2-122/);
-  await inspector.getByRole("link", { name: "Wounds" }).click();
-  await expect(page).toHaveURL(/\/rules\/V2-463/);
-});
 
 test("mount drains a durable queue and unknown cards return the terminal 404", async ({ page }) => {
   await page.goto("/rules/V2-570");
@@ -231,7 +316,5 @@ test("slash reaches search from Intro and narrow print keeps rule terms", async 
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("navigation")).toHaveCount(0);
   await expect(page.getByRole("button")).toHaveCount(0);
-  await expect(
-    page.getByRole("row", { name: /Characteristics Heavy, Piercing, Parry 1/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("row", { name: /Characteristics Heavy, Piercing, Parry 1/ })).toBeVisible();
 });

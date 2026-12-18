@@ -237,10 +237,10 @@ function Inspector({ current }: { current: Inspection }) {
 export function InlineInspector() {
   const { inspection, show, id, suffix } = useContext(Inspect)!;
   const panel = useRef<HTMLElement>(null);
+  const trigger = inspection?.trigger;
   useLayoutEffect(() => {
-    if (!inspection) return;
-    const { trigger } = inspection;
-    panel.current?.focus({ preventScroll: true });
+    if (!trigger) return;
+    const top = window.scrollY;
     function escape(event: KeyboardEvent) {
       if (event.key === "Escape" && !document.querySelector("dialog[open]")) {
         event.preventDefault();
@@ -250,9 +250,18 @@ export function InlineInspector() {
     window.addEventListener("keydown", escape);
     return () => {
       window.removeEventListener("keydown", escape);
-      if (trigger.isConnected) trigger.focus({ preventScroll: true });
+      if (trigger.isConnected) {
+        trigger.focus({ preventScroll: true });
+        window.scrollTo({ top });
+      }
     };
-  }, [inspection, show]);
+  }, [trigger, show]);
+  useLayoutEffect(() => {
+    if (!inspection) return;
+    panel.current?.focus({ preventScroll: true });
+    // A short mobile reader can grow behind the sticky bar when a definition opens.
+    panel.current?.closest(".tui-pane")?.scrollIntoView({ block: "nearest" });
+  }, [inspection]);
   if (!inspection) return null;
   const entry = inspection.nested ?? inspection.entry;
   return (

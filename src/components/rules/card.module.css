@@ -17,7 +17,11 @@
 .related { border-bottom: 0; margin-top: 8px; }
 .related button { color: var(--st-accent-steel); text-transform: lowercase; }
 @media screen and (max-width: 1023px) {
-  .reader { max-height: calc(100dvh - 48px); }
+  .reader {
+    /* Leave room for the sticky shortcut bar when revealing the inline footer. */
+    scroll-margin-bottom: var(--bottom, var(--st-bar-h));
+    max-height: calc(100dvh - var(--bottom, var(--st-bar-h)) - 12px);
+  }
   .reader :global(.tui-pane-top) { height: auto; min-height: 36px; }
   .reader :global(.tui-pane-title) { white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
 }

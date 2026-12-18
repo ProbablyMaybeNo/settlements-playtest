@@ -58,6 +58,10 @@ export function CardView({ card, suffix, focused, onFocus, flagRef }: Props) {
     }
   }, [focused]);
 
+  useLayoutEffect(() => {
+    if (flagging) reader.current?.scrollIntoView({ block: "nearest" });
+  }, [flagging]);
+
   function closeFlag() {
     setFlagging(false);
     flagRef.current?.focus({ preventScroll: true });

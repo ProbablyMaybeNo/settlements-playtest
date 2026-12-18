@@ -19,6 +19,7 @@ export async function checkTui(page: Page) {
         font:
           !!local &&
           css.fontFamily.includes(local) &&
+          !/vt323/i.test(css.fontFamily) &&
           [...document.fonts].some((f) => f.family === local && f.status === "loaded"),
         numbers: css.fontVariantNumeric,
       };
@@ -27,21 +28,22 @@ export async function checkTui(page: Page) {
   await expect(page.locator("body")).not.toContainText(/SYS:\/\/|LOCAL_MEM: SYNCED|BOOT_SEQ/);
   await expect(page.locator("main nav, aside nav, [class*=sidebar]")).toHaveCount(0);
   expect(
-    await page.locator("body, body *:visible").evaluateAll((nodes) =>
-      nodes.flatMap((node) => {
+    await page.locator("body, body *:visible").evaluateAll((nodes) => {
+      const font = getComputedStyle(document.documentElement).fontFamily;
+      return nodes.flatMap((node) => {
         const css = getComputedStyle(node);
         if (
           css.borderRadius !== "0px" ||
           css.boxShadow !== "none" ||
-          /vt323/i.test(css.fontFamily) ||
+          css.fontFamily !== font ||
           parseFloat(css.fontSize) > 14 ||
           (node.matches("header, footer, .tui-pane-top, dialog, .tui-pane-body") &&
             node.scrollWidth > node.clientWidth + 1)
         )
           return [node.outerHTML.slice(0, 120)];
         return [];
-      }),
-    ),
+      });
+    }),
   ).toEqual([]);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(
