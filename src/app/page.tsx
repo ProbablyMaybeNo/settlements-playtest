@@ -1,80 +1,129 @@
-import { BracketButton } from "@/components/terminal/BracketButton";
-import { Window } from "@/components/terminal/Window";
+"use client";
+
+import Link from "next/link";
+import { useContext, useRef, useState } from "react";
+import { OpenFeedback, usePaneCommands } from "@/components/shell/commands";
+import { modules } from "@/components/shell/modules";
+import { TuiPane } from "@/components/terminal/TuiPane";
 import { intro } from "@/data/intro";
+import { crews, rosters } from "@/data/rosters";
+import meta from "@/data/generated/meta.json";
 import styles from "./intro.module.css";
 
-export const metadata = { title: "INTRO" };
-
-function NumberLabel({ index }: { index: number }) {
-  return (
-    <span aria-hidden="true" className={styles.number}>
-      0{index + 1}
-    </span>
-  );
-}
+const jumps = [
+  `browse ${meta.ruleCount} rules + ${meta.itemCount} items`,
+  "inspect Red & Blue 750cr crews",
+  "setup guide + live scratchpad",
+  "one-round printable cheat sheet",
+  "submit balance feedback",
+];
 
 export default function Intro() {
+  const feedback = useContext(OpenFeedback);
+  const [selected, select] = useState(0);
+  const grid = useRef<HTMLDivElement>(null);
+  function rows() {
+    return grid.current!.querySelectorAll<HTMLElement>("[data-jump]");
+  }
+  function move(step: number) {
+    const links = rows();
+    links[(selected + step + links.length) % links.length].focus();
+  }
+  usePaneCommands({
+    j: () => move(1),
+    arrowdown: () => move(1),
+    k: () => move(-1),
+    arrowup: () => move(-1),
+    enter: () => rows()[selected].click(),
+  });
+  function row(index: number) {
+    return { "data-jump": index, "data-selected": index === selected, onFocus: () => select(index) };
+  }
   return (
-    <>
-      <h1 className={styles.wordmark} tabIndex={-1}>
-        SETTLEMENTS<span aria-hidden="true">_</span>
-      </h1>
-      <p className={styles.tagline}>
-        <span aria-hidden="true">&gt;</span>
-        {intro.tagline}
-      </p>
-      <div className={styles.actions} data-print="hide">
-        <BracketButton primary href="/battle">
-          Start your first game ↵
-        </BracketButton>
-        <BracketButton href="/roster">F3 See the crews</BracketButton>
-        <BracketButton href="/rules">F2 Rule index</BracketButton>
-        <BracketButton href="/battle/cheat-sheet?print=1">Print cheat sheet</BracketButton>
-      </div>
-      <div className={styles.windows}>
-        <Window title="What is Settlements?">
-          <p>{intro.overview}</p>
-          <div className={styles.session}>
-            <h3>YOUR SESSION</h3>
-            <dl>
-              {intro.session.map(([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </Window>
-        <Window title="Five pillars">
-          <ol className={styles.pillars}>
-            {intro.pillars.map(([title, text], index) => (
-              <li key={title}>
-                <NumberLabel index={index} />
-                <div>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </div>
-              </li>
+    <div className={styles.grid} ref={grid}>
+      <TuiPane title="overview" number="¹" page>
+        <p>{intro.overview}</p>
+        <h2 className={styles.pillars}>▸ 5 core pillars</h2>
+        <ul>
+          {intro.pillars.map((text, i) => (
+            <li key={text}>
+              <span aria-hidden className="tui-tree-glyph">
+                {i === 4 ? "└─" : "├─"}
+              </span>
+              {text}
+            </li>
+          ))}
+        </ul>
+      </TuiPane>
+      <TuiPane title="session & quick-jump" number="²" focused={selected < jumps.length}>
+        <dl>
+          {intro.session.map(([key, value]) => (
+            <div key={key}>
+              <dt>{key}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        {jumps.map((description, i) => {
+          const report = i === jumps.length - 1;
+          const content = (
+            <>
+              <span>[{report ? "f" : i + 2}]</span>
+              <strong>{report ? "report" : modules[i + 1].label}</strong>
+              <span>{description}</span>
+            </>
+          );
+          return report ? (
+            <button key={description} {...row(i)} onClick={feedback}>
+              {content}
+            </button>
+          ) : (
+            <Link key={description} {...row(i)} href={modules[i + 1].path}>
+              {content}
+            </Link>
+          );
+        })}
+      </TuiPane>
+      <TuiPane title="5-step battle flow" number="³">
+        <table className={`tui-table ${styles.flow}`}>
+          <tbody>
+            {intro.flow.map(([step, detail], i) => (
+              <tr key={step}>
+                <td>0{i + 1}</td>
+                <th scope="row">{step}</th>
+                <td>{detail}</td>
+              </tr>
             ))}
-          </ol>
-        </Window>
-        <Window title="How a battle flows">
-          <ol className={styles.flow}>
-            {intro.flow.map(([title, text], index) => (
-              <li key={title}>
-                <NumberLabel index={index} />
-                <p>
-                  <strong>{title}</strong> {text}
-                </p>
-              </li>
+          </tbody>
+        </table>
+      </TuiPane>
+      <TuiPane title="default 750cr crews" number="⁴" focused={selected >= jumps.length}>
+        <table className={`tui-table ${styles.crews}`} aria-label="Default crews">
+          <thead>
+            <tr>
+              <th>crew</th>
+              <th>fighters</th>
+              <th>pts</th>
+              <th>stat</th>
+            </tr>
+          </thead>
+          <tbody>
+            {crews.map((crew, i) => (
+              <tr key={crew} data-crew={crew} data-selected={selected === i + jumps.length}>
+                <td>
+                  <Link {...row(i + jumps.length)} href={`/roster?crew=${crew}`}>
+                    {crew.toUpperCase()}
+                  </Link>
+                </td>
+                <td>{rosters[crew].map((f) => f.name[0] + f.name.slice(1).toLowerCase()).join(" ")}</td>
+                <td className="tui-num">{rosters[crew].reduce((sum, f) => sum + f.cost, 0)}</td>
+                <td>● ok</td>
+              </tr>
             ))}
-          </ol>
-          <p className={styles.objective}>
-            {intro.objective} <span>[V2-354]</span>.
-          </p>
-        </Window>
-      </div>
-    </>
+          </tbody>
+        </table>
+        <p className={styles.hint}>tap a crew row to open ³roster directly</p>
+      </TuiPane>
+    </div>
   );
 }

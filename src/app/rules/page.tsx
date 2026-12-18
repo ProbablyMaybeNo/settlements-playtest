@@ -5,7 +5,7 @@ export const metadata = { title: "RULES INDEX" };
 
 export default function Rules() {
   return (
-    <Suspense fallback={<p>LOADING RULES VAULT…</p>}>
+    <Suspense fallback={<p>loading rules…</p>}>
       <RuleIndex />
     </Suspense>
   );

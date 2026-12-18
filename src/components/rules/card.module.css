@@ -1,56 +1,34 @@
-.detail { max-width: calc(var(--st-measure-prose) + 50px); margin-inline: auto; }
-.detail .card {
-  border: 1px solid var(--st-border-frame);
-  padding: clamp(12px, 3vw, 24px);
-  background: var(--st-surface-panel);
-}
-.back, .related a {
+.reader { outline-offset: -2px; }
+.reader article { overflow-wrap: anywhere; }
+.reader a:hover, .related button:hover { text-decoration: underline; }
+.meta, .related {
   display: flex;
-  align-items: center;
-  width: fit-content;
-  min-height: var(--st-target-min);
-  color: var(--st-text-link);
-  text-underline-offset: 3px;
-}
-.back { margin-bottom: 12px; text-decoration: none; }
-.title { text-transform: uppercase; margin-block: 12px 8px; }
-.tags, .crumb, .section {
-  font-size: var(--st-text-sm);
+  flex-wrap: wrap;
+  gap: 4px 2ch;
+  font-size: var(--st-font-size-dense);
   color: var(--st-text-muted);
-  font-weight: var(--st-weight-medium);
-  text-transform: uppercase;
+  border-bottom: 1px solid var(--st-border-rule);
+  padding-block: 4px;
 }
-.tags { display: flex; flex-wrap: wrap; gap: 0 8px; }
-.crumb span, .section { color: var(--st-accent-cyan); }
-.tags [data-status="Deferred"], .warning { color: var(--st-accent-amber); }
-.tags [data-status="Confirmed"] { color: var(--st-accent-emerald); }
-.section {
-  letter-spacing: var(--st-tracking-label);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 24px 0 12px;
+.meta b { font-weight: normal; color: var(--st-text-primary); }
+.meta [data-status="Confirmed"] { color: var(--st-accent-sage); }
+.meta [data-status="Deferred"], .warning { color: var(--st-accent-amber); }
+.summary { color: var(--st-text-secondary); margin-block: 6px; }
+.related { border-bottom: 0; margin-top: 8px; }
+.related button { color: var(--st-accent-steel); text-transform: lowercase; }
+@media screen and (max-width: 1023px) {
+  .reader {
+    /* Leave room for the sticky shortcut bar when revealing the inline footer. */
+    scroll-margin-bottom: var(--bottom, var(--st-bar-h));
+    max-height: calc(100dvh - var(--bottom, var(--st-bar-h)) - 12px);
+  }
+  .reader :global(.tui-pane-top) { height: auto; min-height: 36px; }
+  .reader :global(.tui-pane-title) { white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
 }
-.section::after, .section::before {
-  content: "";
-  width: 2ch;
-  border-top: 1px solid var(--st-border-frame);
+@media screen and (max-width: 767px) {
+  .related > * { display: flex; align-items: center; min-height: var(--st-row-h-mobile); }
 }
-.section::after { flex-grow: 1; }
-.summary { color: var(--st-text-secondary); }
-.paging, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
-.paging { justify-content: space-between; font-size: var(--st-text-sm); }
-.paging a { text-decoration: none; }
-.actions { border-top: 1px solid var(--st-border-frame); margin-top: 12px; padding-top: 16px; }
-.actions button {
-  min-height: var(--st-target-min);
-  padding: 8px;
-  border: 1px solid var(--st-border-control);
-}
-.actions button:hover { border-color: var(--st-border-active); background: var(--st-surface-hover); }
-@media print {
-  .section, .crumb, .tags { font-size: 9pt; }
-  .section { break-after: avoid; }
-  .related a { min-height: 0; }
-  .detail .card { padding: 10pt; border-width: 1pt; }
+@media screen and (min-width: 1024px) {
+  .reader :global(.tui-pane-top) { min-height: 18px; height: auto; }
+  .reader :global(.tui-pane-title) { white-space: normal; line-height: 1.3; }
 }

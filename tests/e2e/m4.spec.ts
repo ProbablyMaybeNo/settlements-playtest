@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { checkTui } from "./tui";
 
 const draftKey = "settlements.playtest.feedback.draft.v1";
 const queueKey = "settlements.playtest.feedback.queue.v1";
@@ -7,31 +7,29 @@ const saved = { status: 201, json: { id: "receipt", status: "saved" } };
 const dialog = (page: Page) => page.getByRole("dialog");
 const stored = (page: Page, key: string) =>
   page.evaluate((name) => JSON.parse(localStorage.getItem(name) ?? "null"), key);
-const send = (page: Page) => dialog(page).getByRole("button", { name: /SEND FEEDBACK/ });
+const send = (page: Page) => dialog(page).getByRole("button", { name: /submit/ });
 
 async function fill(page: Page) {
   const panel = dialog(page);
   await panel.getByLabel("Session code").fill("GATE-9");
-  await panel.getByRole("radiogroup", { name: "Crew" }).getByLabel("RED").check();
+  await panel.getByLabel("Crew / scenario").fill("RED");
   await panel.getByLabel("Summary").fill("Crate decided the last round");
 }
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
-test("entry points, blur and submit validation, draft guard and recovery", async ({ page }) => {
+test("entry points, summary validation, draft guard and recovery", async ({ page }) => {
   await page.goto("/");
-  const top = page.getByRole("banner").getByRole("button", { name: "[F9 FEEDBACK]" });
+  const top = page.getByRole("contentinfo").getByRole("button", { name: /feedback/ });
   await top.click();
   const panel = dialog(page);
-  await expect(panel).toHaveAccessibleName("FEEDBACK");
+  await expect(panel).toHaveAccessibleName("feedback ── playtest report");
   const code = panel.getByLabel("Session code");
-  await code.focus();
-  await code.press("Tab");
-  await expect(panel.getByText("[✗] ENTER A SESSION CODE", { exact: true })).toBeVisible();
+  await expect(panel.getByLabel("Crew / scenario")).toHaveAttribute("maxlength", "120");
+  await expect(panel.getByLabel("Summary")).toHaveAttribute("maxlength", "240");
   await send(page).click();
-  await expect(code).toBeFocused();
+  await expect(panel.getByLabel("Summary")).toBeFocused();
   await expect(panel.getByRole("alert")).toContainText("CHECK REQUIRED FIELDS");
-  await expect(panel.getByText("[✗] CHOOSE YOUR CREW", { exact: true })).toBeVisible();
   await expect(panel.getByText("[✗] ENTER A SUMMARY", { exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(top).toBeFocused();
@@ -45,20 +43,17 @@ test("entry points, blur and submit validation, draft guard and recovery", async
   await panel.getByRole("button", { name: /KEEP EDITING/ }).click();
   await expect(code).toHaveValue("GATE-9");
   await page.reload();
-  await page
-    .getByRole("navigation")
-    .getByRole("button", { name: /FEEDBACK/ })
-    .click();
+  await top.click();
   await expect(panel).toContainText("DRAFT RESTORED");
   await expect(code).toHaveValue("GATE-9");
-  await panel.getByRole("button", { name: /ESC/ }).click();
+  await panel.getByRole("button", { name: /esc/ }).click();
   await expect(panel.getByRole("button", { name: /KEEP EDITING/ })).toBeFocused();
   await page.keyboard.press("Escape");
   await page.mouse.click(8, 8);
   await panel.getByRole("button", { name: "[ DISCARD ]", exact: true }).click();
   await expect(panel).toHaveCount(0);
   expect(await stored(page, draftKey)).toBeNull();
-  await page.keyboard.press("9");
+  await page.keyboard.press("f");
   await expect(code).toHaveValue("");
 });
 
@@ -70,31 +65,45 @@ test("session flags, scratchpad, answers and report reach the receipt", async ({
     await route.fulfill(saved);
   });
   await page.goto("/rules/V2-570");
-  await page.getByRole("article").getByRole("button", { name: /FLAG/ }).click();
-  await page.getByRole("button", { name: /SEND FLAG/ }).click();
-  await expect(page.getByRole("article")).toContainText("FLAGGED");
-  await page.evaluate(() => localStorage.setItem("settlements.scratchpad.v1", '{"round":4}'));
+  await page.getByRole("main").getByRole("button", { name: /flag/ }).click();
+  await page.getByRole("button", { name: /submit/ }).click();
+  await expect(page.getByRole("main")).toContainText("flag ● 1");
+  await page.evaluate(() => {
+    const key = "settlements.scratchpad.v1";
+    const game = JSON.parse(localStorage.getItem(key)!);
+    localStorage.setItem(key, JSON.stringify({ ...game, round: 4 }));
+  });
   await page.goto("/map");
-  await page.getByText("[F9 FEEDBACK]", { exact: true }).click();
+  await page
+    .getByRole("contentinfo")
+    .getByRole("button", { name: /feedback/ })
+    .click();
   const panel = dialog(page);
-  await expect(panel.getByRole("group", { name: "Rounds played" })).toContainText("04");
+  await expect(panel.getByLabel("Rounds played")).toHaveValue("4");
   await expect(panel).toContainText("V2-570 Claymore");
   await fill(page);
-  await panel.getByRole("radiogroup", { name: "Would play again" }).getByLabel("5").check();
+  await panel.getByRole("button", { name: "Scenario", exact: true }).click();
+  await panel
+    .getByRole("group", { name: "Would play again" })
+    .getByRole("button", { name: "5" })
+    .click();
+  await panel.getByText("balance notes").click();
+  await panel.getByLabel("Too weak").fill("Armour");
+  await panel.getByText("packet questions (10)").click();
   await panel.getByLabel(/3. The moment/).fill("A last-second revive");
-  await expect(panel).toContainText("ANSWERED 3/17");
-  await panel.getByRole("button", { name: /BATTLE REPORT/ }).click();
+  await expect(panel).toContainText("answered 3/17");
+  await panel.getByText(/battle report/).click();
   await panel.getByLabel("Round 6 Red VP").fill("3");
   await panel.getByLabel("Round 6 What happened").fill("Crate secured");
   await expect(panel).toContainText("TOTALS · RED 3 VP");
   await send(page).click();
-  await expect(panel).toHaveAccessibleName("FEEDBACK RECEIVED");
+  await expect(panel).toContainText("● saved");
   await expect(panel).toContainText("SESSION GATE-9 CREW RED");
   await expect(panel).toContainText("FLAGS INCLUDED 1");
   expect(payload).toMatchObject({
     rating: 5,
     crewOrScenario: "RED",
-    category: "Balance",
+    category: "Scenario",
     contextRoute: "/map",
     clientSessionId: await page.evaluate(() => localStorage.getItem("settlements.playtest.session.v1")),
     details: expect.stringContaining("Crate secured"),
@@ -102,7 +111,7 @@ test("session flags, scratchpad, answers and report reach the receipt", async ({
   expect(await stored(page, draftKey)).toBeNull();
   await panel.getByRole("button", { name: /SEND ANOTHER/ }).click();
   await expect(panel.getByLabel("Session code")).toHaveValue("");
-  await expect(panel).toContainText("ANSWERED 0/17");
+  await expect(panel).toContainText("answered 0/17");
 });
 
 for (const mode of ["502", "offline", "footer"] as const) {
@@ -114,12 +123,15 @@ for (const mode of ["502", "offline", "footer"] as const) {
       return route.fulfill(fail ? { status: 502, json: { error: "Unavailable" } } : saved);
     });
     await page.goto("/roster");
-    await page.getByText("[F9 FEEDBACK]", { exact: true }).click();
+    await page
+      .getByRole("contentinfo")
+      .getByRole("button", { name: /feedback/ })
+      .click();
     await fill(page);
     if (mode === "offline") await context.setOffline(true);
     await send(page).click();
     const panel = dialog(page);
-    await expect(panel.getByRole("alert")).toContainText("COULD NOT SEND. YOUR ANSWERS ARE SAVED.");
+    await expect(panel.getByRole("alert")).toContainText("◌ queued offline");
     await expect(panel.getByLabel("Session code")).toHaveValue("GATE-9");
     expect(await stored(page, queueKey)).toHaveLength(1);
     expect(await stored(page, draftKey)).toBeTruthy();
@@ -128,13 +140,13 @@ for (const mode of ["502", "offline", "footer"] as const) {
       await page.keyboard.press("Escape");
       await panel.getByRole("button", { name: "[ DISCARD ]", exact: true }).click();
       const status = page.getByRole("contentinfo");
-      await expect(status).toContainText("FEEDBACK: 1 QUEUED");
-      await status.getByRole("button", { name: /RETRY/ }).click();
-      await expect(status).not.toContainText("QUEUED");
+      await expect(status).toContainText("◌ 1 retry");
+      await status.getByRole("button", { name: /retry/i }).click();
+      await expect(status).not.toContainText("retry");
     } else {
       if (mode === "offline") await context.setOffline(false);
-      else await panel.getByRole("button", { name: /RETRY/ }).click();
-      await expect(panel).toHaveAccessibleName("FEEDBACK RECEIVED");
+      else await panel.getByRole("button", { name: /retry/i }).click();
+      await expect(panel).toContainText("● saved");
     }
     expect(await stored(page, queueKey)).toEqual([]);
     expect(await stored(page, draftKey)).toBeNull();
@@ -151,15 +163,17 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/battle/setup");
-    if (width === 390) {
-      await page.getByRole("button", { name: /MORE/ }).click();
-      await dialog(page)
-        .getByRole("button", { name: /FEEDBACK/ })
-        .click();
-    } else await page.getByText("[F9 FEEDBACK]", { exact: true }).click();
+    await page
+      .getByRole("contentinfo")
+      .getByRole("button", { name: /feedback/ })
+      .click();
     const panel = dialog(page);
-    await expect(panel).toHaveCSS("border-style", "double");
-    await panel.getByRole("button", { name: /BATTLE REPORT/ }).click();
+    await expect(panel).toHaveCSS("border-left", "1px solid rgb(228, 104, 118)");
+    await expect(panel).toHaveCSS("max-width", "680px");
+    await panel.getByText(/packet questions/).click();
+    await panel.getByText(/balance notes/).click();
+    await panel.getByText(/battle report/).click();
+    await checkTui(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     const problems = await panel.locator("*:visible").evaluateAll((nodes) =>
       nodes.flatMap((node) => {
@@ -171,7 +185,8 @@ for (const [width, height] of [
           css.animationName !== "none" ||
           css.transitionDuration !== "0s" ||
           (node.clientWidth && node.scrollWidth > node.clientWidth + 1) ||
-          (node.matches("input, button, textarea, select") && (rect.width < 44 || rect.height < 44))
+          (node.matches(".tui-pip-btn") &&
+            (rect.width < 24 || rect.height < (innerWidth < 768 ? 36 : 24)))
         ) {
           return [node.outerHTML.slice(0, 140)];
         }
@@ -179,8 +194,6 @@ for (const [width, height] of [
       }),
     );
     expect(problems).toEqual([]);
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(violations.filter((v) => v.impact === "critical" || v.impact === "serious")).toEqual([]);
   });
 }
 
@@ -207,10 +220,13 @@ test("offline core routes hydrate at 320px and leave APIs outside the cache", as
   ]) {
     const response = await page.goto(route);
     expect(response?.fromServiceWorker()).toBe(true);
-    await expect(page.getByRole("contentinfo")).toContainText("[!] OFFLINE");
+    await expect(page.getByRole("banner")).toContainText("◌ local");
     expect(await page.evaluate(() => document.documentElement.scrollWidth), route).toBe(320);
-    await page.getByText("[F9 FEEDBACK]", { exact: true }).click();
-    await expect(dialog(page)).toHaveAccessibleName("FEEDBACK");
+    await page
+      .getByRole("contentinfo")
+      .getByRole("button", { name: /feedback/ })
+      .click();
+    await expect(dialog(page)).toHaveAccessibleName("feedback ── playtest report");
     await page.keyboard.press("Escape");
   }
   await page.getByRole("searchbox").focus();

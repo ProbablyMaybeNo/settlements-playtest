@@ -23,6 +23,7 @@ type State = {
   retry: () => void;
   busy: boolean;
   notice: string;
+  submit: (flag: Flag) => Promise<string | undefined>;
 };
 
 const rulesKey = "settlements.playtest.flags.rules.v1";
@@ -167,7 +168,7 @@ export function FlagProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <Flags.Provider value={{ open, queue, flagged: rules, counts, retry, busy, notice }}>
+    <Flags.Provider value={{ open, queue, flagged: rules, counts, retry, busy, notice, submit }}>
       {children}
       {target && <FlagDialog card={target} close={() => open(null)} submit={submit} />}
     </Flags.Provider>
@@ -235,5 +236,63 @@ function FlagDialog({
         </div>
       </form>
     </Dialog>
+  );
+}
+
+export function FlagStrip({ card, close }: { card: Target; close: () => void }) {
+  const { submit } = useFlags();
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function send(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    const message = await submit({
+      cardId: card.id,
+      cardTitle: card.name,
+      note: note.trim() || null,
+      contextRoute: location.pathname,
+      clientSessionId: sessionId(),
+      appVersion: "0.1.0",
+      isQaTest: false,
+    });
+    if (!message) return close();
+    setError(message);
+    setBusy(false);
+  }
+
+  return (
+    <form
+      className={styles.strip}
+      onSubmit={send}
+      aria-label="Flag rule"
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          if (!busy) close();
+        }
+      }}
+    >
+      <label htmlFor="flag-note">
+        flag {card.id} · optional note <span>{note.length}/500</span>
+      </label>
+      <input
+        id="flag-note"
+        autoFocus
+        maxLength={500}
+        value={note}
+        readOnly={busy}
+        onChange={(event) => setNote(event.target.value)}
+      />
+      <div>
+        <button disabled={busy}>{busy ? "sending…" : "[↵] submit"}</button>
+        <button disabled={busy} type="button" onClick={close}>
+          [esc] cancel
+        </button>
+      </div>
+      {error && <p role="alert">{error}</p>}
+    </form>
   );
 }

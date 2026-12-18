@@ -1,45 +1,267 @@
+/* Temporary legacy aliases for /roster and /battle — removed in PR #6 */
+:root {
+  --st-surface-panel: var(--st-surface-pane);
+  --st-border-frame: var(--st-border-pane);
+  --st-border-active: var(--st-border-focus);
+  --st-accent-crimson: var(--st-accent-coral);
+  --st-accent-emerald: var(--st-accent-sage);
+  --st-text-link: var(--st-accent-steel);
+  --st-text-xs: var(--st-font-size-dense);
+  --st-text-sm: var(--st-font-size-dense);
+  --st-text-md: var(--st-font-size);
+  --st-text-lg: var(--st-font-size);
+  --st-space-1: 2px;
+  --st-space-2: 4px;
+  --st-space-3: 6px;
+  --st-space-4: 8px;
+  --st-target-min: 44px;
+  --st-target-android: 48px;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   border-radius: 0;
   box-shadow: none;
 }
 
-body {
-  --st-font-mono: var(--jetbrains), ui-monospace, monospace;
-  --st-font-display: var(--vt323), var(--st-font-mono);
-  margin: 0;
+html:root {
+  --st-font-mono: var(--jetbrains), "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   font-family: var(--st-font-mono);
+  font-variant-numeric: tabular-nums;
   background: var(--st-surface-canvas);
   color: var(--st-text-primary);
-  line-height: var(--st-leading-body);
-  font-variant-numeric: tabular-nums;
+  line-height: var(--st-leading-ui);
 }
-
-h1, h2, h3, p, ol, dl, dd { margin: 0; }
-h1, h2, h3 { line-height: var(--st-leading-tight); }
-h1 { font-size: var(--st-text-xl); }
-h2 { font-size: var(--st-text-lg); }
-h3 { font-size: var(--st-text-md); }
-p { max-width: var(--st-measure-prose); color: var(--st-text-bright); line-height: var(--st-leading-prose); }
-button, a { font: inherit; color: inherit; cursor: pointer; }
+body { margin: 0; font-size: var(--st-font-size); background: inherit; }
+h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: 700; margin: 0; }
+p, ol, ul, dl, dd { margin: 0; }
+p { max-width: var(--st-measure-prose); line-height: var(--st-leading-prose); }
+small { font-size: var(--st-font-size-dense); }
+code, kbd, button, a, input, textarea, select { font: inherit; color: inherit; }
+button, a, summary { cursor: pointer; }
 button { background: none; border: 0; padding: 0; }
-button:disabled { cursor: default; color: var(--st-text-disabled); }
+a { text-decoration: none; color: var(--st-accent-steel); }
+button:disabled { cursor: default; color: var(--st-text-muted); }
+input, textarea, select {
+  min-width: 0;
+  padding: 2px 4px;
+  border: 1px solid var(--st-border-control);
+  background: var(--st-surface-input);
+  font-size: var(--st-font-size);
+}
+::placeholder { color: var(--st-text-muted); opacity: 1; }
 :focus-visible { outline: var(--st-focus-width) solid var(--st-focus-ring); outline-offset: var(--st-focus-offset); }
 ::selection { color: var(--st-text-inverse); background: var(--st-surface-inverse); }
 html:has(dialog[open]) { overflow: hidden; }
 
-@media (min-width: 1024px) {
-  h1 { font-size: var(--st-text-2xl); }
+/* Tiled Pane Container */
+.tui-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--st-surface-pane);
+  border: 1px solid var(--st-border-pane);
+  border-top: none; /* top border is drawn by .tui-pane-top */
+  padding: 0 var(--st-pad-pane-x) var(--st-pad-pane-y);
 }
 
+.tui-pane[data-focused="true"] {
+  border-color: var(--st-border-focus);
+}
+
+/* Top border line with embedded title + inline controls */
+.tui-pane-top {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 0 calc(var(--st-pad-pane-x) * -1) var(--st-pad-pane-y);
+  height: 18px;
+  font-size: var(--st-font-size-dense);
+  line-height: 1;
+  user-select: none;
+}
+
+/* Hairline segments that connect the corners, title, and controls */
+.tui-pane-top::before {
+  content: "";
+  width: 8px;
+  height: 1px;
+  background: var(--st-border-pane);
+  flex: none;
+}
+
+.tui-pane-rule {
+  flex: 1 1 8px;
+  height: 1px;
+  background: var(--st-border-pane);
+  min-width: 6px;
+}
+
+.tui-pane[data-focused="true"] .tui-pane-top::before,
+.tui-pane[data-focused="true"] .tui-pane-rule {
+  background: var(--st-border-focus);
+}
+
+/* Embedded title: ¹rules */
+.tui-pane-title {
+  padding: 0 5px;
+  color: var(--st-text-bright);
+  font-weight: var(--st-weight-bold);
+  white-space: nowrap;
+}
+
+.tui-pane-sup {
+  color: var(--st-accent-coral);
+  margin-right: 1px;
+}
+
+/* Embedded inline control group: < all | rules | items > */
+.tui-pane-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 5px;
+  color: var(--st-text-muted);
+  white-space: nowrap;
+}
+
+.tui-pane-ctrl button {
+  background: transparent;
+  border: 0;
+  padding: 0 2px;
+  font: inherit;
+  color: var(--st-text-muted);
+  cursor: pointer;
+}
+
+.tui-pane-ctrl button[aria-pressed="true"],
+.tui-pane-ctrl button[data-active="true"] {
+  color: var(--st-text-bright);
+  font-weight: var(--st-weight-bold);
+}
+
+.tui-pane-ctrl button:hover {
+  color: var(--st-accent-steel);
+}
+
+/* Scrollable pane body */
+.tui-pane-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--st-border-pane) transparent;
+}
+.tui-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--st-font-size-dense);
+  line-height: var(--st-leading-ui);
+}
+
+.tui-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--st-surface-pane);
+  color: var(--st-text-muted);
+  font-weight: var(--st-weight-regular);
+  text-align: left;
+  padding: 2px 6px;
+  border-bottom: 1px solid var(--st-border-rule);
+  white-space: nowrap;
+}
+
+.tui-table tbody tr {
+  height: var(--st-row-h);
+  cursor: pointer;
+}
+
+.tui-table tbody tr:hover {
+  background: var(--st-surface-hover);
+}
+
+.tui-table tbody tr[data-selected="true"] {
+  background: var(--st-surface-select-coral);
+  color: var(--st-text-bright);
+}
+
+.tui-table tbody tr[data-selected="true"][data-crew="blue"] {
+  background: var(--st-surface-select-slate);
+}
+
+.tui-table td {
+  padding: 2px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tui-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tree glyphs (├─, └─, │) stay muted so names pop */
+.tui-tree-glyph {
+  color: var(--st-text-muted);
+  margin-right: 4px;
+}
+.tui-meter {
+  display: grid;
+  grid-template-columns: 5ch 1fr 5ch;
+  align-items: center;
+  gap: 8px;
+  height: 20px;
+  font-size: var(--st-font-size-dense);
+}
+.tui-meter-track {
+  height: var(--st-stat-bar-h);
+  background: var(--st-surface-bar-track);
+  position: relative;
+}
+.tui-meter-fill {
+  height: 100%;
+  background: var(--st-accent-sage);
+}
+.tui-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.tui-pip-btn {
+  background: transparent;
+  border: 0;
+  padding: 0 1px;
+  font: inherit;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.tui-pane-top { flex: none; }
+.tui-pane-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tui-pane-ctrl { flex: none; }
+.tui-meter > :first-child { color: var(--st-text-muted); }
+.tui-pip-btn { min-width: 24px; min-height: var(--st-row-h); color: var(--st-text-muted); }
+.tui-pip-btn[data-filled="true"] { color: var(--st-accent-sage); }
+.tui-pip-btn[aria-pressed="true"] { color: var(--st-text-bright); background: var(--st-surface-select-coral); font-weight: bold; }
+.tui-pip-btn:hover { color: var(--st-accent-steel); }
+
+@media screen and (max-width: 767px) {
+  .tui-pane-top { min-height: var(--st-row-h-mobile); }
+  .tui-pane-ctrl button, .tui-table tbody tr, .tui-pip-btn { height: var(--st-row-h-mobile); }
+  .tui-pip-btn { min-width: 36px; }
+  .tui-pips { gap: 4px; }
+}
 @media print {
-  @page { size: portrait; margin: 10mm; }
-  [data-print="hide"], button, dialog { display: none !important; }
+  @page { size: letter portrait; margin: 10mm; }
+  [data-print="hide"], button, dialog, .tui-pane-ctrl { display: none !important; }
   html { font-size: 10pt; }
   html, body { background: #fff; color: #000; }
-  a { text-decoration: none; }
+  .tui-pane { border-width: .5pt; }
+  .tui-pane-body { overflow: visible; }
 }
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;

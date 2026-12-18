@@ -1,20 +1,18 @@
 "use client";
 
 import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
-import { BracketButton } from "./BracketButton";
 import styles from "./terminal.module.css";
 
 type Props = {
   title: string;
   children: ReactNode;
   onDismiss: () => void;
-  sheet?: boolean;
   form?: boolean;
   className?: string;
   titleAction?: ReactNode;
 };
 
-export function Dialog({ title, children, onDismiss, sheet, form, className, titleAction }: Props) {
+export function Dialog({ title, children, onDismiss, form, className, titleAction }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useLayoutEffect(() => {
@@ -47,7 +45,7 @@ export function Dialog({ title, children, onDismiss, sheet, form, className, tit
       ref={ref}
       aria-modal="true"
       aria-labelledby="dialog-title"
-      className={className ?? (sheet ? styles.sheet : styles.dialog)}
+      className={`${styles.dialog} ${className ?? ""}`}
       onCancel={(event) => {
         event.preventDefault();
         onDismiss();
@@ -57,21 +55,15 @@ export function Dialog({ title, children, onDismiss, sheet, form, className, tit
         if (event.target === event.currentTarget) onDismiss();
       }}
     >
-      <div>
-        {titleAction ? (
-          <div>
-            <h2 id="dialog-title">{title}</h2>
-            {titleAction}
-          </div>
-        ) : (
-          <h2 id="dialog-title">{title}</h2>
-        )}
+      <div className={styles.window}>
+        <div className="tui-pane-top">
+          <h2 className="tui-pane-title" id="dialog-title">
+            {title}
+          </h2>
+          <span className="tui-pane-rule" />
+          {titleAction ?? (!form && <button onClick={onDismiss}>[esc] close</button>)}
+        </div>
         {children}
-        {!form && (
-          <div className={styles.close}>
-            <BracketButton onClick={onDismiss}>X · ESC</BracketButton>
-          </div>
-        )}
       </div>
     </dialog>
   );

@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { useSyncExternalStore } from "react";
+import { scratchpad } from "@/lib/battleStorage";
+import meta from "@/data/generated/meta.json";
 import { useFeedback } from "../feedback/FeedbackContext";
 import { useFlags } from "../flags/Flags";
-import meta from "@/data/generated/meta.json";
 import styles from "./shell.module.css";
 
 function subscribe(update: () => void) {
@@ -13,46 +15,83 @@ function subscribe(update: () => void) {
   };
 }
 
-export function StatusLine({ active }: { active: string }) {
-  const { queue, retry, busy, notice } = useFlags();
-  const feedback = useFeedback();
+function useGame() {
+  return useSyncExternalStore(
+    scratchpad.subscribe,
+    scratchpad.getSnapshot,
+    scratchpad.getServerSnapshot,
+  );
+}
+
+export function Telemetry() {
   const online = useSyncExternalStore(
     subscribe,
     () => navigator.onLine,
     () => true,
   );
+  const { data: game, offline } = useGame();
+  const phase = { INITIATIVE: "INIT", ACTIVATIONS: "ACT", "END PHASE": "END" }[game.phase];
   return (
-    <footer className={styles.status} data-print="hide">
-      <span role="status" className={styles.flagStatus}>
-        {queue.length > 0 ? (
-          <span className={styles.offline}>
-            FLAGS: {queue.length} QUEUED{" "}
-            <button disabled={busy} onClick={retry}>
-              {busy ? "[ SENDING… ]" : "[ RETRY ]"}
-            </button>
-          </span>
-        ) : feedback.queue.length || feedback.storageError ? null : notice ? (
-          <span className={notice === "FLAG SAVED" ? styles.online : styles.offline}>{notice}</span>
+    <Link className={styles.telemetry} href="/battle/scratchpad">
+      rnd {String(game.round).padStart(2, "0")}　{phase}　R:{game.vp.red} B:{game.vp.blue}　
+      {offline ? (
+        <span className={styles.warning}>✗ unsaved</span>
+      ) : online ? (
+        <span className={styles.saved}>● saved</span>
+      ) : (
+        <span className={styles.warning}>◌ local</span>
+      )}
+    </Link>
+  );
+}
+
+export function StatusLine({ active, run }: { active: string; run: (key: string) => void }) {
+  const flags = useFlags();
+  const feedback = useFeedback();
+  const { data } = useGame();
+  const list = active === "intro" || active === "rules";
+  const pending = flags.queue.length + feedback.queue.length;
+  const count =
+    active === "roster"
+      ? "6 fighters · 750cr"
+      : active === "battle"
+        ? `round ${data.round} · ${Object.values(data.fighters).filter((f) => !f.activated).length} ready`
+        : `${meta.totalCount} cards`;
+  function hint(key: string, label: string, desktop = false, glyph = key) {
+    return (
+      <button className={desktop ? styles.desktop : undefined} onClick={() => run(key)}>
+        <span>{glyph}</span> {label}
+      </button>
+    );
+  }
+  return (
+    <footer className={styles.status} data-print="hide" data-pending={!!pending}>
+      {list && hint("arrowdown", "select", true, "↑↓")}
+      {list && hint("enter", "open", true, "↵")}
+      {hint("/", "filter")}
+      {hint("panes", "pane", true, "1-7")}
+      {active === "rules" && hint("g", "flag")}
+      {hint("p", "print", active !== "roster" && active !== "sheet")}
+      {hint("f", "feedback")}
+      {hint("?", "help", !!pending)}
+      <div role="status" className={styles.count}>
+        {pending ? (
+          <button
+            className={styles.warning}
+            disabled={flags.busy || feedback.busy}
+            onClick={() => {
+              flags.retry();
+              feedback.retry();
+            }}
+          >
+            ◌ {pending} retry
+          </button>
         ) : (
-          <>
-            RULES: {meta.ruleCount} | ITEMS: {meta.itemCount} | TOTAL: {meta.totalCount}
-          </>
-        )}
-        {feedback.queue.length > 0 && (
-          <span className={styles.offline}>
-            FEEDBACK: {feedback.queue.length} QUEUED{" "}
-            <button disabled={feedback.busy} onClick={feedback.retry}>
-              {feedback.busy ? "[ SENDING… ]" : "[ RETRY ]"}
-            </button>
+          <span className={styles.desktop}>
+            {feedback.storageError ? "feedback storage unavailable" : flags.notice || count}
           </span>
         )}
-        {feedback.storageError && <span className={styles.offline}>FEEDBACK STORAGE UNAVAILABLE</span>}
-      </span>
-      <span className={styles.mode}>MODE: {active}</span>
-      <span className={styles.hints}>/ SEARCH　 ESC CLOSE　 ? KEYS</span>
-      <span role="status" className={online ? styles.online : styles.offline}>
-        {online ? "[✓] ONLINE" : "[!] OFFLINE"}
-      </span>
+      </div>
     </footer>
   );
 }

@@ -26,10 +26,17 @@
   background: var(--st-surface-inverse);
   font-weight: bold;
 }
-.flag, .form span { color: var(--st-accent-cyan); }
+.flag, .form span { color: var(--st-accent-steel); }
 .queued { color: var(--st-accent-amber); }
 .saved { color: var(--st-accent-emerald); }
 :is(.flag, .queued, .saved, .form button):hover {
   background: var(--st-surface-hover);
   border-color: var(--st-border-active);
+}
+.strip { display: grid; gap: 2px; padding: 2px; }
+.strip label, .strip div { display: flex; justify-content: space-between; }
+.strip button { color: var(--st-accent-steel); min-height: var(--st-row-h); }
+.strip [role="alert"] { color: var(--st-accent-coral); }
+@media (max-width: 767px) {
+  .strip button, .strip input { min-height: var(--st-row-h-mobile); }
 }

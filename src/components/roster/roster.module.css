@@ -56,7 +56,7 @@
 .ticks i { width: 4mm; height: 4mm; border: .5pt solid; }
 .sheet[data-preview="true"] .ticks { display: flex; margin-top: auto; }
 .sheet[data-preview="true"] .card { display: flex; flex-direction: column; gap: 8px; font-size: var(--st-text-sm); }
-.notes { padding-bottom: 6mm; border-bottom: 1px solid; margin-bottom: var(--st-space-5); max-width: none; }
+.notes { padding-bottom: 6mm; border-bottom: 1px solid; margin-bottom: var(--st-space-4); max-width: none; }
 @media (min-width: 768px) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

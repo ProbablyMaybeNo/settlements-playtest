@@ -1,10 +1,10 @@
 # Settlements Playtest
 
-The v0.7 terminal includes the packet Intro, searchable rules and items, mirrored rosters, battle setup, scratchpad, printable sheets, rule flags and post-game feedback. Settlement and Map are previews for the future Companion App. Press `?` for keyboard help and `F9` or `9` for feedback.
+The v0.7 terminal includes the packet Intro, searchable rules and items, mirrored rosters, battle setup, scratchpad, printable sheets, rule flags and post-game feedback. Settlement and Map are previews for the future Companion App. Press `?` for keyboard help and `f` or `F9` for feedback.
 
 ## Local development
 
-Use Node 22.12+ or Node 24. Run `npm ci` and `npm run dev`, then open http://localhost:3000. For a production build, run `npm run build` followed by `npm run start`. Both fonts are served locally.
+Use Node 22.12+ or Node 24. Run `npm ci` and `npm run dev`, then open http://localhost:3000. For a production build, run `npm run build` followed by `npm run start`. JetBrains Mono is served locally.
 
 ## Feedback and offline use
 

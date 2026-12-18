@@ -6,8 +6,9 @@ import { FeedbackProvider } from "../feedback/FeedbackContext";
 import { FeedbackDialog } from "../feedback/FeedbackDialog";
 import { FlagProvider } from "../flags/Flags";
 import { Dialog } from "@/components/terminal/Dialog";
+import { OpenFeedback, PaneCommands } from "./commands";
 import { modules, type Panel } from "./modules";
-import { KeysHelp, MoreMenu, Navigation, TopBar } from "./Navigation";
+import { KeysHelp, PaneMenu, TopBar } from "./Navigation";
 import { StatusLine } from "./StatusLine";
 import styles from "./shell.module.css";
 
@@ -16,80 +17,81 @@ export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const previous = useRef(path);
   const active =
-    modules.find((m) => m.path === path || (m.path !== "/" && path.startsWith(m.path + "/")))?.label ??
-    "404";
+    modules.findLast((m) => path === m.path || path.startsWith(m.path + "/"))?.label ?? "404";
   const [panel, setPanel] = useState<Panel | null>(null);
+  const commands = useRef<Partial<Record<string, () => void>>>({});
   const close = () => setPanel(null);
 
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
-      Promise.resolve()
-        .then(() => navigator.serviceWorker.register("/sw.js"))
-        .catch(() => {
-          // The app remains usable when offline caching is blocked.
-        });
+      navigator.serviceWorker.register("/sw.js").catch(() => {
+        // The app remains usable when offline caching is blocked.
+      });
     }
     if (new URLSearchParams(location.search).get("feedback") === "1") {
-      const timer = window.setTimeout(() => setPanel("FEEDBACK"), 0);
+      const timer = window.setTimeout(() => setPanel("feedback"), 0);
       return () => window.clearTimeout(timer);
     }
   }, []);
 
   useEffect(() => {
-    if (previous.current !== path) {
-      previous.current = path;
-      if (document.activeElement?.matches('[role="tab"]')) return;
-      const target = location.hash === "#search-rules" ? "#search-rules" : "h1";
-      document.querySelector<HTMLElement>(target)?.focus({ preventScroll: true });
-    }
-  }, [path]);
+    if (previous.current === path) return;
+    previous.current = path;
+    if (active === "rules" || document.activeElement?.matches('[role="tab"]')) return;
+    document.querySelector<HTMLElement>("main h1")?.focus({ preventScroll: true });
+    document.getElementById("content")?.scrollTo(0, 0);
+  }, [active, path]);
+
+  function run(key: string) {
+    if (panel === "help" && key === "?") close();
+    else if (panel || document.querySelector("dialog[open]")) return false;
+    else if (key === "f" || key === "f9") setPanel("feedback");
+    else if (key === "?") setPanel("help");
+    else if (key === "panes") setPanel("panes");
+    else if (/^[1-7]$/.test(key)) router.push(modules[Number(key) - 1].path);
+    else if (key === "/") {
+      const input = document.getElementById("search-rules");
+      if (input) input.focus();
+      else router.push("/rules#search-rules");
+    } else if (key === "p") {
+      const print = document.querySelector<HTMLAnchorElement>("[data-roster-print]");
+      if (print) print.click();
+      else window.print();
+    } else if (commands.current[key]) commands.current[key]();
+    else if (["[", "]", "arrowleft", "arrowright"].includes(key)) {
+      const tabs = [...document.querySelectorAll<HTMLElement>('[role="tab"]')];
+      if (!tabs.length) return false;
+      const index = tabs.findIndex((tab) => tab.ariaSelected === "true");
+      const step = key === "[" || key === "arrowleft" ? -1 : 1;
+      tabs[(index + step + tabs.length) % tabs.length].click();
+    } else return false;
+    return true;
+  }
 
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
+      const target = event.target;
       if (
         event.defaultPrevented ||
-        event.repeat ||
         event.metaKey ||
         event.ctrlKey ||
         event.altKey ||
-        event.isComposing
+        event.isComposing ||
+        (event.repeat && !["ArrowDown", "ArrowUp", "j", "k"].includes(event.key))
       )
         return;
-      const target = event.target;
       if (
         target instanceof HTMLElement &&
-        (target.isContentEditable || target.closest("input, textarea, select"))
+        (target.isContentEditable ||
+          target.closest("input,textarea,select,[contenteditable]") ||
+          (event.key === "Enter" && target.closest("a,button,summary")))
       )
         return;
-      if (panel === "KEYS" || panel === "FEEDBACK" || (!panel && document.querySelector("dialog[open]")))
-        return;
-      const key = event.key.toUpperCase();
-      const number = /^F?[1-7]$/.test(key) ? Number(key.at(-1)) : 0;
-      if (key === "F9" || key === "9") {
-        setPanel("FEEDBACK");
-      } else if (key === "/") {
-        close();
-        const search = document.getElementById("search-rules");
-        if (search) search.focus();
-        else router.push("/rules#search-rules");
-      } else if (key === "?") {
-        setPanel("KEYS");
-      } else if (number === 7 && window.matchMedia("(max-width: 1023px)").matches) {
-        setPanel("MORE");
-      } else if (number >= 1 && number <= modules.length) {
-        close();
-        router.push(modules[number - 1].path);
-      } else if (key === "P") {
-        close();
-        const print = document.querySelector<HTMLAnchorElement>("[data-roster-print]");
-        if (print) print.click();
-        else window.print();
-      } else return;
-      event.preventDefault();
+      if (run(event.key.toLowerCase())) event.preventDefault();
     }
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
-  }, [router, panel]);
+  });
 
   return (
     <FlagProvider>
@@ -98,23 +100,28 @@ export function Shell({ children }: { children: ReactNode }) {
           <a href="#content" className={styles.skip} data-print="hide">
             Skip to main content
           </a>
-          <TopBar
-            active={active === "BATTLE" || active === "ROSTER" ? path.slice(1).toUpperCase() : active}
-            open={setPanel}
-          />
-          <Navigation active={active} open={setPanel} />
-          <main id="content" tabIndex={-1} className={styles.content}>
-            {children}
+          <TopBar active={active} open={() => setPanel("panes")} />
+          <main
+            id="content"
+            tabIndex={-1}
+            className={styles.content}
+            data-legacy={["roster", "battle", "sheet"].includes(active)}
+          >
+            <OpenFeedback.Provider value={() => setPanel("feedback")}>
+              <PaneCommands.Provider value={commands}>{children}</PaneCommands.Provider>
+            </OpenFeedback.Provider>
           </main>
-          <StatusLine active={active} />
-          {panel === "FEEDBACK" ? (
-            <FeedbackDialog close={close} />
-          ) : (
-            panel && (
-              <Dialog key={panel} title={panel} sheet={panel === "MORE"} onDismiss={close}>
-                {panel === "MORE" ? <MoreMenu open={setPanel} close={close} /> : <KeysHelp />}
-              </Dialog>
-            )
+          <StatusLine active={active} run={run} />
+          {panel === "feedback" && <FeedbackDialog close={close} />}
+          {panel === "help" && (
+            <Dialog title="keybind help" onDismiss={close}>
+              <KeysHelp />
+            </Dialog>
+          )}
+          {panel === "panes" && (
+            <Dialog title="panes" onDismiss={close}>
+              <PaneMenu active={active} close={close} />
+            </Dialog>
           )}
         </div>
       </FeedbackProvider>

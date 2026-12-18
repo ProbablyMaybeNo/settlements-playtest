@@ -130,7 +130,7 @@
 .battle .snapshot { font-size: var(--st-text-xs); padding-block: var(--gap); }
 .battle .reference-title { background: var(--st-surface-canvas); }
 @media screen and (min-width: 768px) {
-  .battle .reference-title { position: sticky; top: 73px; z-index: 1; }
+  .battle .reference-title { position: sticky; top: 0; z-index: 1; }
   .battle .columns, .battle .cheat { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .battle .cheat .actions { grid-column: 1 / -1; }
   .battle .cheat section { border-right: var(--rule); }
@@ -157,13 +157,13 @@
   .battle .board img { width: 122mm; margin: auto; filter: grayscale(1); }
   .battle .markers, .battle .board p { font-size: 9pt; }
   .battle :is(th,td) { padding: 1mm; border: var(--rule); }
-  .battle .cheat { font-size: 9.5pt; grid-template-columns: 1fr 1fr; border: 1pt solid; }
+  .battle .cheat { font-size: 9pt; grid-template-columns: 1fr 1fr; border: 1pt solid; }
   .battle .cheat .actions { grid-column: 1 / -1; }
   .battle .cheat section { padding: 3.5mm; border-right: var(--rule); break-inside: avoid; }
   .battle .cheat .battle-title { margin-bottom: 1.5mm; }
   .battle .cheat h2 { font-size: 10.5pt; }
   .battle .cheat p b { font-size: 9pt; }
-  .battle .cheat :is(p,li,td) { line-height: 1.32; }
+  .battle .cheat :is(p,li,td) { line-height: 1.25; }
   .battle .cheat :is(p, li) + :is(p, li) { margin-top: .6mm; }
   .battle .cheat .actions table { font-size: 9pt; }
   .battle .snapshot { color: #000; font-size: 9pt; }

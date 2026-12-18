@@ -10,12 +10,6 @@ const mono = localFont({
   variable: "--jetbrains",
   adjustFontFallback: false,
 });
-const display = localFont({
-  src: "../../public/fonts/vt323-latin-400-normal.woff2",
-  weight: "400",
-  variable: "--vt323",
-  adjustFontFallback: false,
-});
 
 export const metadata: Metadata = {
   title: { default: "Settlements Playtest", template: "%s · Settlements Playtest" },
@@ -24,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${mono.variable} ${display.variable}`}>
+    <html lang="en" className={mono.variable}>
       <body>
         <Shell>{children}</Shell>
       </body>
