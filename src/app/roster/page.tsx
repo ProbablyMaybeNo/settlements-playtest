@@ -1,11 +1,11 @@
-import { ModuleWindow } from "@/components/terminal/ModuleWindow";
+import { Suspense } from "react";
+import { Roster } from "@/components/roster/Roster";
 
 export const metadata = { title: "ROSTER" };
-
-export default function Roster() {
+export default function Page() {
   return (
-    <ModuleWindow title="Roster" milestone={3}>
-      <p>The Red and Blue crew rosters arrive in M3.</p>
-    </ModuleWindow>
+    <Suspense>
+      <Roster />
+    </Suspense>
   );
 }

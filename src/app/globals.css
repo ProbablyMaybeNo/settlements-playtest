@@ -33,8 +33,9 @@ html:has(dialog[open]) { overflow: hidden; }
 }
 
 @media print {
-  @page { size: letter portrait; margin: 10mm; }
+  @page { size: portrait; margin: 10mm; }
   [data-print="hide"], button, dialog { display: none !important; }
   html { font-size: 10pt; }
+  html, body { background: #fff; color: #000; }
   a { text-decoration: none; }
 }

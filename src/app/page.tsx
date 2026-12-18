@@ -29,6 +29,7 @@ export default function Intro() {
         </BracketButton>
         <BracketButton href="/roster">F3 See the crews</BracketButton>
         <BracketButton href="/rules">F2 Rule index</BracketButton>
+        <BracketButton href="/battle/cheat-sheet?print=1">Print cheat sheet</BracketButton>
       </div>
       <div className={styles.windows}>
         <Window title="What is Settlements?">

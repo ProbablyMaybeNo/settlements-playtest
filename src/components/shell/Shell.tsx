@@ -14,14 +14,14 @@ export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const previous = useRef(path);
   const active =
-    modules.find((m) => m.path === path || (m.path === "/rules" && path.startsWith("/rules/")))?.label ??
-    "404";
+    modules.find((m) => m.path === path || (m.path !== "/" && path.startsWith(m.path + "/")))?.label ?? "404";
   const [panel, setPanel] = useState<Panel | null>(null);
   const close = () => setPanel(null);
 
   useEffect(() => {
     if (previous.current !== path) {
       previous.current = path;
+      if (document.activeElement?.matches('[role="tab"]')) return;
       const target = location.hash === "#search-rules" ? "#search-rules" : "h1";
       document.querySelector<HTMLElement>(target)?.focus({ preventScroll: true });
     }
@@ -61,7 +61,9 @@ export function Shell({ children }: { children: ReactNode }) {
         router.push(modules[number - 1].path);
       } else if (key === "P") {
         close();
-        window.print();
+        const print = document.querySelector<HTMLAnchorElement>("[data-roster-print]");
+        if (print) print.click();
+        else window.print();
       } else return;
       event.preventDefault();
     }
@@ -75,7 +77,10 @@ export function Shell({ children }: { children: ReactNode }) {
         <a href="#content" className={styles.skip} data-print="hide">
           Skip to main content
         </a>
-        <TopBar active={active} open={setPanel} />
+        <TopBar
+          active={active === "BATTLE" || active === "ROSTER" ? path.slice(1).toUpperCase() : active}
+          open={setPanel}
+        />
         <Navigation active={active} open={setPanel} />
         <main id="content" tabIndex={-1} className={styles.content}>
           {children}
