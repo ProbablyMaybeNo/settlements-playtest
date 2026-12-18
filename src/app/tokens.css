@@ -1,0 +1,168 @@
+/* =====================================================================
+   Settlements Playtest Web App: design tokens
+   Direction: a literal vintage computer terminal (TUI), white phosphor.
+   Source of truth for values: /workspace/settlements/playtest-app-ux-spec.md §2
+   Contrast verified with WCAG 2.x relative luminance + APCA 0.1.9 (see spec §2.6).
+   ===================================================================== */
+
+:root {
+  /* ---- Surfaces ---- */
+  --st-surface-canvas: #050608;   /* page / terminal glass */
+  --st-surface-panel: #0A0C0F;    /* terminal window body */
+  --st-surface-raised: #12151B;   /* title bars, list headers, sheet headers */
+  --st-surface-input: #1A1E26;    /* text fields, command prompt field */
+  --st-surface-hover: #1C212A;    /* hover row */
+  --st-surface-inverse: #FFFFFF;  /* inverse-video selection bar */
+  --st-surface-inverse-hover: #E6E9EE;
+  --st-surface-scrim: rgba(0, 0, 0, 0.72); /* behind dialogs/sheets; no blur */
+
+  /* ---- Text (white phosphor) ---- */
+  --st-text-primary: #FFFFFF;
+  --st-text-bright: #F4F4F5;      /* long rule prose, slightly softer than pure white */
+  --st-text-secondary: #C9CED6;   /* summaries, helper text */
+  --st-text-muted: #9AA1AB;       /* metadata, paths, key hints (still AA) */
+  --st-text-inverse: #000000;     /* text on inverse-video / filled accents */
+  --st-text-disabled: #6B7280;    /* disabled controls only (WCAG exempt) */
+  --st-text-link: #4DD8FF;
+
+  /* ---- Accents (restrained) ---- */
+  --st-accent-amber: #FFB000;     /* alerts, Stress, warnings, PROVISIONAL/OPEN ITEM */
+  --st-accent-cyan: #4DD8FF;      /* links, interactive, popover chips, focus, prompts */
+  --st-accent-crimson: #FF6B7A;   /* wounds, Down, danger, destructive, errors */
+  --st-accent-emerald: #5FE39B;   /* ready, confirmed, saved, success */
+  --st-accent-steel: #7FB2FF;     /* informational / secondary accent */
+
+  /* ---- Crews (always with the crew letter + name) ---- */
+  --st-crew-red: #FF6B7A;
+  --st-crew-blue: #7FB2FF;
+
+  /* ---- Lines, focus, controls ---- */
+  --st-border-frame: #3A404A;     /* decorative box-drawing frames only */
+  --st-border-control: #7A828E;   /* inputs, buttons, checkboxes (>=3:1) */
+  --st-border-active: #4DD8FF;
+  --st-focus-ring: #4DD8FF;
+  --st-focus-ring-inverse: #000000;
+  --st-border-disabled: #3A404A;
+
+  /* ---- Typography: pure monospace ---- */
+  --st-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --st-font-display: "VT323", "JetBrains Mono", ui-monospace, monospace; /* wordmark + boot screen ONLY, >=32px */
+  --st-weight-regular: 400;
+  --st-weight-medium: 500;
+  --st-weight-bold: 700;
+
+  --st-text-xs: 0.8125rem;  /* 13px: key hints, status line, metadata only */
+  --st-text-sm: 0.875rem;   /* 14px: labels, tags, table heads, breadcrumbs */
+  --st-text-md: 1rem;       /* 16px: body, rule prose, inputs, buttons */
+  --st-text-lg: 1.1875rem;  /* 19px: card titles, section heads */
+  --st-text-xl: 1.4375rem;  /* 23px: page titles (mobile) */
+  --st-text-2xl: 1.75rem;   /* 28px: page titles (desktop) */
+  --st-text-3xl: 2.125rem;  /* 34px: intro headline */
+  --st-text-display: 3rem;  /* 48px: VT323 wordmark only */
+
+  --st-leading-tight: 1.25;
+  --st-leading-body: 1.5;
+  --st-leading-prose: 1.6;
+  --st-tracking-label: 0.06em;  /* UPPERCASE chrome labels */
+  --st-measure-prose: 72ch;     /* max line length for rule text */
+
+  /* ---- Spacing (4/8pt) ---- */
+  --st-space-0: 0;
+  --st-space-1: 4px;
+  --st-space-2: 8px;
+  --st-space-3: 12px;
+  --st-space-4: 16px;
+  --st-space-5: 24px;
+  --st-space-6: 32px;
+  --st-space-7: 48px;
+  --st-space-8: 64px;
+
+  /* ---- Terminal geometry: the anti-SaaS rules ---- */
+  --st-radius: 0;            /* border-radius: 0 everywhere */
+  --st-shadow: none;         /* box-shadow: none everywhere */
+  --st-border-width: 1px;    /* frames, rules */
+  --st-border-width-strong: 2px;
+  --st-border-style-frame: solid;  /* CSS border standing in for ┌─┐ │ └─┘ */
+  --st-border-style-double: double;/* stands in for ╔═╗ ║ ╚═╝ (3px double) on dialogs */
+  --st-nesting-max: 1;       /* at most one bordered container level */
+
+  /* ---- Targets & layout ---- */
+  --st-target-min: 44px;     /* iOS 44pt / WCAG 2.5.8 minimum */
+  --st-target-android: 48px; /* preferred on touch */
+  --st-topbar-height: 48px;
+  --st-statusbar-height: 32px;
+  --st-bottomnav-height: 56px;
+  --st-rail-width: 72px;     /* tablet rail */
+  --st-sidebar-width: 272px; /* desktop sidebar */
+  --st-content-max: 1280px;
+  --st-bp-tablet: 768px;
+  --st-bp-desktop: 1024px;
+  --st-bp-wide: 1440px;
+
+  /* ---- Focus ---- */
+  --st-focus-width: 2px;
+  --st-focus-offset: 2px;
+
+  /* ---- Motion (minimal; no flicker, no blink by default) ---- */
+  --st-motion-fast: 80ms;
+  --st-motion-base: 140ms;
+  --st-motion-ease: steps(2, end); /* terminal-like stepped transitions */
+  --st-cursor-blink: 0;            /* 1 = blinking block cursor allowed (never under reduced motion) */
+  --st-scanlines-opacity: 0;       /* scanline overlay off by default */
+
+  /* ---- Z-index ---- */
+  --st-z-sticky: 100;
+  --st-z-nav: 200;
+  --st-z-popover: 300;
+  --st-z-sheet: 400;
+  --st-z-dialog: 500;
+  --st-z-toast: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --st-motion-fast: 0ms;
+    --st-motion-base: 0ms;
+    --st-cursor-blink: 0;
+    --st-scanlines-opacity: 0;
+  }
+}
+
+/* =====================================================================
+   Print: crisp black on white, terminal type and box borders kept.
+   ===================================================================== */
+@media print {
+  :root {
+    --st-surface-canvas: #FFFFFF;
+    --st-surface-panel: #FFFFFF;
+    --st-surface-raised: #FFFFFF;
+    --st-surface-input: #FFFFFF;
+    --st-surface-hover: #FFFFFF;
+    --st-surface-inverse: #000000;
+    --st-surface-scrim: transparent;
+
+    --st-text-primary: #000000;
+    --st-text-bright: #000000;
+    --st-text-secondary: #000000;
+    --st-text-muted: #333333;
+    --st-text-inverse: #FFFFFF;
+    --st-text-link: #000000;
+
+    --st-accent-amber: #000000;
+    --st-accent-cyan: #000000;
+    --st-accent-crimson: #000000;
+    --st-accent-emerald: #000000;
+    --st-accent-steel: #000000;
+    --st-crew-red: #000000;
+    --st-crew-blue: #000000;
+
+    --st-border-frame: #000000;
+    --st-border-control: #000000;
+    --st-border-active: #000000;
+
+    --st-print-rule-hairline: 0.5pt;
+    --st-print-rule: 1pt;
+    --st-print-cut-line: 0.5pt dashed #000000;
+    --st-print-margin: 10mm;
+  }
+}

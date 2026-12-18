@@ -1,0 +1,6 @@
+JetBrains Mono — Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+
+Licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org).
+The full licence text was not available alongside the system font copy this file was taken from;
+see https://github.com/JetBrains/JetBrainsMono/blob/master/OFL.txt.
+The font is redistributed unmodified (TTF; no woff2 conversion tool was available locally).
