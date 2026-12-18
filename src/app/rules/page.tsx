@@ -1,15 +1,12 @@
-import { ModuleWindow } from "@/components/terminal/ModuleWindow";
-import meta from "@/data/generated/meta.json";
+import { Suspense } from "react";
+import { RuleIndex } from "@/components/rules/RuleIndex";
 
-export const metadata = { title: "RULES" };
+export const metadata = { title: "RULES INDEX" };
 
 export default function Rules() {
   return (
-    <ModuleWindow title="Rules" milestone={2}>
-      <p>The Rule Index and individual cards arrive in M2.</p>
-      <p>
-        RULES: {meta.ruleCount} | ITEMS: {meta.itemCount} | TOTAL: {meta.totalCount}
-      </p>
-    </ModuleWindow>
+    <Suspense fallback={<p>LOADING RULES VAULT…</p>}>
+      <RuleIndex />
+    </Suspense>
   );
 }

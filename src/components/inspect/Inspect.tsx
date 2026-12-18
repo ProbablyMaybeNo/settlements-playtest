@@ -131,8 +131,12 @@ function Inspector({ current }: { current: Inspection }) {
       window.removeEventListener("resize", place);
       window.removeEventListener("keydown", escape);
       node.close();
-      trigger.focus({ preventScroll: true });
-      if (window.scrollY !== scrollY || window.scrollX !== scrollX) window.scrollTo(scrollX, scrollY);
+      // Restore after React and the browser have finished dismissing the dialog.
+      queueMicrotask(() => {
+        if (!trigger.isConnected) return;
+        trigger.focus({ preventScroll: true });
+        if (window.scrollY !== scrollY || window.scrollX !== scrollX) window.scrollTo(scrollX, scrollY);
+      });
     };
   }, [trigger, show]);
 
@@ -143,7 +147,7 @@ function Inspector({ current }: { current: Inspection }) {
 
   return (
     <Inside.Provider value>
-      <div className={styles.scrim} onClick={() => show(null)} data-print="hide" />
+      <div className={styles.scrim} onMouseDown={(event) => event.preventDefault()} onClick={() => show(null)} data-print="hide" />
       <dialog ref={dialog} id={id} data-inspector="" className={styles.inspector}
         aria-labelledby={id + "-title"}
         onCancel={(event) => { event.preventDefault(); show(null); }}
