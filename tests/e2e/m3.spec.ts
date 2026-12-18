@@ -1,7 +1,7 @@
 import { test, expect, type Page, type Locator } from "@playwright/test";
 import { checkTui, screens } from "./tui";
 import { cheatSheet } from "../../src/data/cheatSheet";
-import { conditions } from "../../src/lib/scratchpad";
+import { conditions, initialGame } from "../../src/lib/scratchpad";
 
 async function inspect(page: Page, chip: Locator, flag = false) {
   await chip.evaluate((node) => node.scrollIntoView({ block: "center" }));
@@ -322,10 +322,13 @@ for (const viewport of screens) {
 }
 
 test("corrupt saves are backed up and storage denial leaves controls usable", async ({ page }) => {
+  // Let shell telemetry initialize before seeding either store. Otherwise hydration
+  // can consume the corrupt save and dismiss its warning on the next navigation.
+  await page.goto("/");
+  await page.waitForFunction(() => localStorage.getItem("settlements.scratchpad.v1") !== null);
   for (const name of ["setup", "scratchpad"]) {
-    await page.goto("/battle/" + name);
     await page.evaluate((name) => localStorage.setItem("settlements." + name + ".v1", "{broken"), name);
-    await page.reload();
+    await page.goto("/battle/" + name);
     await expect(page.getByText(/corrupt save backed up/)).toBeVisible();
     expect(
       await page.evaluate(
@@ -338,6 +341,8 @@ test("corrupt saves are backed up and storage denial leaves controls usable", as
     ).toBe(true);
     await page.getByRole("button", { name: /dismiss/ }).click();
     await expect(page.locator(".storage")).toHaveCount(0);
+    const restored = await page.evaluate((name) => localStorage.getItem("settlements." + name + ".v1"), name);
+    expect(JSON.parse(restored!)).toEqual(name === "setup" ? Array(7).fill(false) : initialGame());
   }
   await page.addInitScript(() =>
     Object.defineProperty(window, "localStorage", {
