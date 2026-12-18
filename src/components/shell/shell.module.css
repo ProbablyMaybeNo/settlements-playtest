@@ -48,7 +48,6 @@
 @media screen and (min-width: 1024px) {
   .shell { height: 100dvh; overflow: hidden; }
   .content { overflow: hidden; }
-  .content[data-legacy="true"] { overflow-y: auto; scrollbar-width: thin; }
 }
 @media (max-width: 1110px) {
   .nav, .header, .identity, .status { gap: 1ch; }

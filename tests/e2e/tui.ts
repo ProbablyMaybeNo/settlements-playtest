@@ -36,7 +36,8 @@ export async function checkTui(page: Page) {
           css.borderRadius !== "0px" ||
           css.boxShadow !== "none" ||
           css.fontFamily !== font ||
-          parseFloat(css.fontSize) > 14 ||
+          !["13px", "14px"].includes(css.fontSize) ||
+          css.fontVariantNumeric !== "tabular-nums" ||
           (node.matches("header, footer, .tui-pane-top, dialog, .tui-pane-body") &&
             node.scrollWidth > node.clientWidth + 1)
         )

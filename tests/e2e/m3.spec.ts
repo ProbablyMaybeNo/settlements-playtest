@@ -1,20 +1,38 @@
-import AxeBuilder from "@axe-core/playwright";
 import { test, expect, type Page, type Locator } from "@playwright/test";
+import { checkTui, screens } from "./tui";
+import { cheatSheet } from "../../src/data/cheatSheet";
+import { conditions, initialGame } from "../../src/lib/scratchpad";
 
-async function inspect(page: Page, chip: Locator, mobile: boolean) {
+async function inspect(page: Page, chip: Locator, flag = false) {
   await chip.evaluate((node) => node.scrollIntoView({ block: "center" }));
-  const scroll = await page.evaluate(() => scrollY);
+  const offsets = () =>
+    page
+      .locator(".tui-pane-body, .topics > div")
+      .evaluateAll((nodes) => [scrollY, ...nodes.map((node) => node.scrollTop)]);
+  const before = await offsets();
   const id = await chip.getAttribute("data-inspect-id");
   await chip.click();
-  const dialog = page.locator("dialog[data-inspector]");
-  await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText(id!);
-  await expect(dialog.getByRole("button", { name: /FLAG/ })).toBeVisible();
-  expect(await dialog.evaluate((el) => el.matches(":modal"))).toBe(mobile);
+  const drawer = page.getByRole("complementary", { name: "Keyword inspector" });
+  await expect(drawer).toBeFocused();
+  await expect(drawer).toContainText(id!);
+  await expect(drawer).toHaveCSS("position", "static");
+  await expect(drawer.locator("[data-open-card]")).toHaveAttribute("href", "/rules/" + id);
+  await expect(drawer.locator("[data-drawer-flag]")).toBeVisible();
+  expect(await drawer.evaluate((node) => node.getBoundingClientRect().bottom)).toBeLessThanOrEqual(
+    await page.locator("footer").evaluate((node) => node.getBoundingClientRect().top + 1),
+  );
+  if (flag) {
+    await page.keyboard.press("g");
+    await expect(page.getByRole("form", { name: "Flag rule" })).toContainText(id!);
+    await expect(page.getByRole("textbox")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(drawer).toBeFocused();
+  }
+  await expect(page.locator("dialog")).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await expect(dialog).toHaveCount(0);
+  await expect(drawer).toHaveCount(0);
   await expect(chip).toBeFocused();
-  expect(await page.evaluate(() => scrollY)).toBe(scroll);
+  await expect.poll(offsets).toEqual(before);
 }
 
 async function paper(page: Page, pages: number) {
@@ -23,217 +41,309 @@ async function paper(page: Page, pages: number) {
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await expect(page.locator("main")).toHaveCSS("color", "rgb(0, 0, 0)");
   await expect(
-    page.locator("nav, header, footer, button, [role=tablist]").filter({ visible: true }),
+    page.locator("nav, header, footer, button, [data-print=hide]").filter({ visible: true }),
   ).toHaveCount(0);
   for (const format of ["Letter", "A4"] as const) {
-    const pdf = await page.pdf({ format, printBackground: true });
-    // Chromium emits one /Type /Page dictionary per physical page (exclude /Pages).
-    expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g), format).toHaveLength(pages);
+    const pdf = (await page.pdf({ format, printBackground: true })).toString("latin1");
+    expect(pdf.match(/\/Type\s*\/Page\b/g), format).toHaveLength(pages);
+    const box = pdf.match(/\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)/);
+    expect(Math.abs(Number(box?.[1]) - (format === "Letter" ? 612 : 595))).toBeLessThan(2);
   }
   await page.emulateMedia({ media: "screen" });
 }
 
-for (const [name, viewport] of [
-  ["desktop", { width: 1280, height: 800 }],
-  ["mobile", { width: 390, height: 844 }],
-] as const) {
-  test.describe(name, () => {
+for (const viewport of screens) {
+  test.describe(`${viewport.width}px roster and battle`, () => {
     test.use({ viewport });
-    const mobile = name === "mobile";
+    const mobile = viewport.width < 768;
 
-    test("crew tabs, profile inspection and selected print link", async ({ page }) => {
+    test("roster table, live inspector, nested flag controls and print shortcut", async ({ page }) => {
       await page.goto("/roster");
-      const red = page.getByRole("tab", { name: /RED CREW/ });
-      const blue = page.getByRole("tab", { name: /BLUE CREW/ });
-      await expect(red).toHaveAttribute("aria-selected", "true");
-      await expect(page.getByRole("article")).toHaveCount(6);
-      await expect(page.getByRole("tabpanel")).toContainText("750 / 750 CR");
-      const leader = page.getByRole("article", { name: "MARA" });
+      const table = page.getByRole("table");
+      await expect(table.getByRole("columnheader")).toHaveText(
+        mobile
+          ? ["fighter", "role", "pts", "mov", "wnd"]
+          : ["fighter", "role", "pts", "mov", "str", "dex", "agi", "nrv", "arm", "wnd", "ord", "loadout"],
+      );
+      await expect(table.getByRole("row")).toHaveCount(7);
+      const row = table.locator("[data-selected=true]");
+      await expect(row).toHaveCSS("background-color", "rgb(38, 23, 27)");
+      await expect(row).toContainText("MARA");
+      await expect(page.locator(".tui-meter")).toHaveCount(9);
       for (const id of ["V2-293", "V2-254", "V2-314", "V2-231", "V2-033", "V2-462"])
-        await inspect(page, leader.locator(`[data-inspect-id="${id}"]`), mobile);
-      await red.press("ArrowRight");
-      await expect(blue).toHaveAttribute("aria-selected", "true");
-      await expect(page).toHaveURL("/roster?crew=blue");
-      await expect(page.getByRole("article")).toHaveCount(6);
-      await expect(page.getByRole("tabpanel")).toContainText("750 / 750 CR");
-      await expect(page.getByRole("article", { name: "SOL" })).toBeVisible();
-      await page.getByRole("link", { name: /PRINT ROSTER/ }).click();
-      await expect(page).toHaveURL("/roster/print?crew=blue");
-      await expect(blue).toHaveAttribute("aria-selected", "true");
-      await page.getByRole("link", { name: /BACK TO ROSTER/ }).click();
-      await red.click();
-      await expect(page).toHaveURL("/roster?crew=red");
-    });
-
-    test("one physical sheet per crew on both paper sizes", async ({ page }) => {
-      await page.goto("/roster/print");
-      for (const [label, count] of [
-        ["RED CREW", 6],
-        ["BLUE CREW", 6],
-        ["BOTH CREWS", 12],
-      ] as const) {
-        const tab = page.getByRole("tab", { name: label });
-        await tab.click();
-        await expect(tab).toHaveAttribute("aria-selected", "true");
-        await expect(page.getByRole("article")).toHaveCount(count);
-        await expect(page.locator("article i")).toHaveCount((43 * count) / 6);
-        await paper(page, count / 6);
+        await inspect(page, page.locator(`[data-inspect-id="${id}"]`), id === "V2-293");
+      for (const [key, name] of [
+        ["j", "JUNO"],
+        ["ArrowDown", "PIKE"],
+        ["k", "JUNO"],
+        ["ArrowUp", "MARA"],
+      ]) {
+        await page.keyboard.press(key);
+        await expect(page.locator("main h2")).toContainText(name);
       }
+      await table.getByText("REED").click();
+      await expect(page.locator("main h2")).toContainText("REED");
+      await page.keyboard.press("ArrowRight");
+      await expect(page).toHaveURL("/roster?crew=blue");
+      await expect(row).toHaveCSS("background-color", "rgb(23, 32, 43)");
+      await expect(row).toContainText("INES");
+      await page.keyboard.press("p");
+      await expect(page).toHaveURL("/roster/print?crew=blue");
+      await page.getByRole("link", { name: /back to roster/ }).click();
+      await expect(page).toHaveURL("/roster?crew=blue");
+      await page.keyboard.press("ArrowLeft");
+      await expect(row).toContainText("MARA");
+      await page.locator("[data-roster-print]").click();
+      await expect(page).toHaveURL("/roster/print");
     });
 
-    test("board, marker inspector, checklist and battle navigation", async ({ page }) => {
+    test("both crews print with six cut sheets and empty tracks per page", async ({ page }) => {
+      await page.goto("/roster/print");
+      await expect(page.getByRole("article")).toHaveCount(12);
+      await page.evaluate(() => {
+        window.print = () => document.body.setAttribute("data-printed", "yes");
+      });
+      await page.keyboard.press("p");
+      await expect(page.locator("body")).toHaveAttribute("data-printed", "yes");
+      await expect(page.locator("article i")).toHaveCount(86);
+      // A4's 190 mm printable width is the tighter of the two paper formats.
+      await page.setViewportSize({ width: 718, height: 1047 });
+      await page.emulateMedia({ media: "print" });
+      const articles = page.getByRole("article");
+      await expect(articles.first()).toHaveCSS("border-top-style", "dashed");
+      expect(
+        await articles.evaluateAll((cards) =>
+          cards.every((card) => card.scrollHeight <= card.clientHeight + 1),
+        ),
+      ).toBe(true);
+      await paper(page, 2);
+    });
+
+    test("board map, inline marker notes, checklist persistence and mode keys", async ({ page }) => {
       await page.goto("/battle/setup");
-      await expect(page.locator("nav [aria-current]")).toContainText("⁴battle");
-      await expect(page.getByRole("banner")).toContainText("settlements v0.7");
       const map = page.locator('img[src="/map.png"]');
+      await expect(map).toBeHidden();
+      await page.getByRole("button", { name: /show map/ }).click();
       await expect.poll(() => map.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-      await page.getByRole("button", { name: "Enlarge board map" }).click();
-      await expect(page.getByRole("dialog", { name: "BOARD MAP" })).toBeVisible();
-      await page.keyboard.press("Escape");
-      const markers = page.getByRole("table", { name: "Markers" });
+      await expect(map).toBeVisible();
+      await page.getByRole("button", { name: /hide map/ }).click();
+      const markers = page.getByRole("table", { name: "Board markers" });
       await expect(markers.getByRole("row")).toHaveCount(8);
-      await inspect(page, markers.getByRole("button", { name: "V2-181" }), mobile);
+      if (mobile) await markers.getByRole("button", { name: /Roller gate/ }).click();
+      await inspect(page, markers.getByRole("button", { name: "V2-181" }), true);
       const boxes = page.getByRole("checkbox");
       await expect(boxes).toHaveCount(7);
-      await boxes.first().check();
-      await boxes.last().check();
+      await boxes.first().click();
+      await page.keyboard.press("j");
+      await page.keyboard.press("Enter");
       await page.reload();
       await expect(boxes.first()).toBeChecked();
-      await expect(boxes.last()).toBeChecked();
-      await expect(page.getByRole("heading", { name: /SETUP 2\/7 DONE/ })).toBeVisible();
+      await expect(boxes.nth(1)).toBeChecked();
+      await expect(page.locator(".checklist .tui-meter")).toHaveText("2/7 steps");
       await page.emulateMedia({ media: "print" });
-      await expect(page.locator(".step input").first()).toBeHidden();
       await expect(map).toHaveCSS("filter", "grayscale(1)");
       await expect(page.getByText(/After round 6/)).toBeVisible();
       await page.emulateMedia({ media: "screen" });
-      await page.getByRole("button", { name: /RESET CHECKLIST/ }).click();
-      await expect(page.locator("input:checked")).toHaveCount(0);
-      await page.getByRole("tab", { name: /SETUP/ }).press("ArrowRight");
+      await page.getByRole("button", { name: "[reset]" }).click();
+      await expect(page.locator("[aria-checked=true]")).toHaveCount(0);
+      await page.keyboard.press("ArrowRight");
       await expect(page).toHaveURL("/battle/scratchpad");
-      await expect(page.getByRole("tab", { name: /SCRATCHPAD/ })).toBeFocused();
+      await page.locator(".modes a").last().click();
+      await expect(page).toHaveURL("/battle/cheat-sheet");
+      await page.keyboard.press("]");
+      await expect(page).toHaveURL("/battle/setup");
     });
 
-    test("scratchpad saves both crews and confirms destructive resets", async ({ page }) => {
+    test("battle scores, round, state, pips and conditions survive reload and reset inline", async ({
+      page,
+    }) => {
       await page.goto("/battle/scratchpad");
-      const round = page.getByRole("status", { name: "round" });
-      const btn = (name: string | RegExp) => page.getByRole("button", { name, exact: true });
-      await expect(page.getByRole("article")).toHaveCount(12);
-      await btn("Increase round").click();
-      await expect(round).toHaveText("2");
-      await btn("Decrease round").click();
-      await btn("Increase red VP").click();
-      await btn("[ NEXT PHASE ↵ ]").click();
-      const rows = ["MARA", "SOL"].map((name) => page.getByRole("article", { name }));
-      for (const row of rows) {
-        for (const label of [
-          / ACT$/,
-          /Decrease .* wounds/,
-          /Increase .* stress/,
-          / ALERT$/,
-          / HIDDEN$/,
-          / ORD 1$/,
-        ])
-          await row.getByRole("button", { name: label }).click();
+      const pad = page.locator(".pad");
+      const round = page.locator(".round .tui-meter").first();
+      const next = page.getByRole("button", { name: "Increase round" });
+      await expect(pad.locator("[data-fighter]")).toHaveCount(12);
+      await next.click();
+      await expect(round).toHaveText("rnd 02/06");
+      await page.getByRole("button", { name: "Decrease round" }).click();
+      await page.getByRole("button", { name: "Increase red VP" }).click();
+      await page.getByRole("group", { name: "red score" }).getByText(/crate/).click();
+      await page.getByRole("group", { name: "Phase" }).getByText(/ACT/).click();
+      await page.getByRole("group", { name: "First player" }).getByText("BLUE").click();
+      const leaders = ["MARA", "SOL"];
+      for (const name of leaders) {
+        const row = pad
+          .getByRole("row")
+          .filter({ has: page.getByText(name, { exact: false }) })
+          .first();
+        await row.getByRole("button", { name: /ACT/ }).click();
+        await row
+          .getByRole("button", { name: /Decrease .* wounds/ })
+          .first()
+          .click();
+        await row
+          .getByRole("button", { name: /Increase .* stress/ })
+          .first()
+          .click();
+        await row.getByText("●OK").click();
+        await row.getByText("●PIN").click();
+        const tracks = page.getByRole("group", { name: name + " conditions and tracks" });
+        for (const condition of conditions)
+          await tracks.getByText(condition.split(" ")[0], { exact: false }).click();
+        await tracks.getByRole("button", { name: "ORD 1 spent" }).click();
       }
       await page.reload();
-      await expect(page.getByRole("status", { name: "red VP" })).toHaveText("1");
-      await expect(btn("[ ACTIVATIONS ]")).toHaveAttribute("aria-pressed", "true");
-      for (const row of rows) {
-        await expect(row.getByRole("status", { name: /wounds/ })).toHaveText("1/2");
-        await expect(row.getByRole("status", { name: /stress/ })).toHaveText("1");
-        for (const label of [/ ACT$/, / ALERT$/, / HIDDEN$/, / ORD 1$/])
-          await expect(row.getByRole("button", { name: label })).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator(".scores .tui-meter").first()).toContainText("01");
+      await expect(page.locator(".round [aria-pressed=true]")).toHaveText(["●ACT", "BLUE", "crate: [x]"]);
+      const saved = await page.evaluate(() =>
+        JSON.parse(localStorage.getItem("settlements.scratchpad.v1")!),
+      );
+      for (const id of ["R1", "B1"]) {
+        expect(saved.fighters[id]).toEqual({
+          activated: true,
+          wounds: 1,
+          stress: 1,
+          casualty: "DOWN",
+          downRound: 1,
+          conditions: [...conditions],
+          spent: [true, false],
+        });
       }
-      await btn("[ NEXT ROUND ]").click();
-      await expect(round).toHaveText("2");
-      for (const row of rows) {
-        for (const label of [/ ACT$/, / ALERT$/])
-          await expect(row.getByRole("button", { name: label })).toHaveAttribute("aria-pressed", "false");
-        await expect(row.getByRole("button", { name: / HIDDEN$/ })).toHaveAttribute("aria-pressed", "true");
-      }
-      await btn("[ RESET ]").click();
-      await expect(btn("[ CANCEL ]")).toBeFocused();
+      await expect(pad.getByText("✗DOWN")).toHaveCount(2);
+      await next.click();
+      await expect(round).toHaveText("rnd 02/06");
+      await expect(pad.locator(".tracks:visible [aria-pressed=true]")).toHaveCount(14);
+      await expect(pad.getByText("●ACT", { exact: true })).toHaveCount(0);
+      await pad.getByText("✗DOWN").first().click();
+      await expect(pad.getByText("✗UNCON")).toBeVisible();
+      expect(
+        await pad
+          .locator(".crew .tui-pane-body")
+          .evaluateAll((panes) => panes.every((pane) => pane.scrollWidth <= pane.clientWidth)),
+      ).toBe(true);
+      await pad.getByText("✗UNCON").click();
+      await pad.getByRole("button", { name: "PIKE", exact: true }).click();
+      await pad.getByRole("button", { name: "SMOKE 2 spent" }).click();
+      await page.keyboard.press("r");
+      await expect(pad.locator(".confirm")).toBeVisible();
+      await expect(page.locator("dialog")).toHaveCount(0);
+      await page.keyboard.press("n");
+      await expect(round).toHaveText("rnd 02/06");
+      await pad.getByText("[r] reset").click();
       await page.keyboard.press("Escape");
-      await expect(btn("[ RESET ]")).toBeFocused();
-      await expect(round).toHaveText("2");
-      await btn("[ RESET ]").click();
-      await page
-        .getByRole("dialog")
-        .getByRole("button", { name: /CONFIRM RESET/ })
-        .click();
-      await expect(round).toHaveText("1");
-      await expect(rows[0].getByRole("status", { name: /wounds/ })).toHaveText("2/2");
-      await expect(rows[1].getByRole("status", { name: /stress/ })).toHaveText("0");
+      await expect(pad.getByText("[r] reset")).toBeFocused();
+      await page.keyboard.press("r");
+      await page.keyboard.press("y");
+      await expect(round).toHaveText("rnd 01/06");
+      await expect(pad.locator(".tracks [aria-pressed=true]")).toHaveCount(0);
+      await expect(pad.locator('[data-state="OK"]')).toHaveCount(12);
+      await expect(pad.locator(".crew .tui-pip-btn[data-filled=true]")).toHaveCount(14);
     });
 
-    test("all nine cheat sections, live references, section flags and PDF", async ({ page }) => {
-      await page.goto("/battle/cheat-sheet");
-      await expect(page.locator("main section")).toHaveCount(9);
-      await expect(page.locator("main [data-inspect-id]")).toHaveCount(27);
-      await expect(page.getByRole("button", { name: /FLAG/ })).toHaveCount(9);
-      await inspect(page, page.getByRole("button", { name: "V2-139" }), mobile);
-      const flag = page.getByRole("region", { name: "Failed Break" }).getByRole("button", { name: /FLAG/ });
+    test("sheet references, direct and inspected flags, single-page PDF", async ({ page }) => {
+      await page.goto("/battle");
+      await expect(page.locator(".pad")).toBeVisible();
+      await page.keyboard.press("5");
+      await expect(page).toHaveURL("/battle/cheat-sheet");
+      await page.evaluate(() => {
+        window.print = () => document.body.setAttribute("data-printed", "yes");
+      });
+      await page.getByRole("button", { name: /print 1-page sheet/ }).click();
+      await expect(page.locator("body")).toHaveAttribute("data-printed", "yes");
+      const topics = page.locator(".topic");
+      await expect(topics).toHaveCount(9);
+      await expect(topics.locator("[data-section-flag]")).toHaveCount(9);
+      const ids = cheatSheet.flatMap((section) => section.ids);
+      const refs = topics.locator("[data-inspect-id]");
+      expect(
+        await refs.evaluateAll((nodes) => nodes.map((n) => n.getAttribute("data-inspect-id")).sort()),
+      ).toEqual([...ids].sort());
+      for (const id of mobile ? ["V2-139", "V2-090"] : ids)
+        await inspect(page, topics.locator(`[data-inspect-id="${id}"]`), id === "V2-139");
+      const flag = topics.getByRole("button", { name: "Flag V2-073" });
       await flag.click();
-      await expect(page.getByRole("dialog")).toContainText("V2-139");
+      await expect(page.getByRole("form")).toContainText("V2-073");
       await page.keyboard.press("Escape");
       await expect(flag).toBeFocused();
+      await page.route("**/api/rule-flags", (route) =>
+        route.fulfill({ status: 201, json: { status: "saved" } }),
+      );
+      await topics.locator('[data-inspect-id="V2-139"]').click();
+      await page.locator("[data-drawer-flag]").click();
+      await page.getByRole("textbox").fill("clarify morale");
+      const request = page.waitForRequest("**/api/rule-flags");
+      await page.getByRole("button", { name: /submit/ }).click();
+      expect((await request).postDataJSON()).toMatchObject({
+        cardId: "V2-139",
+        contextRoute: "/battle/cheat-sheet",
+        note: "clarify morale",
+      });
+      await expect(page.locator("[data-drawer-flag]")).toContainText("● 1");
       await paper(page, 1);
     });
 
-    for (const route of [
+    for (const path of [
       "/roster",
       "/roster/print",
+      "/battle",
       "/battle/setup",
       "/battle/scratchpad",
       "/battle/cheat-sheet",
     ]) {
-      test(route + " terminal geometry and axe", async ({ page }) => {
-        await page.goto(route);
+      test(path + " tile geometry and axe", async ({ page }) => {
+        await page.goto(path);
         await expect(page.locator("main h1")).toBeVisible();
-        expect(
-          await page.locator("*:visible").evaluateAll((els) =>
-            els.flatMap((el) => {
-              const css = getComputedStyle(el);
-              return css.borderRadius !== "0px" || css.boxShadow !== "none"
-                ? [el.outerHTML.slice(0, 90)]
-                : [];
-            }),
-          ),
-        ).toEqual([]);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
-        if (mobile)
-          expect(
-            await page
-              .locator("main :is(a,button,input):visible")
-              .evaluateAll((nodes) =>
-                nodes
-                  .filter(
-                    (n) => n.getBoundingClientRect().width < 44 || n.getBoundingClientRect().height < 44,
-                  )
-                  .map((n) => n.outerHTML.slice(0, 80)),
-              ),
-          ).toEqual([]);
-        const { violations } = await new AxeBuilder({ page }).analyze();
-        expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
+        await checkTui(page);
+        if (!mobile)
+          expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(viewport.height);
+        if (path === "/roster") {
+          const [a, b] = await page
+            .locator("main .tui-pane")
+            .evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect()));
+          expect(b.top - a.bottom).toBe(4);
+          if (!mobile) expect(a.height / (a.height + b.height)).toBeCloseTo(0.42);
+        } else if (path.startsWith("/battle")) {
+          const tiles = page.locator(".crew, .setup > section, .topics > div");
+          const rects = await tiles.evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect()));
+          expect(rects).toHaveLength(path.endsWith("sheet") ? 3 : 2);
+          for (const [i, tile] of rects.slice(1).entries()) {
+            expect(mobile ? tile.top - rects[i].bottom : tile.left - rects[i].right).toBeCloseTo(4);
+          }
+          if (mobile && path.endsWith("scratchpad")) {
+            expect(
+              await page
+                .locator(".tui-pip-btn")
+                .evaluateAll((nodes) => nodes.every((n) => n.clientWidth >= 24 && n.clientHeight >= 36)),
+            ).toBe(true);
+          }
+        }
       });
     }
   });
 }
 
 test("corrupt saves are backed up and storage denial leaves controls usable", async ({ page }) => {
-  await page.goto("/battle/scratchpad");
-  await page.evaluate(() => localStorage.setItem("settlements.scratchpad.v1", "{broken"));
-  await page.reload();
-  await expect(page.getByText(/CORRUPT SAVE BACKED UP/)).toBeVisible();
-  expect(
-    await page.evaluate(() =>
-      Object.entries(localStorage).some(
-        ([k, v]) => k.startsWith("settlements.scratchpad.corrupt.") && v === "{broken",
+  // Let shell telemetry initialize before seeding either store. Otherwise hydration
+  // can consume the corrupt save and dismiss its warning on the next navigation.
+  await page.goto("/");
+  await page.waitForFunction(() => localStorage.getItem("settlements.scratchpad.v1") !== null);
+  for (const name of ["setup", "scratchpad"]) {
+    await page.evaluate((name) => localStorage.setItem("settlements." + name + ".v1", "{broken"), name);
+    await page.goto("/battle/" + name);
+    await expect(page.getByText(/corrupt save backed up/)).toBeVisible();
+    expect(
+      await page.evaluate(
+        (name) =>
+          Object.entries(localStorage).some(
+            ([k, v]) => k.startsWith("settlements." + name + ".corrupt.") && v === "{broken",
+          ),
+        name,
       ),
-    ),
-  ).toBe(true);
-  await page.getByRole("button", { name: /DISMISS/ }).click();
-  await expect(page.getByText(/CORRUPT SAVE BACKED UP/)).toHaveCount(0);
+    ).toBe(true);
+    await page.getByRole("button", { name: /dismiss/ }).click();
+    await expect(page.locator(".storage")).toHaveCount(0);
+    const restored = await page.evaluate((name) => localStorage.getItem("settlements." + name + ".v1"), name);
+    expect(JSON.parse(restored!)).toEqual(name === "setup" ? Array(7).fill(false) : initialGame());
+  }
   await page.addInitScript(() =>
     Object.defineProperty(window, "localStorage", {
       get() {
@@ -242,7 +352,7 @@ test("corrupt saves are backed up and storage denial leaves controls usable", as
     }),
   );
   await page.reload();
-  await expect(page.getByText(/STORAGE UNAVAILABLE — IN-MEMORY ONLY/)).toBeVisible();
+  await expect(page.getByText(/storage unavailable · in memory only/)).toBeVisible();
   await page.getByRole("button", { name: "Increase round" }).click();
-  await expect(page.getByRole("status", { name: "round" })).toHaveText("2");
+  await expect(page.locator(".round .tui-meter").first()).toHaveText("rnd 02/06");
 });

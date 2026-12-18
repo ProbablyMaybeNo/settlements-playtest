@@ -1,167 +1,172 @@
 "use client";
 
-import { useState, useSyncExternalStore, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { scenario } from "@/data/scenario";
 import { getCard } from "@/lib/rules";
 import { setup } from "@/lib/battleStorage";
-import { InspectChip, InspectProvider } from "../inspect/Inspect";
-import { FlagButton } from "../flags/Flags";
-import { Dialog } from "../terminal/Dialog";
-import { References, StorageStatus } from "./Common";
-
-function Disclosure({ title, children }: { title: string; children: ReactNode }) {
-  const [open, setOpen] = useState<boolean>();
-  const desktop = useSyncExternalStore(
-    subscribeWidth,
-    () => matchMedia(wide).matches,
-    () => true,
-  );
-  const shown = open ?? desktop;
-  return (
-    <section className="disclosure">
-      <h2>
-        <button aria-expanded={shown} onClick={() => setOpen(!shown)}>
-          {shown ? "▾" : "▸"} {title.toUpperCase()}
-        </button>
-        <span className="on-paper">{title.toUpperCase()}</span>
-      </h2>
-      <div hidden={!shown}>{children}</div>
-    </section>
-  );
-}
-const wide = "(min-width: 768px)";
-function subscribeWidth(listener: () => void) {
-  const media = matchMedia(wide);
-  media.addEventListener("change", listener);
-  return () => media.removeEventListener("change", listener);
-}
-
-function Checklist() {
-  const state = useSyncExternalStore(setup.subscribe, setup.getSnapshot, setup.getServerSnapshot);
-  const steps = state.data;
-  return (
-    <div>
-      <h2>
-        SETUP <span data-print="hide">{steps.filter(Boolean).length}/7 DONE</span>
-      </h2>
-      <StorageStatus {...state} dismiss={setup.dismiss} />
-      {scenario.steps.map(([title, detail], i) => (
-        <div key={title} className="step">
-          <label>
-            <input
-              type="checkbox"
-              checked={steps[i]}
-              onChange={() => setup.update((prev) => prev.map((v, j) => (j === i ? !v : v)))}
-            />
-            <span>
-              <b>
-                {i + 1} {title.toUpperCase()}
-              </b>
-              <span>{detail}</span>
-            </span>
-          </label>
-          {i === 3 && (
-            <div className="commands" data-print="hide">
-              <Link href="/roster">[ ROSTER ]</Link>
-              <Link href="/roster/print?crew=both">[ PRINT ROSTER CARDS ]</Link>
-            </div>
-          )}
-        </div>
-      ))}
-      <div className="commands" data-print="hide">
-        <Link href="/battle/scratchpad">[ START SCRATCHPAD ↵ ]</Link>
-        <button onClick={setup.reset}>[ RESET CHECKLIST ]</button>
-      </div>
-    </div>
-  );
-}
+import { InlineInspector, InspectChip, InspectFlag, InspectProvider } from "../inspect/Inspect";
+import { TuiPane } from "../terminal/TuiPane";
+import { TuiMeter } from "../terminal/TuiMeter";
+import { BattlePane, References, StorageStatus } from "./Common";
 
 function Board() {
-  const [zoom, setZoom] = useState(false);
-  const map = (
-    <Image
-      src="/map.png"
-      unoptimized
-      width={1290}
-      height={1292}
-      loading="eager"
-      alt="48-inch yard with Blue north, Red south, O1 and lights west, O2 and gate east, crate between T1 and T2 at centre."
-    />
-  );
+  const [map, showMap] = useState(false);
+  const [expanded, expand] = useState("");
   return (
-    <div className="board">
-      <h2>BOARD MAP</h2>
-      <div className="map-view">
-        {map}
-        <button aria-label="Enlarge board map" onClick={() => setZoom(true)} />
-      </div>
+    <TuiPane
+      title="board markers"
+      className="board"
+      footer={<InlineInspector />}
+      right={
+        <button aria-expanded={map} onClick={() => showMap(!map)}>
+          {map ? "▾ hide map" : "▸ show map"}
+        </button>
+      }
+    >
       <p>{scenario.board}</p>
-      {zoom && (
-        <Dialog title="BOARD MAP" onDismiss={() => setZoom(false)}>
-          <div className="zoom">{map}</div>
-        </Dialog>
-      )}
-      <h2>MARKER TABLE</h2>
-      <table className="markers" aria-label="Markers">
+      <Image
+        hidden={!map}
+        src="/map.png"
+        unoptimized
+        width={1290}
+        height={1292}
+        loading="eager"
+        alt="48-inch yard with Blue north, Red south, O1 and lights west, O2 and gate east, crate between T1 and T2 at centre."
+      />
+      <table className="tui-table markers" aria-label="Board markers">
         <thead>
           <tr>
-            {["Mark", "What", "Where", "Starts", "Notes"].map((s) => (
-              <th key={s}>{s.toUpperCase()}</th>
+            {["sym", "name", "pos", "state", "notes"].map((label) => (
+              <th key={label}>{label}</th>
             ))}
           </tr>
         </thead>
-        <tbody>
-          {scenario.markers.map(([mark, what, where, start, notes, id]) => (
-            <tr key={mark}>
-              <th scope="row">{mark}</th>
-              <td>
-                {what} {id && <InspectChip card={getCard(id)!} label={id} />}
-              </td>
-              <td>{where}</td>
-              <td>{start}</td>
-              <td>{notes}</td>
-            </tr>
-          ))}
-        </tbody>
+        {scenario.markers.map(([mark, what, where, start, notes, id]) => {
+          const open = expanded === mark;
+          const detail = (
+            <>
+              {notes} {id && <InspectChip card={getCard(id)!} label={id} />}
+            </>
+          );
+          return (
+            <tbody key={mark}>
+              <tr onClick={() => expand(open ? "" : mark)}>
+                <th scope="row">{mark}</th>
+                <td>
+                  <span>{what}</span>
+                  <button aria-expanded={open}>
+                    {open ? "▾" : "▸"} {what}
+                  </button>
+                </td>
+                <td>{where}</td>
+                <td>{start}</td>
+                <td>{detail}</td>
+              </tr>
+              {open && (
+                <tr className="marker-detail">
+                  <td colSpan={4}>{detail}</td>
+                </tr>
+              )}
+            </tbody>
+          );
+        })}
       </table>
-    </div>
+      {scenario.sections.map((section) => (
+        <section className="briefing" key={section.title}>
+          <h3>{section.title}</h3>
+          {section.lines.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+          <References ids={section.ids} />
+        </section>
+      ))}
+    </TuiPane>
   );
 }
 
 export function Setup() {
+  const state = useSyncExternalStore(setup.subscribe, setup.getSnapshot, setup.getServerSnapshot);
+  const steps = state.data;
+  const progress = steps.filter(Boolean).length;
+  const [selected, select] = useState(0);
+  const list = useRef<HTMLDivElement>(null);
+  function move(step: number) {
+    const next = (selected + step + steps.length) % steps.length;
+    list.current?.querySelectorAll("button")[next]?.focus();
+  }
+  function toggle(i: number) {
+    setup.update((prev) => prev.map((v, j) => (j === i ? !v : v)));
+  }
   return (
     <InspectProvider>
-      <div className="battle-title">
-        <h1 tabIndex={-1}>{scenario.title.toUpperCase()}</h1>
-        <span className="warning">[TEST FIXTURE]</span>
-        <FlagButton card={getCard("V2-044")!} />
-        <button onClick={() => window.print()}>[P] PRINT</button>
-      </div>
-      <p>
-        {scenario.intro} {scenario.override}
-      </p>
-      <References ids={scenario.rules} />
-      <div className="setup-columns">
-        <Checklist />
-        <Board />
-        <div className="briefing">
-          {scenario.sections.map((section) => (
-            <Disclosure key={section.title} title={section.title}>
-              {section.lines.map((line) => (
-                <p key={line}>{line}</p>
-              ))}
-              <References ids={section.ids} />
-            </Disclosure>
-          ))}
+      <div className="setup">
+        <BattlePane
+          className="checklist"
+          commands={{
+            j: () => move(1),
+            k: () => move(-1),
+            arrowdown: () => move(1),
+            arrowup: () => move(-1),
+            enter: () => toggle(selected),
+            g: () => document.querySelector<HTMLButtonElement>("[data-section-flag]")?.click(),
+          }}
+          right={
+            <>
+              <TuiMeter
+                label=""
+                value={progress}
+                max={steps.length}
+                display={`${progress}/${steps.length} steps`}
+              />
+              <button onClick={setup.reset}>[reset]</button>
+            </>
+          }
+        >
+          <StorageStatus {...state} dismiss={setup.dismiss} />
+          <h2>
+            {scenario.title} <InspectFlag card={getCard(scenario.rules[0])!} />
+          </h2>
           <p>
-            <strong className="warning">[TEST FIXTURE]</strong> {scenario.fixture}
+            {scenario.intro} {scenario.override}
           </p>
-        </div>
-      </div>
-      <div className="commands" data-print="hide">
-        <Link href="/">[1] intro</Link>
+          <References ids={scenario.rules} />
+          <div ref={list}>
+            {scenario.steps.map(([title, detail], i) => (
+              <div className="step" key={title}>
+                <button
+                  role="checkbox"
+                  aria-checked={steps[i]}
+                  data-selected={selected === i}
+                  onFocus={() => select(i)}
+                  onClick={() => {
+                    select(i);
+                    toggle(i);
+                  }}
+                >
+                  <span aria-hidden="true" className="tui-tree-glyph">
+                    {i === steps.length - 1 ? "└─" : "├─"}
+                  </span>
+                  <b aria-hidden="true">[{steps[i] ? "x" : " "}]</b> {title}
+                </button>
+                <h3 className="on-paper">[ ] {title}</h3>
+                <p>{detail}</p>
+                {i === 3 && (
+                  <div className="references" data-print="hide">
+                    <Link href="/roster">[3] roster</Link>
+                    <Link href="/roster/print">print crew sheets</Link>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+          <p className="fixture">! {scenario.fixture}</p>
+          <Link data-print="hide" href="/battle/scratchpad">
+            [4] start scratchpad
+          </Link>
+        </BattlePane>
+        <Board />
       </div>
     </InspectProvider>
   );

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { scratchpad } from "@/lib/battleStorage";
 import meta from "@/data/generated/meta.json";
@@ -16,11 +17,7 @@ function subscribe(update: () => void) {
 }
 
 function useGame() {
-  return useSyncExternalStore(
-    scratchpad.subscribe,
-    scratchpad.getSnapshot,
-    scratchpad.getServerSnapshot,
-  );
+  return useSyncExternalStore(scratchpad.subscribe, scratchpad.getSnapshot, scratchpad.getServerSnapshot);
 }
 
 export function Telemetry() {
@@ -49,7 +46,9 @@ export function StatusLine({ active, run }: { active: string; run: (key: string)
   const flags = useFlags();
   const feedback = useFeedback();
   const { data } = useGame();
-  const list = active === "intro" || active === "rules";
+  const path = usePathname();
+  const list = active === "intro" || active === "rules" || path === "/roster" || active === "battle";
+  const scratchpad = path === "/battle" || path === "/battle/scratchpad";
   const pending = flags.queue.length + feedback.queue.length;
   const count =
     active === "roster"
@@ -67,10 +66,13 @@ export function StatusLine({ active, run }: { active: string; run: (key: string)
   return (
     <footer className={styles.status} data-print="hide" data-pending={!!pending}>
       {list && hint("arrowdown", "select", true, "↑↓")}
-      {list && hint("enter", "open", true, "↵")}
+      {list && !scratchpad && hint("enter", path === "/battle/setup" ? "toggle" : "open", true, "↵")}
       {hint("/", "filter")}
       {hint("panes", "pane", true, "1-7")}
-      {active === "rules" && hint("g", "flag")}
+      {(active === "rules" || active === "sheet" || path === "/battle/setup") &&
+        hint("g", "flag", active !== "rules")}
+      {scratchpad && hint("r", "reset")}
+      {path === "/roster" && hint("arrowright", "crew", true, "←→")}
       {hint("p", "print", active !== "roster" && active !== "sheet")}
       {hint("f", "feedback")}
       {hint("?", "help", !!pending)}

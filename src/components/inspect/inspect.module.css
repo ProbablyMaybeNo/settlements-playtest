@@ -8,46 +8,6 @@
 .inline strong { color: var(--st-text-bright); }
 .inline p { margin-block: 4px; font-size: var(--st-font-size); }
 .print { display: none; }
-.scrim { position: fixed; inset: 0; z-index: var(--st-z-popover); }
-.inspector {
-  position: fixed;
-  inset: auto 0 0;
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  max-width: 100%;
-  max-height: 70vh;
-  max-height: 70dvh;
-  overflow: auto;
-  overscroll-behavior: contain;
-  z-index: var(--st-z-overlay);
-  color: var(--st-text-primary);
-  background: var(--st-surface-panel);
-  border: 3px double var(--st-border-control);
-  outline-offset: -2px;
-}
-.inspector::backdrop { background: var(--st-surface-scrim); }
-.inspector h2 {
-  background: var(--st-surface-inverse);
-  color: var(--st-text-inverse);
-  padding: 8px 16px;
-  touch-action: none;
-}
-.body { padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
-.body h3 { display: flex; flex-wrap: wrap; justify-content: space-between; text-transform: uppercase; }
-.body h3 span { color: var(--st-accent-steel); }
-.body > * + * { margin-top: 12px; }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.actions > *, .body > button {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--st-border-control);
-  min-height: var(--st-target-min);
-  padding: 8px;
-  font-size: var(--st-text-sm);
-}
-.actions a { color: var(--st-accent-steel); text-decoration: none; }
-.actions > :hover, .body > button:hover { background: var(--st-surface-hover); border-color: var(--st-border-active); }
 .prose { max-width: var(--st-measure-prose); overflow-wrap: anywhere; line-height: var(--st-leading-prose); }
 .prose > * + * { margin-top: 8px; }
 .prose :is(ol, ul) { padding-left: 3ch; }
@@ -58,16 +18,20 @@
   padding: 4px;
   text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid var(--st-border-frame);
+  border-bottom: 1px solid var(--st-border-pane);
   overflow-wrap: anywhere;
 }
 .prose th { background: var(--st-surface-raised); }
-@media (min-width: 768px) {
-  .inspector { inset: auto; max-width: 420px; max-height: calc(100dvh - 16px); }
-}
 @media print {
   .print { display: inline; }
   .prose [data-table] { overflow: visible; }
   .prose th, .prose td { min-width: 0; overflow-wrap: anywhere; padding: 4px; }
   .prose a { min-height: 0; display: inline; }
+}
+
+.inline { overflow-wrap: anywhere; max-height: 37dvh; overflow: auto; }
+.inline > div { gap: 0 2ch; align-items: center; }
+.inline > div strong { margin-right: auto; }
+@media screen and (max-width: 767px) {
+  .inline > div button, .inline > a { display: inline-flex; align-items: center; min-height: var(--st-row-h-mobile); }
 }

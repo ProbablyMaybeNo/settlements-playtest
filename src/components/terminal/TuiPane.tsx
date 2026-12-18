@@ -9,6 +9,7 @@ type Props = Omit<ComponentProps<"section">, "title"> & {
   left?: ReactNode;
   right?: ReactNode;
   footer?: ReactNode;
+  bodyTabIndex?: number;
   bodyRef?: React.Ref<HTMLDivElement>;
 };
 
@@ -23,6 +24,7 @@ export function TuiPane({
   children,
   className = "",
   bodyRef,
+  bodyTabIndex,
   ...props
 }: Props) {
   const id = useId();
@@ -43,11 +45,11 @@ export function TuiPane({
         {right && (
           <>
             <div className="tui-pane-ctrl">{right}</div>
-            <span className={styles.end} />
+            <span className={styles.end} data-print="hide" />
           </>
         )}
       </div>
-      <div className="tui-pane-body" ref={bodyRef}>
+      <div className="tui-pane-body" ref={bodyRef} tabIndex={bodyTabIndex}>
         {children}
       </div>
       {footer && (

@@ -1,5 +1,5 @@
 type Props = {
-  label: string;
+  label: React.ReactNode;
   value: number;
   max: number;
   display?: string;

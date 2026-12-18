@@ -1,6 +1,6 @@
 .left { min-width: 0; flex: auto; }
 .end { width: 8px; height: 1px; background: var(--st-border-pane); flex: none; }
-[data-focused="true"] > div > .end { background: var(--st-border-focus); }
+:is([data-focused="true"], :focus-within) > div > .end { background: var(--st-border-focus); }
 .footer {
   flex: none;
   max-height: 45%;
