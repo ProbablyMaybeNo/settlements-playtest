@@ -1,0 +1,85 @@
+.window {
+  --pad: var(--st-space-4);
+  position: relative;
+  min-width: 0;
+  background: var(--st-surface-panel);
+  border: var(--st-border-width) var(--st-border-style-frame) var(--st-border-frame);
+  padding: 0 var(--pad) var(--pad);
+  margin-top: 0.8rem;
+}
+
+.edge {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  margin: -0.8rem -0.5ch var(--st-space-3);
+  gap: var(--st-space-2);
+}
+
+.edge > * {
+  background: var(--st-surface-panel);
+  padding-inline: 0.5ch;
+  text-transform: uppercase;
+}
+
+.edge h1 { font-size: var(--st-text-lg); }
+.tag { color: var(--st-accent-amber); font-size: var(--st-text-sm); }
+
+.button, .primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: var(--st-target-min);
+  padding: var(--st-space-2) var(--st-space-3);
+  text-decoration: none;
+  text-transform: uppercase;
+  border: 1px solid var(--st-border-control);
+}
+
+.button:is(a) { color: var(--st-text-link); }
+.button:hover { background: var(--st-surface-hover); border-color: var(--st-border-active); }
+
+.primary, .button:active {
+  background: var(--st-surface-inverse);
+  color: var(--st-text-inverse);
+  border-color: var(--st-surface-inverse);
+}
+
+.primary { min-height: var(--st-target-android); font-weight: bold; }
+.primary:hover { background: var(--st-surface-inverse-hover); }
+.primary:active { background: var(--st-text-secondary); }
+
+.dialog, .sheet {
+  width: min(calc(100% - 32px), 30rem);
+  max-height: 85dvh;
+  padding: 0;
+  color: var(--st-text-primary);
+  background: var(--st-surface-panel);
+  border: 3px var(--st-border-style-double) var(--st-border-control);
+}
+
+.dialog::backdrop, .sheet::backdrop { background: var(--st-surface-scrim); }
+.dialog h2, .sheet h2 {
+  padding: var(--st-space-2) var(--st-space-4);
+  background: var(--st-surface-inverse);
+  color: var(--st-text-inverse);
+}
+.close { padding: var(--st-space-3) var(--st-space-4); text-align: right; }
+
+@media (max-width: 767px) {
+  .sheet {
+    margin-bottom: calc(var(--st-bottomnav-height) + env(safe-area-inset-bottom) + 8px);
+    max-height: calc(100dvh - var(--st-bottomnav-height) - env(safe-area-inset-bottom) - 24px);
+  }
+}
+
+@media (min-width: 768px) {
+  .window { --pad: var(--st-space-5); }
+}
+
+@media print {
+  .window { border-width: var(--st-print-rule); break-inside: avoid; }
+  .button, .primary { display: none; }
+}

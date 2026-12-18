@@ -1,3 +1,4 @@
+import { Shell } from "@/components/shell/Shell";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./tokens.css";
@@ -24,7 +25,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${mono.variable} ${display.variable}`}>
-      <body>{children}</body>
+      <body>
+        <Shell>{children}</Shell>
+      </body>
     </html>
   );
 }

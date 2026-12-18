@@ -12,27 +12,34 @@ export function linkParts(inner) {
 }
 
 export function clean(value) {
-  return value.replace(/%%[\s\S]*?%%|<!--[\s\S]*?-->/g, "")
+  return value
+    .replace(/%%[\s\S]*?%%|<!--[\s\S]*?-->/g, "")
     .replace(/(?:^|[ \t]+)\^[a-z0-9-]+[ \t]*$/gim, "")
-    .replace(/\n{3,}/g, "\n\n").trim();
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 export function plain(value) {
-  return clean(String(value)).replace(wiki, (_, inner) => linkParts(inner).label)
-    .replace(/\s+/g, " ").trim();
+  return clean(String(value))
+    .replace(wiki, (_, inner) => linkParts(inner).label)
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export function profileRows(source) {
   const table = source.match(/^\| Field \| Value \|\n\|[- |:]+\|\n((?:\|[^\n]+\|(?:\n|$))+)/m);
   if (!table) return [];
-  return [...table[1].matchAll(/^\|([^|]+)\|(.+)\|$/gm)]
-    .map(([, field, value]) => ({ field: plain(field), value: plain(value) }));
+  return [...table[1].matchAll(/^\|([^|]+)\|(.+)\|$/gm)].map(([, field, value]) => ({
+    field: plain(field),
+    value: plain(value),
+  }));
 }
 
 export function renderer(cards, conditions, glossary) {
   const md = new MarkdownIt({ html: false });
-  const terms = [...glossary.keys()].sort((a, b) => b.length - a.length)
-    .map(term => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const terms = [...glossary.keys()]
+    .sort((a, b) => b.length - a.length)
+    .map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const pattern = new RegExp(`(?<![a-zA-Z0-9_/-])(${terms.join("|")})(?![a-zA-Z0-9_-])`, "g");
 
   // Each inline token covers one paragraph, list paragraph or table cell.
@@ -47,7 +54,7 @@ export function renderer(cards, conditions, glossary) {
         if (token.type === "link_close") linked = false;
         if (linked || token.type !== "text") continue;
         token.type = "html_inline";
-        token.content = md.utils.escapeHtml(token.content).replace(pattern, term => {
+        token.content = md.utils.escapeHtml(token.content).replace(pattern, (term) => {
           if (used.size === 3 || used.has(term) || glossary.get(term).id === env.id) return term;
           used.add(term);
           return `<button type="button" class="chip" data-term="${term}" aria-haspopup="dialog" aria-expanded="false">${term}</button>`;
@@ -64,8 +71,13 @@ export function renderer(cards, conditions, glossary) {
       return cards.has(target) ? `[${safe}](/rules/${target})` : safe;
     });
     const ruleHtml = md.render(markdown, { id: owner }).trim();
-    const ruleText = md.utils.unescapeAll(ruleHtml.replace(/<\/(?:p|li|td|th|h\d)>|<br>/g, " ")
-      .replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim());
+    const ruleText = md.utils.unescapeAll(
+      ruleHtml
+        .replace(/<\/(?:p|li|td|th|h\d)>|<br>/g, " ")
+        .replace(/<[^>]+>/g, "")
+        .replace(/\s+/g, " ")
+        .trim(),
+    );
     return { ruleHtml, ruleText };
   };
 }
