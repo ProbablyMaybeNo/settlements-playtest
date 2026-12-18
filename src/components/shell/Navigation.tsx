@@ -14,7 +14,7 @@ export function TopBar({ active, open }: Props) {
         </Link>
         <span className={styles.version}>TERMINAL v0.7-PLAYTEST</span>
         <span className={styles.vault}>VAULT @ {meta.vaultRev}</span>
-        <button disabled className={styles.feedback}>
+        <button aria-haspopup="dialog" onClick={() => open("FEEDBACK")} className={styles.feedback}>
           [F9 FEEDBACK]
         </button>
         <button className={styles.keys} onClick={() => open("KEYS")}>
@@ -81,8 +81,8 @@ export function Navigation({ active, open }: Props) {
       </button>
       <div className={styles.session}>
         <div className={styles.caption}>SESSION</div>
-        <button disabled className={styles.item}>
-          [F9] FEEDBACK · M4
+        <button aria-haspopup="dialog" onClick={() => open("FEEDBACK")} className={styles.item}>
+          [F9] FEEDBACK
         </button>
         <button className={styles.item} onClick={() => open("KEYS")}>
           [?] KEYS
@@ -100,7 +100,9 @@ export function MoreMenu({ open, close }: Pick<Props, "open"> & { close: () => v
           [F{i + 5}] {mod.label} (OFFLINE)
         </Link>
       ))}
-      <button disabled>[F9] FEEDBACK · M4</button>
+      <button aria-haspopup="dialog" onClick={() => open("FEEDBACK")}>
+        [F9] FEEDBACK
+      </button>
       <button
         onClick={() => {
           close();
@@ -121,6 +123,7 @@ export function KeysHelp() {
   ]);
   entries.push(
     ["F7 / 7", "MORE (PHONE / TABLET)"],
+    ["F9 / 9", "FEEDBACK"],
     ["/", "SEARCH RULES"],
     ["P", "PRINT THIS PAGE"],
     ["?", "KEYS"],

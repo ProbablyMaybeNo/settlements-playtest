@@ -7,4 +7,4 @@ export const modules = [
   { label: "MAP", path: "/map", short: "MAP" },
 ];
 
-export type Panel = "KEYS" | "MORE";
+export type Panel = "KEYS" | "MORE" | "FEEDBACK";
