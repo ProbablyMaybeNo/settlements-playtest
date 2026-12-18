@@ -34,10 +34,12 @@ describe("rule index", () => {
     expect(terms.size).toBe(73);
     expect(terms.get("Stress")?.id).toBe("V2-139");
     const seen: string[] = [];
-    annotateHtml(`<h3>Stress</h3><p><a href="/rules/V2-139">Stress</a> down Downed
+    annotateHtml(
+      `<h3>Stress</h3><p><a href="/rules/V2-139">Stress</a> down Downed
       <button data-term="Heavy">Heavy</button> <strong>Heavy Down</strong> Pinned Stress</p>
       <p>Stress Stress</p><table><tr><td>Down</td><td>Down</td></tr></table>`,
-      (entry) => seen.push(entry.term));
+      (entry) => seen.push(entry.term),
+    );
     expect(seen).toEqual(["Heavy", "Down", "Pinned", "Stress", "Down", "Down"]);
   });
 });

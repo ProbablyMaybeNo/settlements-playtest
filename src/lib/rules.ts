@@ -20,11 +20,15 @@ export function neighbors(card: Card) {
   return { previous: cards[index - 1], next: cards[index + 1] };
 }
 
-export const sections = [...new Set(
-  cards.filter((c) => c.kind === "rule")
-    .sort((a, b) => Number(a.bookChapter) - Number(b.bookChapter))
-    .map((c) => c.bookSection).filter((s): s is string => !!s),
-)];
+export const sections = [
+  ...new Set(
+    cards
+      .filter((c) => c.kind === "rule")
+      .sort((a, b) => Number(a.bookChapter) - Number(b.bookChapter))
+      .map((c) => c.bookSection)
+      .filter((s): s is string => !!s),
+  ),
+];
 export const itemKinds = chapters.filter((group) => getCard(group.ids[0])?.kind === "item");
 export const ruleChapters = chapters.filter((group) => getCard(group.ids[0])?.kind === "rule");
 export const stats = ["STR", "DEX", "AGI", "INT", "NRV"];
@@ -43,7 +47,15 @@ function matches(query: string) {
   // Numeric IDs are identifiers. Fuzzy substitutions here obscure a short prefix.
   if (/^V2-\d*$/u.test(key)) return cards.filter((c) => c.id.startsWith(key));
   index ??= new Fuse(cards, {
-    keys: ["id", { name: "name", weight: 4 }, "summary", "ruleText", "category", "cardKind", "bookSection"],
+    keys: [
+      "id",
+      { name: "name", weight: 4 },
+      "summary",
+      "ruleText",
+      "category",
+      "cardKind",
+      "bookSection",
+    ],
     threshold: 0.3,
     ignoreLocation: true,
     ignoreFieldNorm: true,
@@ -52,7 +64,10 @@ function matches(query: string) {
     const name = card.name.toUpperCase();
     return name === key ? 0 : name.startsWith(key) ? 1 : name.includes(key) ? 2 : 3;
   }
-  return index.search(query).map(({ item }) => item).sort((a, b) => rank(a) - rank(b));
+  return index
+    .search(query)
+    .map(({ item }) => item)
+    .sort((a, b) => rank(a) - rank(b));
 }
 
 export function queryCards({ q = "", type = "all", cat, stat }: Filters = {}) {

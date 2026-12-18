@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import {
-  createContext, useContext, useId, useLayoutEffect, useRef, useState, type ReactNode,
+  createContext,
+  useContext,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
 } from "react";
 import { getCard, terms } from "../../lib/rules";
 import type { Card, GlossaryEntry } from "../../types/vault";
@@ -48,23 +54,33 @@ export function InspectChip(props: { entry: GlossaryEntry } | { card: Card }) {
   const expanded = inspection?.trigger.id === chipId;
   const nested = useContext(Inside);
   if (nested && inspection?.nested) {
-    return <Link className={styles.chip} href={`/rules/${entry.id}${suffix}`} onNavigate={() => show(null)}>
-      {entry.term}
-    </Link>;
+    return (
+      <Link className={styles.chip} href={`/rules/${entry.id}${suffix}`} onNavigate={() => show(null)}>
+        {entry.term}
+      </Link>
+    );
   }
   return (
     <>
-      <button id={chipId} type="button" className={styles.chip}
-        data-inspect-id={entry.id} data-inspect-term={entry.term}
-        aria-expanded={expanded} aria-controls={expanded ? id : undefined} aria-haspopup="dialog"
+      <button
+        id={chipId}
+        type="button"
+        className={styles.chip}
+        data-inspect-id={entry.id}
+        data-inspect-term={entry.term}
+        aria-expanded={expanded}
+        aria-controls={expanded ? id : undefined}
+        aria-haspopup="dialog"
         onClick={({ currentTarget: trigger }) => {
           if (nested && inspection) return show({ ...inspection, nested: entry });
           const block = trigger.closest("td, li, p");
           const siblings = block?.querySelectorAll<HTMLElement>("[data-inspect-term]") ?? [];
-          const related = Array.from(siblings).map((el) => terms.get(el.dataset.inspectTerm!))
+          const related = Array.from(siblings)
+            .map((el) => terms.get(el.dataset.inspectTerm!))
             .filter((term): term is GlossaryEntry => !!term && term !== entry);
           show({ entry, trigger, related });
-        }}>
+        }}
+      >
         {entry.term}
       </button>
       <span className={styles.print}>{entry.term}</span>
@@ -147,26 +163,55 @@ function Inspector({ current }: { current: Inspection }) {
 
   return (
     <Inside.Provider value>
-      <div className={styles.scrim} onMouseDown={(event) => event.preventDefault()} onClick={() => show(null)} data-print="hide" />
-      <dialog ref={dialog} id={id} data-inspector="" className={styles.inspector}
+      <div
+        className={styles.scrim}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => show(null)}
+        data-print="hide"
+      />
+      <dialog
+        ref={dialog}
+        id={id}
+        data-inspector=""
+        className={styles.inspector}
         aria-labelledby={id + "-title"}
-        onCancel={(event) => { event.preventDefault(); show(null); }}
-        onClick={(event) => { if (event.target === event.currentTarget) show(null); }}>
+        onCancel={(event) => {
+          event.preventDefault();
+          show(null);
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) show(null);
+        }}
+      >
         <div>
-          <h2 id={id + "-title"}
-            onTouchStart={(event) => { touch.current = event.touches[0].clientY; }}
-            onTouchEnd={(event) => { if (event.changedTouches[0].clientY - touch.current > 60) show(null); }}>
+          <h2
+            id={id + "-title"}
+            onTouchStart={(event) => {
+              touch.current = event.touches[0].clientY;
+            }}
+            onTouchEnd={(event) => {
+              if (event.changedTouches[0].clientY - touch.current > 60) show(null);
+            }}
+          >
             INSPECT: {entry.kind.toUpperCase()}
           </h2>
           <div className={styles.body}>
             {nested && <button onClick={() => show({ ...current, nested: undefined })}>[← BACK]</button>}
-            <h3>{entry.term} <span>{entry.id}</span></h3>
+            <h3>
+              {entry.term} <span>{entry.id}</span>
+            </h3>
             <p>{definition}</p>
             {(entry.kind === "weapon" || entry.kind === "skill") &&
-              card.profile.slice(1, 4).map(({ field, value }) => <p key={field}>{field} · {value}</p>)}
+              card.profile.slice(1, 4).map(({ field, value }) => (
+                <p key={field}>
+                  {field} · {value}
+                </p>
+              ))}
             {!!extras.length && <p>{extras.map(chip)}</p>}
             <div className={styles.actions}>
-              <Link href={`/rules/${entry.id}${suffix}`} onNavigate={() => show(null)}>[↵ OPEN FULL CARD]</Link>
+              <Link href={`/rules/${entry.id}${suffix}`} onNavigate={() => show(null)}>
+                [↵ OPEN FULL CARD]
+              </Link>
               <FlagButton card={card} />
               <button onClick={() => show(null)}>[X] ESC</button>
             </div>

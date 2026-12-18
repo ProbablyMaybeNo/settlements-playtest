@@ -4,7 +4,11 @@ function parse(body: Record<string, unknown>) {
   function field(key: string, limit: number, required = false) {
     const value = body[key];
     if (value == null && !required) return null;
-    if (typeof value !== "string" || value.trim().length > limit || (required && !value.trim())) {
+    if (
+      typeof value !== "string" ||
+      (key === "note" ? value.trim() : value).length > limit ||
+      (required && !value.trim())
+    ) {
       throw new Error(`Invalid ${key} (maximum ${limit} characters)`);
     }
     return value.trim() || null;

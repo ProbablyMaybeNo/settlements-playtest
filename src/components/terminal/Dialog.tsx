@@ -29,7 +29,11 @@ export function Dialog({ title, children, onDismiss, sheet, form }: Props) {
     const { key, currentTarget } = event;
     if (form && key !== "Tab") return;
     if (!["Tab", "ArrowDown", "ArrowUp"].includes(key)) return;
-    const items = [...currentTarget.querySelectorAll<HTMLElement>("button:enabled, a[href], input:enabled, textarea:enabled")];
+    const items = [
+      ...currentTarget.querySelectorAll<HTMLElement>(
+        "button:enabled, a[href], input:enabled, textarea:enabled",
+      ),
+    ];
     const current = items.findIndex((item) => item === document.activeElement);
     const step = key === "ArrowUp" || (key === "Tab" && event.shiftKey) ? -1 : 1;
     event.preventDefault();
@@ -54,9 +58,11 @@ export function Dialog({ title, children, onDismiss, sheet, form }: Props) {
       <div>
         <h2 id="dialog-title">{title}</h2>
         {children}
-        {!form && <div className={styles.close}>
-          <BracketButton onClick={onDismiss}>X · ESC</BracketButton>
-        </div>}
+        {!form && (
+          <div className={styles.close}>
+            <BracketButton onClick={onDismiss}>X · ESC</BracketButton>
+          </div>
+        )}
       </div>
     </dialog>
   );

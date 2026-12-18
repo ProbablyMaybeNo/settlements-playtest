@@ -13,14 +13,17 @@ export function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const path = usePathname();
   const previous = useRef(path);
-  const active = modules.find((m) => m.path === path || (m.path === "/rules" && path.startsWith("/rules/")))?.label ?? "404";
+  const active =
+    modules.find((m) => m.path === path || (m.path === "/rules" && path.startsWith("/rules/")))?.label ??
+    "404";
   const [panel, setPanel] = useState<Panel | null>(null);
   const close = () => setPanel(null);
 
   useEffect(() => {
     if (previous.current !== path) {
       previous.current = path;
-      document.querySelector("h1")?.focus({ preventScroll: true });
+      const target = location.hash === "#search-rules" ? "#search-rules" : "h1";
+      document.querySelector<HTMLElement>(target)?.focus({ preventScroll: true });
     }
   }, [path]);
 
@@ -68,22 +71,22 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <FlagProvider>
-    <div className={styles.shell}>
-      <a href="#content" className={styles.skip} data-print="hide">
-        Skip to main content
-      </a>
-      <TopBar active={active} open={setPanel} />
-      <Navigation active={active} open={setPanel} />
-      <main id="content" tabIndex={-1} className={styles.content}>
-        {children}
-      </main>
-      <StatusLine active={active} />
-      {panel && (
-        <Dialog key={panel} title={panel} sheet={panel === "MORE"} onDismiss={close}>
-          {panel === "MORE" ? <MoreMenu open={setPanel} close={close} /> : <KeysHelp />}
-        </Dialog>
-      )}
-    </div>
+      <div className={styles.shell}>
+        <a href="#content" className={styles.skip} data-print="hide">
+          Skip to main content
+        </a>
+        <TopBar active={active} open={setPanel} />
+        <Navigation active={active} open={setPanel} />
+        <main id="content" tabIndex={-1} className={styles.content}>
+          {children}
+        </main>
+        <StatusLine active={active} />
+        {panel && (
+          <Dialog key={panel} title={panel} sheet={panel === "MORE"} onDismiss={close}>
+            {panel === "MORE" ? <MoreMenu open={setPanel} close={close} /> : <KeysHelp />}
+          </Dialog>
+        )}
+      </div>
     </FlagProvider>
   );
 }

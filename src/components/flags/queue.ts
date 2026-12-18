@@ -13,7 +13,7 @@ export type Flag = {
 
 let session: string;
 export function sessionId() {
-  session ||= crypto.randomUUID();
+  session ||= crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join("-");
   try {
     session = localStorage.getItem(sessionKey) || session;
     localStorage.setItem(sessionKey, session);

@@ -2,7 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 const queueKey = "settlements.playtest.flags.queue.v1";
-const getQueue = (page: Page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key) || "[]"), queueKey);
+const getQueue = (page: Page) =>
+  page.evaluate((key) => JSON.parse(localStorage.getItem(key) || "[]"), queueKey);
 const saved = { status: 201, json: { id: "test-id", status: "saved" } };
 
 for (const [name, viewport] of [
@@ -54,7 +55,10 @@ for (const [name, viewport] of [
       await expect(rows).toHaveCount(60);
     });
 
-    test("deferred rule, preview selection and filtered return from Claymore", async ({ page, context }) => {
+    test("deferred rule, preview selection and filtered return from Claymore", async ({
+      page,
+      context,
+    }) => {
       await page.goto("/rules?q=V2-591");
       const rows = page.locator("[data-result]");
       await expect(rows.first()).toContainText("[DEFERRED]");
@@ -77,14 +81,18 @@ for (const [name, viewport] of [
       await context.grantPermissions(["clipboard-read", "clipboard-write"]);
       await page.getByRole("button", { name: /COPY LINK/ }).click();
       await expect(page.getByRole("button", { name: /COPIED/ })).toBeVisible();
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(new URL("/rules/V2-570", page.url()).href);
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+        new URL("/rules/V2-570", page.url()).href,
+      );
       await page.getByRole("link", { name: /BACK TO RESULTS/ }).click();
       await expect(page).toHaveURL(/\/rules\?q=V2-57&type=items&cat=Weapon/);
       await expect(page.getByRole("searchbox")).toHaveValue("V2-57");
       await expect(claymore).toBeVisible();
     });
 
-    test("inspect replaces content, restores focus and preserves exact page scroll", async ({ page }) => {
+    test("inspect replaces content, restores focus and preserves exact page scroll", async ({
+      page,
+    }) => {
       await page.goto("/rules/V2-570");
       const chip = page.locator('[data-inspect-term="Heavy"]');
       await chip.evaluate((el) => el.scrollIntoView({ block: "center" }));
@@ -147,8 +155,13 @@ for (const [name, viewport] of [
       const session = await page.evaluate(() => localStorage.getItem("settlements.playtest.session.v1"));
       expect(session).toBeTruthy();
       expect(sent[0]).toEqual({
-        cardId: "V2-570", cardTitle: "Claymore", note: "[Round 3] Why?",
-        contextRoute: "/rules/V2-570", clientSessionId: session, appVersion: "0.1.0", isQaTest: false,
+        cardId: "V2-570",
+        cardTitle: "Claymore",
+        note: "[Round 3] Why?",
+        contextRoute: "/rules/V2-570",
+        clientSessionId: session,
+        appVersion: "0.1.0",
+        isQaTest: false,
       });
       fail = true;
       await flag.click();
@@ -176,28 +189,40 @@ for (const [name, viewport] of [
         await page.goto(path);
         await expect(page.locator("h1")).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
-        expect(await page.locator("*:visible").evaluateAll((nodes) => nodes.filter((el) => {
-          const css = getComputedStyle(el);
-          return css.borderRadius !== "0px" || css.boxShadow !== "none";
-        }).map((el) => el.outerHTML.slice(0, 80)))).toEqual([]);
+        expect(
+          await page.locator("*:visible").evaluateAll((nodes) =>
+            nodes
+              .filter((el) => {
+                const css = getComputedStyle(el);
+                return css.borderRadius !== "0px" || css.boxShadow !== "none";
+              })
+              .map((el) => el.outerHTML.slice(0, 80)),
+          ),
+        ).toEqual([]);
         const { violations } = await new AxeBuilder({ page }).analyze();
-        expect(violations.filter((v) => ["serious", "critical"].includes(v.impact ?? ""))
-          .map((v) => [v.id, v.nodes.slice(0, 3)])).toEqual([]);
+        expect(
+          violations
+            .filter((v) => ["serious", "critical"].includes(v.impact ?? ""))
+            .map((v) => [v.id, v.nodes.slice(0, 3)]),
+        ).toEqual([]);
       });
     }
   });
 }
 
-test("desktop preview retains both pane offsets and opens third-level terms as cards", async ({ page }) => {
+test("desktop preview retains both pane offsets and opens third-level terms as cards", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/rules?card=V2-591");
   const chip = page.getByRole("article").locator('[data-inspect-term="Stress"]').last();
   await chip.evaluate((element) => element.scrollIntoView({ block: "center" }));
-  const offsets = () => page.evaluate(() => ({
-    results: document.querySelector("[data-result]")!.parentElement!.parentElement!.scrollTop,
-    reader: document.querySelector("article")!.parentElement!.scrollTop,
-    page: window.scrollY,
-  }));
+  const offsets = () =>
+    page.evaluate(() => ({
+      results: document.querySelector("[data-result]")!.parentElement!.parentElement!.scrollTop,
+      reader: document.querySelector("article")!.parentElement!.scrollTop,
+      page: window.scrollY,
+    }));
   const before = await offsets();
   expect(before.reader).toBeGreaterThan(0);
   expect(before.results).toBeGreaterThan(0);
@@ -209,7 +234,10 @@ test("desktop preview retains both pane offsets and opens third-level terms as c
   await chip.press("Enter");
   await dialog.getByRole("button", { name: "Down" }).click();
   await expect(dialog.getByRole("button", { name: /BACK/ })).toBeVisible();
-  await expect(dialog.getByRole("link", { name: /OPEN FULL CARD/ })).toHaveAttribute("href", /\/rules\/V2-122/);
+  await expect(dialog.getByRole("link", { name: /OPEN FULL CARD/ })).toHaveAttribute(
+    "href",
+    /\/rules\/V2-122/,
+  );
   await dialog.getByRole("link", { name: "Wounds" }).click();
   await expect(page).toHaveURL(/\/rules\/V2-463/);
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -229,4 +257,19 @@ test("mount drains a durable queue and unknown cards return the terminal 404", a
   expect(await getQueue(page)).toEqual([]);
   expect((await page.goto("/rules/V2-999999"))?.status()).toBe(404);
   await expect(page.locator("h1")).toContainText("ERR 404");
+});
+
+test("slash reaches search from Intro and narrow print keeps rule terms", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/");
+  await page.keyboard.press("/");
+  await expect(page.getByRole("searchbox")).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.goto("/rules/V2-570");
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+  await expect(page.getByRole("button")).toHaveCount(0);
+  await expect(
+    page.getByRole("row", { name: /Characteristics Heavy, Piercing, Parry 1/ }),
+  ).toBeVisible();
 });

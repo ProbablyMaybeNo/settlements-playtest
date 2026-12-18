@@ -25,11 +25,17 @@ export function StatusLine({ active }: { active: string }) {
         {queue.length > 0 ? (
           <span className={styles.offline}>
             FLAGS: {queue.length} QUEUED{" "}
-            <button disabled={busy} onClick={retry}>{busy ? "[ SENDING… ]" : "[ RETRY ]"}</button>
+            <button disabled={busy} onClick={retry}>
+              {busy ? "[ SENDING… ]" : "[ RETRY ]"}
+            </button>
           </span>
         ) : notice ? (
           <span className={notice === "FLAG SAVED" ? styles.online : styles.offline}>{notice}</span>
-        ) : <>RULES: {meta.ruleCount} | ITEMS: {meta.itemCount} | TOTAL: {meta.totalCount}</>}
+        ) : (
+          <>
+            RULES: {meta.ruleCount} | ITEMS: {meta.itemCount} | TOTAL: {meta.totalCount}
+          </>
+        )}
       </span>
       <span className={styles.mode}>MODE: {active}</span>
       <span className={styles.hints}>/ SEARCH　 ESC CLOSE　 ? KEYS</span>

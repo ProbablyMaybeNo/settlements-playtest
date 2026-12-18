@@ -1,8 +1,14 @@
 "use client";
 
 import {
-  createContext, useCallback, useContext, useEffect, useRef, useState,
-  type FormEvent, type ReactNode,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
 } from "react";
 import { Dialog } from "../terminal/Dialog";
 import { postFlag, queueKey, readQueue, sessionId, type Flag } from "./queue";
@@ -18,6 +24,7 @@ type State = {
   notice: string;
 };
 
+const countsKey = "settlements.playtest.flags.saved.v1";
 const Flags = createContext<State | null>(null);
 export const useFlags = () => useContext(Flags)!;
 
@@ -26,8 +33,12 @@ export function FlagButton({ card }: { card: Target }) {
   const queued = queue.some((item) => item.cardId === card.id);
   const count = counts[card.id];
   return (
-    <button type="button" aria-haspopup="dialog" onClick={() => open(card)}
-      className={queued ? styles.queued : count ? styles.saved : styles.flag}>
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      onClick={() => open(card)}
+      className={queued ? styles.queued : count ? styles.saved : styles.flag}
+    >
       {queued ? "[! QUEUED]" : count ? `[✓ FLAGGED${count > 1 ? ` ×${count}` : ""}]` : "[⚑ FLAG]"}
     </button>
   );
@@ -41,6 +52,28 @@ export function FlagProvider({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState(false);
   const flushing = useRef(false);
   const timer = useRef<number>(undefined);
+
+  useEffect(() => {
+    // Counts survive a full card reload within the same browser tab.
+    const load = window.setTimeout(() => {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(countsKey) ?? "{}");
+        if (saved && typeof saved === "object") setCounts(saved);
+      } catch {
+        // The status still works in memory when storage is blocked.
+      }
+    }, 0);
+    return () => window.clearTimeout(load);
+  }, []);
+
+  useEffect(() => {
+    if (!Object.keys(counts).length) return;
+    try {
+      sessionStorage.setItem(countsKey, JSON.stringify(counts));
+    } catch {
+      // Failed session history must not affect the durable offline queue.
+    }
+  }, [counts]);
 
   const saved = useCallback((flag: Flag) => {
     setCounts((prev) => ({ ...prev, [flag.cardId]: (prev[flag.cardId] || 0) + 1 }));
@@ -63,7 +96,7 @@ export function FlagProvider({ children }: { children: ReactNode }) {
       while (pending.length && navigator.onLine) {
         setBusy(true);
         const first = pending[0];
-        if (await postFlag(first) !== "saved") break;
+        if ((await postFlag(first)) !== "saved") break;
         // A new flag may have been appended during the request.
         pending = readQueue().slice(1);
         persist(pending);
@@ -119,7 +152,11 @@ export function FlagProvider({ children }: { children: ReactNode }) {
   );
 }
 
-function FlagDialog({ card, close, submit }: {
+function FlagDialog({
+  card,
+  close,
+  submit,
+}: {
   card: Target;
   close: () => void;
   submit: (flag: Flag) => Promise<string | undefined>;
@@ -133,10 +170,13 @@ function FlagDialog({ card, close, submit }: {
     const round = new FormData(event.currentTarget).get("round");
     setBusy(true);
     const message = await submit({
-      cardId: card.id, cardTitle: card.name,
+      cardId: card.id,
+      cardTitle: card.name,
       note: `${round ? `[Round ${round}] ` : ""}${note.trim()}`.trim() || null,
       contextRoute: location.pathname,
-      clientSessionId: sessionId(), appVersion: "0.1.0", isQaTest: false,
+      clientSessionId: sessionId(),
+      appVersion: "0.1.0",
+      isQaTest: false,
     });
     if (message) {
       setError(message);
@@ -144,20 +184,32 @@ function FlagDialog({ card, close, submit }: {
     }
   }
   return (
-    <Dialog title="FLAG: CONFUSING RULE" onDismiss={() => { if (!busy) close(); }} form>
+    <Dialog
+      title="FLAG: CONFUSING RULE"
+      onDismiss={() => {
+        if (!busy) close();
+      }}
+      form
+    >
       <form className={styles.form} onSubmit={send}>
-        <p>CARD: <span>{card.id}</span> {card.name}</p>
-        <label>ROUND (optional)
+        <p>
+          CARD: <span>{card.id}</span> {card.name}
+        </p>
+        <label>
+          ROUND (optional)
           <input name="round" inputMode="numeric" pattern="[0-9]{1,3}" maxLength={3} placeholder="—" />
         </label>
-        <label>NOTE (optional)
+        <label>
+          NOTE (optional)
           <textarea maxLength={280} rows={4} value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
         <div className={styles.counter}>{note.length}/280</div>
         {error && <p role="alert">{error}</p>}
         <div>
           <button disabled={busy}>{busy ? "[ SENDING… ]" : "[ SEND FLAG ↵ ]"}</button>
-          <button disabled={busy} type="button" onClick={close}>[ CANCEL ]</button>
+          <button disabled={busy} type="button" onClick={close}>
+            [ CANCEL ]
+          </button>
         </div>
       </form>
     </Dialog>

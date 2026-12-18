@@ -9,6 +9,10 @@ import { Badges, CardView } from "./CardView";
 import styles from "./index.module.css";
 
 const counts = { all: meta.totalCount, rules: meta.ruleCount, items: meta.itemCount };
+const ruleSections = sections.map((title) => ({
+  title,
+  count: queryCards({ type: "rules", cat: title }).length,
+}));
 const types = ["all", "rules", "items"] as const;
 type State = Filters & { card?: string };
 
@@ -85,8 +89,11 @@ export function RuleIndex() {
   function category(title: string, count: number, group: State["type"]) {
     const active = cat === title && group === type;
     return (
-      <button key={title} aria-pressed={active}
-        onClick={() => update({ type: group, cat: active ? "" : title, stat: "" })}>
+      <button
+        key={title}
+        aria-pressed={active}
+        onClick={() => update({ type: group, cat: active ? "" : title, stat: "" })}
+      >
         <span>{title}</span> <span>{count}</span>
       </button>
     );
@@ -98,7 +105,9 @@ export function RuleIndex() {
       <div className={styles.controls} data-print="hide">
         <div className={styles.heading}>
           <h1 tabIndex={-1}>RULES INDEX</h1>
-          <span role="status" aria-live="polite">{results.length} {results.length === 1 ? "CARD" : "CARDS"}</span>
+          <span role="status" aria-live="polite">
+            {results.length} {results.length === 1 ? "CARD" : "CARDS"}
+          </span>
         </div>
         <div className={styles.commands}>
           <div className={styles.prompt}>
@@ -106,8 +115,14 @@ export function RuleIndex() {
               <span aria-hidden="true">&gt; SEARCH_RULES:</span>
               <span className={styles.hidden}>Search rules and items</span>
             </label>
-            <input ref={input} id="search-rules" type="search" value={value} placeholder="█"
-              autoComplete="off" spellCheck={false}
+            <input
+              ref={input}
+              id="search-rules"
+              type="search"
+              value={value}
+              placeholder="█"
+              autoComplete="off"
+              spellCheck={false}
               onChange={(event) => {
                 const text = event.target.value;
                 setDraft(text);
@@ -119,15 +134,27 @@ export function RuleIndex() {
                 event.preventDefault();
                 if (value) update({ q: "" });
                 else input.current?.blur();
-              }} />
-            {value && <button aria-label="Clear search" onClick={() => {
-              update({ q: "" });
-              input.current?.focus();
-            }}>[×]</button>}
+              }}
+            />
+            {value && (
+              <button
+                aria-label="Clear search"
+                onClick={() => {
+                  update({ q: "" });
+                  input.current?.focus();
+                }}
+              >
+                [×]
+              </button>
+            )}
           </div>
           <div className={styles.types} role="group" aria-label="Card type">
             {types.map((t) => (
-              <button key={t} aria-pressed={type === t} onClick={() => update({ type: t, cat: "", stat: "" })}>
+              <button
+                key={t}
+                aria-pressed={type === t}
+                onClick={() => update({ type: t, cat: "", stat: "" })}
+              >
                 [ {t.toUpperCase()} {counts[t]} ]
               </button>
             ))}
@@ -135,8 +162,14 @@ export function RuleIndex() {
         </div>
         {(type !== "all" || cat || stat) && (
           <div className={styles.active}>
-            {type !== "all" && <button onClick={() => update({ type: "all", cat: "", stat: "" })}>[{type.toUpperCase()} ×]</button>}
-            {cat && <button onClick={() => update({ cat: "", stat: "" })}>[{cat.toUpperCase()} ×]</button>}
+            {type !== "all" && (
+              <button onClick={() => update({ type: "all", cat: "", stat: "" })}>
+                [{type.toUpperCase()} ×]
+              </button>
+            )}
+            {cat && (
+              <button onClick={() => update({ cat: "", stat: "" })}>[{cat.toUpperCase()} ×]</button>
+            )}
             {stat && <button onClick={() => update({ stat: "" })}>[{stat} ×]</button>}
             <button onClick={() => update({ type: "all", cat: "", stat: "", q: "" })}>[ CLEAR ]</button>
           </div>
@@ -148,55 +181,81 @@ export function RuleIndex() {
           <div className={styles.categories} role="group" aria-label="Categories">
             <div className={type === "items" ? styles.desktop : styles.group}>
               <div className={styles.divider}>BOOK ORDER</div>
-              {ruleChapters.map(({ title, ids }) => category(title, ids.length, type === "rules" ? "rules" : "all"))}
+              {ruleChapters.map(({ title, ids }) =>
+                category(title, ids.length, type === "rules" ? "rules" : "all"),
+              )}
               <div className={styles.divider}>── SECTIONS ──</div>
-              {sections.map((section) => category(section, queryCards({ type: "rules", cat: section }).length, "rules"))}
+              {ruleSections.map(({ title, count }) => category(title, count, "rules"))}
             </div>
             <div className={type === "rules" ? styles.desktop : styles.group}>
               <div className={styles.divider}>── ITEMS ──</div>
               {itemKinds.map(({ title, ids }) => category(title, ids.length, "items"))}
             </div>
           </div>
-          {type === "items" && cat === "Skill" &&
+          {type === "items" && cat === "Skill" && (
             <div className={styles.stats} role="group" aria-label="Skill stat">
-              {stats.map((s) => <button key={s} aria-pressed={stat === s}
-                onClick={() => update({ stat: stat === s ? "" : s })}>[{s}]</button>)}
-            </div>}
+              {stats.map((s) => (
+                <button
+                  key={s}
+                  aria-pressed={stat === s}
+                  onClick={() => update({ stat: stat === s ? "" : s })}
+                >
+                  [{s}]
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <div className={styles.results} onKeyDown={move}>
           <h2>RESULTS</h2>
           <div className={styles.list} ref={list}>
             {results.map((item) => (
               <div key={item.id} className={styles.row}>
-                <Link prefetch={false} data-result="" aria-current={item === card ? "true" : undefined}
+                <Link
+                  prefetch={false}
+                  data-result=""
+                  aria-current={item === card ? "true" : undefined}
                   href={`/rules/${item.id}${suffix}`}
                   onNavigate={(event) => {
                     if (matchMedia("(min-width: 1024px)").matches) {
                       event.preventDefault();
                       update({ card: item.id });
                     }
-                  }}>
+                  }}
+                >
                   <span className={styles.identifier}>{item.id}</span>
                   <span className={styles.name}>{item.name}</span>
                   <Badges card={item} />
                 </Link>
-                <Link prefetch={false} className={styles.direct} aria-label={`Open full card ${item.id}`}
-                  href={`/rules/${item.id}${suffix}`}>↗</Link>
+                <Link
+                  prefetch={false}
+                  className={styles.direct}
+                  aria-label={`Open full card ${item.id}`}
+                  href={`/rules/${item.id}${suffix}`}
+                >
+                  ↗
+                </Link>
               </div>
             ))}
-            {!results.length && <div className={styles.empty}>
-              <p>NO MATCH FOR &quot;{q}&quot;</p>
-              <button onClick={() => update({ q: "" })}>[ CLEAR SEARCH ]</button>
-              <button onClick={() => update({ type: "all", cat: "", stat: "", q: "" })}>[ SHOW ALL {meta.totalCount} ]</button>
-            </div>}
+            {!results.length && (
+              <div className={styles.empty}>
+                <p>NO MATCH FOR &quot;{q}&quot;</p>
+                <button onClick={() => update({ q: "" })}>[ CLEAR SEARCH ]</button>
+                <button onClick={() => update({ type: "all", cat: "", stat: "", q: "" })}>
+                  [ SHOW ALL {meta.totalCount} ]
+                </button>
+              </div>
+            )}
           </div>
         </div>
-        {card && <div className={styles.preview}>
-          <h2>CARD</h2>
-          <div className={styles.reader} key={card.id}>
-            <CardView card={card} suffix={suffix} preview />
+        {card && (
+          <div className={styles.preview}>
+            <h2>CARD</h2>
+            <div className={styles.reader} key={card.id}>
+              <CardView card={card} suffix={suffix} preview />
+            </div>
           </div>
-        </div>}
+        )}
       </div>
     </div>
   );
