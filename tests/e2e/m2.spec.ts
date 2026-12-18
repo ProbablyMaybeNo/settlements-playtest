@@ -41,12 +41,14 @@ for (const [name, viewport] of [
       await expect(rows).toHaveCount(60);
       await page.getByRole("button", { name: "[DEX]" }).click();
       await search.fill("V2-316");
+      await expect(page).toHaveURL(/q=V2-316&type=items&cat=Skill&stat=DEX$/);
       await expect(rows).toHaveCount(1);
       await expect(rows.first()).toContainText("Mark Target");
       await search.press("Escape");
       await expect(search).toHaveValue("");
       await search.press("Escape");
       await expect(search).not.toBeFocused();
+      await expect(page).toHaveURL(/type=items&cat=Skill&stat=DEX$/);
       await page.getByRole("button", { name: /DEX ×/ }).click();
       await expect(rows).toHaveCount(60);
       await page.goBack();

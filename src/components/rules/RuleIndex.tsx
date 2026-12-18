@@ -81,21 +81,16 @@ export function RuleIndex() {
     if (rect.bottom > bounds.bottom) pane.scrollTop += rect.bottom - bounds.bottom;
   }, [card]);
 
-  function update(change: State, replace = false) {
+  function update(change: State, typing = false) {
     window.clearTimeout(delay.current);
     setDraft(null);
-    const live = new URLSearchParams(location.search);
-    const liveType = types.find((t) => t === live.get("type")) ?? "all";
-    const next = serialize({
-      type: liveType,
-      cat: live.get("cat") ?? "",
-      stat: live.get("stat") ?? "",
-      q: draft ?? live.get("q") ?? "",
-      ...change,
-    });
+    // A keypress can land before Next renders the previous history change.
+    // Merge against the current URL when the debounce fires.
+    const current = readFilters(new URLSearchParams(location.search));
+    const next = serialize({ ...current, q: draft ?? current.q, ...change });
     if (next === location.search) return;
     const href = "/rules" + next;
-    if (replace) history.replaceState(null, "", href);
+    if (typing && current.q) history.replaceState(null, "", href);
     else history.pushState(null, "", href);
   }
 
@@ -140,7 +135,7 @@ export function RuleIndex() {
                 const text = event.target.value;
                 setDraft(text);
                 window.clearTimeout(delay.current);
-                delay.current = window.setTimeout(() => update({ q: text }, !!new URLSearchParams(location.search).get("q")), 150);
+                delay.current = window.setTimeout(() => update({ q: text }, true), 150);
               }}
               onKeyDown={(event) => {
                 if (event.key !== "Escape") return;
