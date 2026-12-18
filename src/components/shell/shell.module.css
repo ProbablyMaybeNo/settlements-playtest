@@ -230,3 +230,15 @@
 @media (min-width: 768px) and (max-width: 840px) {
   .version { display: none; }
 }
+
+.status { align-items: center; }
+.flagStatus button { min-height: var(--st-target-min); }
+.flagStatus button:hover { text-decoration: underline; }
+.shell:has(.flagStatus button) { --status: 48px; }
+@media (max-width: 559px) {
+  .status:has(.flagStatus button) .mode { display: none; }
+  .status:has(.flagStatus button) .flagStatus { width: auto; }
+}
+@media (max-width: 359px) {
+  .status:has(.flagStatus button) { gap: 0; }
+}
