@@ -29,7 +29,10 @@
 :global(html[data-crt="on"]) .crt span:empty::before { content: "on"; }
 :global(html[data-crt="off"]) .crt span:empty::before { content: "off"; }
 @media screen {
-  :global(html[data-crt="on"]) :is(.identity a, .item[aria-current], .item span, .status button span, .help dt, .crt span) {
+  :global(html[data-crt="on"]) :is(
+    .identity a, .item[aria-current], .item span, .status button span, .help dt, .crt span,
+    .telemetry .saved, .telemetry .warning
+  ) {
     text-shadow: var(--crt-accent-glow);
   }
 }
