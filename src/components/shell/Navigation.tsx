@@ -1,5 +1,6 @@
 import meta from "@/data/generated/meta.json";
 import Link from "next/link";
+import { useSyncExternalStore } from "react";
 import { modules } from "./modules";
 import styles from "./shell.module.css";
 import { Telemetry } from "./StatusLine";
@@ -18,6 +19,44 @@ function paneLink(item: (typeof modules)[number], active: string, close?: () => 
       <span>{item.number}</span>
       {item.label}
     </Link>
+  );
+}
+
+function subscribeCrt(update: () => void) {
+  const observer = new MutationObserver(update);
+  observer.observe(document.documentElement, { attributeFilter: ["data-crt"] });
+  return () => observer.disconnect();
+}
+
+function CrtToggle() {
+  const state = useSyncExternalStore(
+    subscribeCrt,
+    () => document.documentElement.dataset.crt,
+    () => undefined,
+  );
+
+  function toggle() {
+    const root = document.documentElement;
+    const next = root.dataset.crt === "on" ? "off" : "on";
+    root.dataset.crt = next;
+    try {
+      localStorage.setItem("settlements.crt.v1", next);
+    } catch {
+      // The preference still works for this page when storage is blocked.
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      className={styles.crt}
+      data-print="hide"
+      title="CRT effects"
+      aria-pressed={state === undefined ? undefined : state === "on"}
+      onClick={toggle}
+    >
+      crt:<span>{state}</span>
+    </button>
   );
 }
 
@@ -42,7 +81,10 @@ export function TopBar({ active, open }: Props) {
           ⋯
         </button>
       </nav>
-      <Telemetry />
+      <div className={styles.tools}>
+        <CrtToggle />
+        <Telemetry />
+      </div>
     </header>
   );
 }

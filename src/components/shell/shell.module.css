@@ -22,6 +22,17 @@
   color: var(--st-text-muted);
 }
 .header { justify-content: space-between; }
+.tools { display: flex; align-items: center; gap: 1ch; height: 100%; }
+.crt { height: 100%; min-width: 7ch; text-align: left; }
+.crt span { color: var(--st-accent-steel); }
+/* Show the pre-paint preference while React hydrates the button. */
+:global(html[data-crt="on"]) .crt span:empty::before { content: "on"; }
+:global(html[data-crt="off"]) .crt span:empty::before { content: "off"; }
+@media screen {
+  :global(html[data-crt="on"]) :is(.identity a, .item[aria-current], .item span, .status button span, .help dt, .crt span) {
+    text-shadow: var(--crt-accent-glow);
+  }
+}
 .identity a, .item[aria-current], .status button:hover, .status button:hover span, .item:hover {
   color: var(--st-text-bright);
 }
@@ -77,6 +88,10 @@
   .count { margin: 0; height: 100%; }
   .menu .item:nth-child(-n+5) { display: none; }
   .help { grid-template-columns: 1fr; }
+}
+@media (max-width: 355px) {
+  .header { gap: 0; }
+  .nav .item { letter-spacing: -.075em; }
 }
 @media print {
   .shell { display: block; padding: 0; min-height: 0; }

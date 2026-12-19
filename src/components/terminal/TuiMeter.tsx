@@ -14,7 +14,7 @@ export function TuiMeter({ label, value, max, display, tone = "sage" }: Props) {
       <div className="tui-meter-track" aria-hidden="true">
         <div
           className="tui-meter-fill"
-          style={{ width: percent + "%", background: `var(--st-accent-${tone})` }}
+          style={{ width: percent + "%", color: `var(--st-accent-${tone})` }}
         />
       </div>
       <span className="tui-num">{display ?? value}</span>
