@@ -45,7 +45,14 @@ test("menu wraps, opens and exposes decorative numbers only visually", async ({ 
   expect(redirect.status()).toBe(308);
   expect(redirect.headers().location).toBe("/");
   await page.goto("/");
-  await page.keyboard.press("ArrowUp");
+  // Retry only while hydration leaves the key unhandled, so one move must wrap.
+  await expect(async () => {
+    await page.keyboard.press("ArrowUp");
+    await expect(page.getByRole("navigation", { name: "Main Menu" }).locator(":focus")).toHaveCount(
+      1,
+      { timeout: 500 },
+    );
+  }).toPass({ timeout: 5000 });
   await expect(page.getByRole("link", { name: "Testing" })).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("link", { name: "Battle" })).toBeFocused();
@@ -63,8 +70,11 @@ test("menu wraps, opens and exposes decorative numbers only visually", async ({ 
 test("quick notes and full reports share the endpoint and update milestones", async ({ page }) => {
   await page.route("**/api/feedback", (r) => r.fulfill({ json: { status: "saved" } }));
   await page.goto("/testing");
-  await page.keyboard.press("f");
   const panel = page.getByRole("dialog");
+  await expect(async () => {
+    await page.keyboard.press("f");
+    await expect(panel).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 5000 });
   await trap(page);
   const quick = panel.getByRole("tab", { name: "Quick Note" });
   await expect(quick).toHaveAttribute("aria-selected", "true");
