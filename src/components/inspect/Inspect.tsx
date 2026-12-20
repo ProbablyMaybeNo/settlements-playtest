@@ -1,7 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { getCard, terms } from "../../lib/rules";
 import type { Card, GlossaryEntry } from "../../types/vault";
 import { FlagStrip, useFlags } from "../flags/Flags";
@@ -62,7 +70,7 @@ export function InspectChip(props: { entry: GlossaryEntry } | { card: Card; labe
         aria-controls={expanded ? id : undefined}
         onClick={({ currentTarget: trigger }) => {
           if (nested && inspection) return show({ ...inspection, nested: entry });
-          show({ entry, trigger });
+          show(expanded ? null : { entry, trigger });
         }}
       >
         {label}
@@ -111,9 +119,19 @@ export function InlineInspector() {
         show(null);
       }
     }
+    function outside(e: PointerEvent) {
+      if (
+        e.target instanceof Element &&
+        !panel.current?.contains(e.target) &&
+        !e.target.closest("dialog,[data-inspect-id],[data-section-flag]")
+      )
+        show(null);
+    }
+    window.addEventListener("pointerdown", outside);
     window.addEventListener("keydown", escape);
     return () => {
       window.removeEventListener("keydown", escape);
+      window.removeEventListener("pointerdown", outside);
       if (trigger.isConnected) {
         trigger.focus({ preventScroll: true });
         window.scrollTo({ top });

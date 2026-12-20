@@ -15,6 +15,7 @@
   --st-surface-hover: #15181E;        /* subtle row hover */
   --st-surface-select-coral: #26171B; /* active selected row tint (abtop/btop muted dark coral) */
   --st-surface-select-slate: #17202B; /* secondary/blue-crew selected row tint */
+  --st-surface-select-steel: #142029; /* primary terminal CTA & Testing intro box tint (overhaul v2.1) */
   --st-surface-bar-track: #1D2026;    /* unfilled segment of inline horizontal stat/progress bars */
   --st-surface-inverse: #F0F0F0;      /* crisp inverse pill / active keycap when needed */
   --st-surface-scrim: rgba(0, 0, 0, 0.78); /* behind TUI overlays; no blur */
@@ -43,6 +44,7 @@
   --st-border-rule: #262930;          /* 1px internal table / section divider */
   --st-border-control: #6E7584;       /* interactive input / checkbox border (>=3:1 WCAG 1.4.11) */
   --st-border-focus: #E46876;         /* active / focused tiled pane border (Kanagawa-Wave coral) */
+  --st-border-accent: #7FB4CA;        /* Testing intro box & Login frame accent border (overhaul v2.1) */
   --st-focus-ring: #7FB4CA;           /* keyboard :focus-visible outline (>=3:1) */
   --st-focus-ring-inverse: #080808;
   --st-border-disabled: #2A2D34;
@@ -68,6 +70,7 @@
   --st-row-h-mobile: 36px;            /* mobile touch-safe compact row height */
   --st-bar-h: 26px;                   /* 1-line top status bar & 1-line bottom keybind bar */
   --st-bar-h-mobile: 36px;            /* touch-safe 1-line mobile pane switcher & action bar */
+  --st-touch-min: 44px;               /* minimum mobile touch hitbox for primary actions & menu rows (overhaul v2.1) */
   --st-stat-bar-h: 8px;               /* inline horizontal stat/progress bar height */
 
   /* ---- Geometry (zero web-card tropes) ---- */
@@ -115,6 +118,7 @@
     --st-surface-hover: #FFFFFF;
     --st-surface-select-coral: #FFFFFF;
     --st-surface-select-slate: #FFFFFF;
+    --st-surface-select-steel: #FFFFFF;
     --st-surface-bar-track: #E5E5E5;
     --st-surface-inverse: #000000;
     --st-surface-scrim: transparent;
@@ -138,6 +142,7 @@
     --st-border-rule: #666666;
     --st-border-control: #000000;
     --st-border-focus: #000000;
+    --st-border-accent: #000000;
     --st-focus-ring: #000000;
 
     --st-print-rule-hairline: 0.5pt;
@@ -145,4 +150,40 @@
     --st-print-cut-line: 0.5pt dashed #000000;
     --st-print-margin: 10mm;
   }
+}
+
+/* =====================================================================
+   TUI v2.2 spacing, container-width & card-margin tokens (additive).
+   Spec: /workspace/settlements/playtest-app-tui-v2-2-spacing-spec.md
+   Existing v2/v2.1 tokens above are unchanged. Apply under @media screen only.
+   ===================================================================== */
+:root {
+  --st-gutter-narrow: 12px;            /* Outer left/right gutter around panes on phones < 360px (e.g. 320px) */
+  --st-gutter-mobile: 16px;            /* Outer left/right gutter around panes, 360-767px */
+  --st-gutter-tablet: 24px;            /* Outer left/right gutter, 768-1023px */
+  --st-gutter-desktop: 32px;           /* Minimum outer left/right gutter around the centered container, >= 1024px */
+  --st-gutter-block-mobile: 12px;      /* Space between full-bleed top/bottom chrome bars and the first/last pane on mobile */
+  --st-gutter-block-desktop: 16px;     /* Space between full-bleed top/bottom chrome bars and the workspace on desktop */
+  --st-container-login: 440px;          /* Max width: Login column */
+  --st-container-menu: 640px;           /* Max width: Main Menu hub */
+  --st-container-hub: 960px;            /* Max width: Testing, Battle Setup, Battle cheat sheet, Settlement/Map stubs */
+  --st-container-data: 1080px;           /* Max width: Rules, Roster, Battle Scratchpad */
+  --st-gap-pane-mobile: 12px;          /* Pane-to-pane gap < 1024px (v2.2; supersedes 4px --st-gap-pane on screen) */
+  --st-gap-pane-desktop: 16px;         /* Pane-to-pane gap >= 1024px (v2.2) */
+  --st-pad-pane-mobile-x: 14px;        /* Pane inner horizontal padding < 1024px (border to content) */
+  --st-pad-pane-mobile-y: 12px;        /* Pane inner bottom padding < 1024px */
+  --st-pad-pane-desktop-x: 16px;       /* Pane inner horizontal padding >= 1024px */
+  --st-pad-pane-desktop-y: 14px;       /* Pane inner bottom padding >= 1024px */
+  --st-space-item: 8px;               /* Vertical rhythm between tight list items / paragraphs */
+  --st-space-group: 12px;              /* Vertical rhythm between form fields and groups */
+  --st-space-section: 16px;            /* Vertical rhythm between stacked sections */
+  --st-modal-inset: 16px;              /* Minimum viewport inset around dialogs on screens < 768px */
+  --st-modal-inset-desktop: 32px;      /* Minimum viewport inset around dialogs >= 768px */
+  --st-modal-pad: 16px;                /* Dialog inner padding */
+  --st-modal-max-guide: 720px;          /* Start Test Battle guide dialog max width */
+  --st-modal-max-feedback: 680px;       /* Feedback dialog max width */
+  --st-modal-max-default: 520px;        /* Help / panes / inspect dialog max width */
+  --st-measure-read: 68ch;             /* Readable prose measure cap for intro, overview, modal instructions, setup steps */
+  --st-bar-track-max: 320px;            /* Max width of a horizontal progress bar track on desktop */
+  --st-ring-size: 88px;                /* Testing progress ring diameter */
 }

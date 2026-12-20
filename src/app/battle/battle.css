@@ -98,15 +98,13 @@
   .battle .topic > .tui-pane-body { overflow: visible; }
   .battle .crew .tui-table { table-layout: fixed; }
   .battle .tracks { gap: 0 .5ch; }
-  .battle .crew th:nth-child(1) { width: 9ch; }
+  .battle .crew th:nth-child(1) { width: 11ch; }
   .battle .crew th:nth-child(2) { width: 10ch; }
   .battle .crew th:nth-child(3) { width: 16ch; }
   .battle .crew th:nth-child(4) { width: 6ch; }
   .battle .crew th:nth-child(5) { width: 8ch; }
-}
-@media screen and (min-width: 1024px) and (max-width: 1160px) {
-  .battle .checklist .modes { padding-inline: 2px; gap: 3px; }
-  .battle .checklist .tui-meter { grid-template-columns: 0 3ch auto; gap: 3px; }
+  .battle .checklist .modes { padding-inline: 0; gap: 2px; }
+  .battle .checklist .tui-meter { grid-template-columns: 0 3ch auto; gap: 2px; }
 }
 @media screen and (max-width: 1023px) {
   .battle .board, .battle .sheet {
@@ -168,4 +166,42 @@
   .battle .topic .tui-pane-top::before, .battle .topic .tui-pane-rule { display: none; }
   .battle .topic .tui-pane-title { padding: 0; }
   .battle .sheet .on-paper { margin-bottom: 3mm; }
+}
+#battle-view{display:contents}
+.prompt{color:var(--st-accent-amber)}
+@media screen and (max-width:767px){
+ .battle .battle-pane>.tui-pane-top{flex-wrap:wrap}
+ .battle .battle-pane>.tui-pane-top>div:has(.modes){order:3;flex-basis:100%}
+ .battle .battle-pane>.tui-pane-top .tui-pane-ctrl{flex:none}
+ .battle .modes a{min-height:var(--st-touch-min);justify-content:center;flex:1}
+ .battle .crew .tui-pip-btn,.battle .tracks span button,.battle .group button{min-width:36px}
+ .battle .crew .tui-pip-btn{min-height:44px}
+ .battle .crew tr:first-child,.battle .crew thead tr{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center}
+ .battle .crew :is(td,th):nth-child(2){grid-area:2/1}
+ .battle .crew :is(td,th):nth-child(3){grid-area:2/2/3/4}
+ .battle .crew :is(td,th){text-align:center}
+ .battle .crew thead{position:absolute;clip-path:inset(50%)}
+ .battle .crew :is(table,tbody,.mobile-tracks,.mobile-tracks td){display:block}
+ .battle .crew tr:first-child{border-top:1px solid var(--st-border-rule)}
+ .battle .crew td:nth-child(2)::before,.battle .crew td:nth-child(3)::before{content:"wnd";display:block;color:var(--st-text-muted)}
+ .battle .crew td:nth-child(3)::before{content:"stress"}
+}
+@media screen and (max-width:767px){.battle .crew tbody tr{height:auto}}
+
+@media screen {
+  .battle { --gap: var(--pane-gap); }
+  .battle .step { margin-bottom: var(--st-space-group); }
+  .battle .step p { margin-top: 4px; }
+  .battle :is(.step, .briefing) p { max-width: var(--st-measure-read); }
+  .battle .board .tui-pane-body > :not(table, img) {
+    padding-inline: var(--pane-x);
+  }
+}
+@media screen and (max-width: 767px) {
+  .battle h2 [data-section-flag] { min-height: var(--st-touch-min); }
+  .battle .crew tbody + tbody { margin-top: var(--gap); }
+  .battle .tracks { row-gap: 4px; }
+  .battle .markers tbody th { white-space: normal; }
+  .battle .crew tr:first-child td:nth-child(5),
+  .battle .markers tr > :nth-child(4) { --cell-end: var(--pane-x); }
 }

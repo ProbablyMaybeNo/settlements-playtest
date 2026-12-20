@@ -33,6 +33,7 @@ function CopyLink({ id }: { id: CardId }) {
 }
 
 type Props = {
+  back: () => void;
   card: Card;
   suffix: string;
   focused: boolean;
@@ -40,7 +41,7 @@ type Props = {
   flagRef: React.RefObject<HTMLButtonElement | null>;
 };
 
-export function CardView({ card, suffix, focused, onFocus, flagRef }: Props) {
+export function CardView({ back, card, suffix, focused, onFocus, flagRef }: Props) {
   const { previous, next } = neighbors(card);
   const catalogue = card.catalogueId && getCard(card.catalogueId);
   const reader = useRef<HTMLElement>(null);
@@ -78,9 +79,15 @@ export function CardView({ card, suffix, focused, onFocus, flagRef }: Props) {
         onFocus={onFocus}
         onPointerDown={onFocus}
         right={
-          <button ref={flagRef} onClick={() => setFlagging(true)} aria-expanded={flagging}>
-            [g] flag{queued ? " ◌ queued" : count ? ` ● ${count}` : ""}
-          </button>
+          <>
+            {" "}
+            <button className={styles.back} onClick={back}>
+              [← list]
+            </button>
+            <button ref={flagRef} onClick={() => setFlagging(true)} aria-expanded={flagging}>
+              [g] flag{queued ? " ◌ queued" : count ? ` ● ${count}` : ""}
+            </button>
+          </>
         }
         footer={flagging ? <FlagStrip card={card} close={closeFlag} /> : <InlineInspector />}
       >
@@ -127,7 +134,15 @@ export function CardView({ card, suffix, focused, onFocus, flagRef }: Props) {
               </Link>
             )}
             <CopyLink id={card.id} />
-            <Link href={"/rules" + suffix}>[index]</Link>
+            <Link
+              href={"/rules" + suffix}
+              onNavigate={(e) => {
+                e.preventDefault();
+                back();
+              }}
+            >
+              [index]
+            </Link>
           </div>
         </article>
       </TuiPane>

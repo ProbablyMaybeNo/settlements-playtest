@@ -78,3 +78,17 @@ dialog.dialog { max-width: 680px; overflow-wrap: anywhere; font-size: var(--st-f
   .categories button { text-align: left; }
   .categories span { display: none; }
 }
+.tabs{text-align:center;color:var(--st-text-muted)}
+.tabs [aria-selected=true]{color:white;text-decoration:underline var(--st-accent-coral);text-underline-offset:3px}
+
+@media screen {
+  dialog.dialog { max-width: var(--st-modal-max-feedback); }
+  .body { padding: 0; }
+  .body, .body fieldset, .pair { gap: var(--st-space-group); }
+  .body label { gap: 4px; }
+  .footer { padding-top: var(--st-space-group); }
+  .categories, .rating { row-gap: var(--st-space-item); }
+}
+@media screen and (max-width: 767px) {
+  .footer button { min-height: var(--st-touch-min); }
+}

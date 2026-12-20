@@ -6,19 +6,30 @@ import { sessionId } from "../flags/queue";
 import { Dialog } from "../terminal/Dialog";
 import { useFeedback } from "./FeedbackContext";
 import { Fields, required } from "./Fields";
-import { answeredCount, clearDraft, makeSubmission, newDraft, readDraft, saveDraft } from "./model";
+import {
+  submissionAnswers,
+  answeredCount,
+  clearDraft,
+  makeSubmission,
+  newDraft,
+  readDraft,
+  saveDraft,
+} from "./model";
 import styles from "./feedback.module.css";
 
-export function FeedbackDialog({ close }: { close: () => void }) {
+export function FeedbackDialog({ close, report }: { report: boolean; close: () => void }) {
   const { flagged } = useFlags();
   const { queue, busy, send, retry, receipt } = useFeedback();
   const [initial, setInitial] = useState(() => ({ restored: readDraft(), blank: newDraft() }));
+  const [full, mode] = useState(
+    report || !!(initial.restored && initial.restored.answers.mode !== "Quick Note"),
+  );
   const [draft, setDraft] = useState(initial.restored ?? initial.blank);
   function hasChanges(sheet: typeof draft) {
     return (
       !!initial.restored ||
       Object.entries(sheet.answers).some(
-        ([key, value]) => value.trim() !== (initial.blank.answers[key] ?? ""),
+        ([key, value]) => key !== "mode" && value.trim() !== (initial.blank.answers[key] ?? ""),
       )
     );
   }
@@ -34,7 +45,10 @@ export function FeedbackDialog({ close }: { close: () => void }) {
   const queued = queue.some((item) => item.id === draft.id);
 
   function change(key: string, value: string) {
-    const next = { ...draft, answers: { ...answers, [key]: value } };
+    const next = {
+      ...draft,
+      answers: { ...answers, mode: full ? "Full Battle Report" : "Quick Note", [key]: value },
+    };
     setDraft(next);
 
     setMessage("");
@@ -84,7 +98,7 @@ export function FeedbackDialog({ close }: { close: () => void }) {
       return;
     }
     const item = makeSubmission(
-      { ...draft, answers: { code: "", crew: "", ...answers } },
+      { ...draft, answers: submissionAnswers(answers, full) },
       flagged,
       location.pathname,
       sessionId(),
@@ -125,7 +139,7 @@ export function FeedbackDialog({ close }: { close: () => void }) {
     >
       {received ? (
         <div className={styles.body} role="status">
-          <strong className={styles.saved}>● saved · thank you</strong>
+          <strong className={styles.saved}>● saved ✓ · thank you</strong>
           <p>
             SESSION {receipt.code || "—"}　 CREW {receipt.crew || "—"}
           </p>
@@ -156,6 +170,40 @@ export function FeedbackDialog({ close }: { close: () => void }) {
           )}
           <form hidden={confirm} ref={form} noValidate onSubmit={submit}>
             <div className={styles.body}>
+              <div
+                className={styles.tabs}
+                role="tablist"
+                aria-label="Feedback mode"
+                onKeyDown={(e) => {
+                  if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
+                    e.preventDefault();
+                    const next = e.key === "Home" ? 0 : e.key === "End" ? 1 : Number(!full);
+                    const tab = e.currentTarget.querySelectorAll("button")[next];
+                    tab.focus();
+                    tab.click();
+                  }
+                }}
+              >
+                &lt;{" "}
+                {["Quick Note", "Full Battle Report"].map((label, i) => (
+                  <span key={label}>
+                    {i === 1 && " | "}
+                    <button
+                      type="button"
+                      id={"mode" + i}
+                      role="tab"
+                      aria-controls="answers"
+                      disabled={busy || queued}
+                      aria-selected={full === !!i}
+                      tabIndex={full === !!i ? 0 : -1}
+                      onClick={() => mode(!!i)}
+                    >
+                      {label}
+                    </button>
+                  </span>
+                ))}{" "}
+                &gt;
+              </div>
               {initial.restored && <strong className={styles.saved}>DRAFT RESTORED</strong>}
               {submitted && errors.length > 0 && (
                 <div className={styles.error} role="alert">
@@ -163,20 +211,26 @@ export function FeedbackDialog({ close }: { close: () => void }) {
                   {errors.map((key) => required[key as keyof typeof required]).join(" · ")}
                 </div>
               )}
-              <fieldset disabled={busy || queued}>
-                <Fields answers={answers} change={change} errors={errors} />
-              </fieldset>
-              <h3>flagged rules · {flagged.length}</h3>
-              {flagged.length ? (
-                <ul>
-                  {flagged.map(({ id, name }) => (
-                    <li key={id}>
-                      {id} {name}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p>none this session</p>
+              <div role="tabpanel" id="answers" aria-labelledby={"mode" + Number(full)}>
+                <fieldset disabled={busy || queued}>
+                  <Fields full={full} answers={answers} change={change} errors={errors} />
+                </fieldset>
+              </div>
+              {full && (
+                <>
+                  <h3>flagged rules · {flagged.length}</h3>
+                  {flagged.length ? (
+                    <ul>
+                      {flagged.map(({ id, name }) => (
+                        <li key={id}>
+                          {id} {name}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p>none this session</p>
+                  )}
+                </>
               )}
             </div>
             <div className={styles.footer}>
@@ -192,9 +246,13 @@ export function FeedbackDialog({ close }: { close: () => void }) {
               )}
               <div className={styles.actions}>
                 <span aria-live="polite">
-                  {errors.length ? "✗ error" : "answered " + answeredCount(answers) + "/17"}
+                  {errors.length
+                    ? "✗ error"
+                    : full
+                      ? "answered " + answeredCount(answers) + "/17"
+                      : "Quick Note"}
                 </span>
-                <button className={styles.primary} disabled={busy}>
+                <button type="submit" className={styles.primary} disabled={busy}>
                   {busy ? "[ SENDING… ]" : queued ? "[ RETRY ]" : "[↵] submit"}
                 </button>
               </div>

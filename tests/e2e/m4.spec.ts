@@ -9,7 +9,11 @@ const stored = (page: Page, key: string) =>
   page.evaluate((name) => JSON.parse(localStorage.getItem(name) ?? "null"), key);
 const send = (page: Page) => dialog(page).getByRole("button", { name: /submit/ });
 
+async function full(page: Page) {
+  await dialog(page).getByRole("tab", { name: "Full Battle Report" }).click();
+}
 async function fill(page: Page) {
+  await full(page);
   const panel = dialog(page);
   await panel.getByLabel("Session code").fill("GATE-9");
   await panel.getByLabel("Crew / scenario").fill("RED");
@@ -24,6 +28,7 @@ test("entry points, summary validation, draft guard and recovery", async ({ page
   await top.click();
   const panel = dialog(page);
   await expect(panel).toHaveAccessibleName("feedback ── playtest report");
+  await full(page);
   const code = panel.getByLabel("Session code");
   await expect(panel.getByLabel("Crew / scenario")).toHaveAttribute("maxlength", "120");
   await expect(panel.getByLabel("Summary")).toHaveAttribute("maxlength", "240");
@@ -54,6 +59,7 @@ test("entry points, summary validation, draft guard and recovery", async ({ page
   await expect(panel).toHaveCount(0);
   expect(await stored(page, draftKey)).toBeNull();
   await page.keyboard.press("f");
+  await full(page);
   await expect(code).toHaveValue("");
 });
 
@@ -79,6 +85,7 @@ test("session flags, scratchpad, answers and report reach the receipt", async ({
     .getByRole("button", { name: /feedback/ })
     .click();
   const panel = dialog(page);
+  await full(page);
   await expect(panel.getByLabel("Rounds played")).toHaveValue("4");
   await expect(panel).toContainText("V2-570 Claymore");
   await fill(page);
@@ -168,6 +175,7 @@ for (const [width, height] of [
       .getByRole("button", { name: /feedback/ })
       .click();
     const panel = dialog(page);
+    await full(page);
     await expect(panel).toHaveCSS("border-left", "1px solid rgb(228, 104, 118)");
     await expect(panel).toHaveCSS("max-width", "680px");
     await panel.getByText(/packet questions/).click();

@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { postFlag, queueKey, readQueue, sessionId, type Flag } from "./queue";
+import { Dialog } from "../terminal/Dialog";
 import styles from "./flags.module.css";
 
 type Target = { id: string; name: string };
@@ -179,36 +180,46 @@ export function FlagStrip({ card, close }: { card: Target; close: () => void }) 
   }
 
   return (
-    <form
-      className={styles.strip}
-      onSubmit={send}
-      aria-label="Flag rule"
-      onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          event.preventDefault();
-          event.stopPropagation();
-          if (!busy) close();
-        }
+    <Dialog
+      form
+      title="Flag rule"
+      onDismiss={() => {
+        if (!busy) close();
       }}
     >
-      <label htmlFor="flag-note">
-        flag {card.id} · optional note <span>{note.length}/500</span>
-      </label>
-      <input
-        id="flag-note"
-        autoFocus
-        maxLength={500}
-        value={note}
-        readOnly={busy}
-        onChange={(event) => setNote(event.target.value)}
-      />
-      <div>
-        <button disabled={busy}>{busy ? "sending…" : "[↵] submit"}</button>
-        <button disabled={busy} type="button" onClick={close}>
-          [esc] cancel
-        </button>
-      </div>
-      {error && <p role="alert">{error}</p>}
-    </form>
+      <form
+        className={styles.strip}
+        onSubmit={send}
+        aria-label="Flag rule"
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            if (!busy) close();
+          }
+        }}
+      >
+        <label htmlFor="flag-note">
+          flag {card.id} · optional note <span>{note.length}/500</span>
+        </label>
+        <input
+          id="flag-note"
+          data-initial=""
+          maxLength={500}
+          value={note}
+          readOnly={busy}
+          onChange={(event) => setNote(event.target.value)}
+        />
+        <div>
+          <button type="submit" disabled={busy}>
+            {busy ? "sending…" : "[↵] submit"}
+          </button>
+          <button disabled={busy} type="button" onClick={close}>
+            [esc] cancel
+          </button>
+        </div>
+        {error && <p role="alert">! {error}</p>}
+      </form>
+    </Dialog>
   );
 }

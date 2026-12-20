@@ -26,7 +26,29 @@ export function RuleIndex() {
   const cat = params.get("cat") ?? "";
   const stat = params.get("stat") ?? "";
   const direct = getCard(path.split("/")[2] ?? "");
-  const [reader, focusReader] = useState(!!direct);
+  const [reader, focusReader] = useState(!!direct || !!params.get("card"));
+  useLayoutEffect(() => {
+    function restore() {
+      focusReader(location.pathname.startsWith("/rules/"));
+    }
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+  const savedOffset = useRef<number | null>(null);
+  const [last, setLast] = useState("");
+  function back(searching = false) {
+    history.pushState(null, "", "/rules" + suffix);
+    focusReader(false);
+    requestAnimationFrame(() => {
+      const pane = list.current;
+      if (!pane) return;
+      if (savedOffset.current !== null) pane.scrollTop = savedOffset.current;
+      savedOffset.current = null;
+      (searching ? search.current : pane.querySelector<HTMLElement>('[aria-current="true"]'))?.focus({
+        preventScroll: true,
+      });
+    });
+  }
   const [collapsed, collapse] = useState<string[]>([]);
   const list = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
@@ -41,7 +63,7 @@ export function RuleIndex() {
     return [...groups];
   }, [q, type, cat, stat]);
   const visible = groups.flatMap(([name, items]) => (collapsed.includes(name) ? [] : items));
-  const selected = direct?.id ?? params.get("card")?.toUpperCase();
+  const selected = direct?.id ?? params.get("card")?.toUpperCase() ?? last;
   const card =
     direct && !collapsed.includes(groupName(direct))
       ? direct
@@ -102,11 +124,17 @@ export function RuleIndex() {
     filter(q, types[(types.indexOf(type) + step + types.length) % types.length]);
   }
   function open(item: Card) {
+    savedOffset.current = list.current?.scrollTop ?? 0;
+    setLast(item.id);
     const href = "/rules/" + item.id + suffix;
     if (location.pathname + location.search !== href) history.pushState(null, "", href);
     focusReader(true);
   }
   usePaneCommands({
+    "/": () => {
+      if (reader && matchMedia("(max-width:767px)").matches) back(true);
+      else search.current?.focus();
+    },
     arrowdown: () => move(1),
     j: () => move(1),
     arrowup: () => move(-1),
@@ -121,12 +149,14 @@ export function RuleIndex() {
       flag.current?.click();
     },
     escape: () => {
-      if (!document.querySelector('aside[aria-label="Keyword inspector"]') && q) filter("", type);
+      if (document.querySelector("aside")) return;
+      if (reader && matchMedia("(max-width:767px)").matches) back();
+      else if (q) filter("", type);
     },
   });
 
   return (
-    <div className={styles.split}>
+    <div className={styles.split} data-detail={!!card && (!!direct || reader)}>
       <TuiPane
         page
         title="rules"
@@ -184,7 +214,7 @@ export function RuleIndex() {
                 [{cat} {stat} ×]{" "}
               </button>
             )}
-            {visible.length}/{meta.totalCount} shown
+            <Link href="/battle/cheat-sheet">[sheet]</Link> {visible.length}/{meta.totalCount} shown
           </div>
         }
       >
@@ -260,10 +290,11 @@ export function RuleIndex() {
           suffix={suffix}
           focused={reader}
           onFocus={() => focusReader(true)}
+          back={() => back()}
           flagRef={flag}
         />
       ) : (
-        <TuiPane title="reader">No card selected.</TuiPane>
+        <div className={styles.empty}>No card selected.</div>
       )}
     </div>
   );

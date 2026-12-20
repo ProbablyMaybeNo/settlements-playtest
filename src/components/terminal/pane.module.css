@@ -13,6 +13,19 @@
 .center { display: grid; height: 100%; place-items: center; }
 .center > section { max-width: 100%; }
 .warning { color: var(--st-accent-amber); }
-.links { display: flex; gap: 2ch; margin-top: 8px; font-size: var(--st-font-size-dense); }
+.links { display: flex; flex-wrap: wrap; gap: 2ch; margin-top: 8px; font-size: var(--st-font-size-dense); }
 .links a { display: flex; align-items: center; min-height: var(--st-row-h-mobile); }
 .footer:empty { display: none; }
+
+@media screen {
+  .center { grid-template-columns: minmax(0, 1fr); }
+  .center > section { width: 100%; max-width: var(--st-container-menu); }
+  .center p { margin-top: var(--st-space-item); max-width: var(--st-measure-read); }
+  .links { margin-top: var(--st-space-section); }
+}
+@media screen and (max-width: 767px) {
+  .links a { min-height: var(--st-touch-min); }
+}
+@media screen and (max-width: 359px) {
+  .center :global(.tui-pane-ctrl) { padding-inline: 0; }
+}

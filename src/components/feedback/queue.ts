@@ -36,7 +36,7 @@ export async function postFeedback(item: Submission) {
       body: JSON.stringify(item.payload),
       signal: AbortSignal.timeout(15000),
     });
-    if (response.status === 201) return "saved";
+    if (response.status === 201 || response.status === 200) return "saved";
     return response.status >= 500 ? "queue" : "invalid";
   } catch {
     return "queue";

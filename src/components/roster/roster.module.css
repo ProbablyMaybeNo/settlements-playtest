@@ -71,3 +71,22 @@
   .ticks { display: grid; grid-template-columns: auto auto; margin-top: auto; gap: 1mm; border-top: .5pt solid; padding-top: 1mm; }
   .sheet p { font-size: 9pt; max-width: none; border-bottom: .5pt solid; }
 }
+@media screen and (max-width:767px){
+ .switcher button,.roster a[data-roster-print]{min-width:44px;min-height:var(--st-touch-min)}
+ .split>div:first-child{display:grid;grid-template-columns:1fr 1fr;column-gap:1ch}
+ .split :global(.tui-meter){grid-template-columns:5ch 1fr 3ch;gap:4px}
+}
+
+@media screen {
+  .roster { gap: var(--pane-gap); }
+}
+@media screen and (min-width: 1024px) {
+  .split { gap: var(--st-space-section); }
+  .split :global(.tui-meter-track) { max-width: 240px; }
+}
+@media screen and (max-width: 767px) {
+  .roster .table tr > :nth-child(10) { --cell-end: var(--pane-x); }
+}
+@media screen and (max-width: 359px) {
+  .switcher { gap: 0; padding-inline: 0; }
+}

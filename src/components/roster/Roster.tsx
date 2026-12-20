@@ -262,7 +262,10 @@ function LiveRoster({ crew }: { crew: Crew }) {
           </div>
         }
         right={
-          <Link data-roster-print="" href={crew === "blue" ? "/roster/print?crew=blue" : "/roster/print"}>
+          <Link
+            data-roster-print=""
+            href={crew === "blue" ? "/roster/print?crew=blue" : "/roster/print"}
+          >
             [p] print
           </Link>
         }
@@ -282,7 +285,19 @@ function LiveRoster({ crew }: { crew: Crew }) {
           </thead>
           <tbody>
             {team.map((f, i) => (
-              <tr key={f.id} data-selected={index === i} data-crew={crew} onClick={() => select(i)}>
+              <tr
+                key={f.id}
+                data-selected={index === i}
+                data-crew={crew}
+                onClick={() => {
+                  select(i);
+                  if (matchMedia("(max-width:767px)").matches)
+                    requestAnimationFrame(() => {
+                      open();
+                      inspector.current?.querySelector(".tui-pane-body")?.scrollTo(0, 0);
+                    });
+                }}
+              >
                 <td>
                   <button
                     aria-pressed={index === i}
@@ -314,7 +329,7 @@ function LiveRoster({ crew }: { crew: Crew }) {
       </TuiPane>
       <InspectProvider key={fighter.id}>
         <TuiPane
-          title={`inspector: ${fighter.name} · ${crew.toUpperCase()} ${fighter.role} (${fighter.cost}cr · ${fighter.grade})`}
+          title={`▸ inspecting: ${fighter.name} · ${crew.toUpperCase()} ${fighter.role} (${fighter.cost}cr · ${fighter.grade})`}
           className={styles.inspector}
           focused={inspecting}
           tabIndex={-1}
@@ -341,7 +356,7 @@ function LiveRoster({ crew }: { crew: Crew }) {
             <div>
               <h3>weapons &amp; armour</h3>
               <Equipment fighter={fighter} />
-              <Link href={"/battle/scratchpad?crew=" + crew}>[4] track {crew} crew</Link>
+              <Link href={"/battle/scratchpad?crew=" + crew}>[1] track {crew} crew</Link>
             </div>
           </div>
         </TuiPane>

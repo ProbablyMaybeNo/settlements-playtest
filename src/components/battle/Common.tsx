@@ -38,16 +38,24 @@ export function BattlePane({
   return (
     <TuiPane
       page
-      number={sheet ? "⁵" : "⁴"}
+      number="¹"
       title={sheet ? "sheet" : "battle"}
       className={"battle-pane " + className}
       left={
-        <div className="modes" role="group" aria-label="Battle mode">
+        <div className="modes" role="tablist" aria-label="Battle mode">
           &lt;
           {modes.map((item, i) => (
             <Fragment key={item}>
               {i > 0 && "|"}
-              <Link href={"/battle/" + item} aria-current={mode === item ? "page" : undefined}>
+              <Link
+                role="tab"
+                id={"tab-" + item}
+                aria-controls="battle-view"
+                tabIndex={mode === item ? 0 : -1}
+                aria-selected={mode === item}
+                href={"/battle/" + item}
+                aria-current={mode === item ? "page" : undefined}
+              >
                 {item === "cheat-sheet" ? "sheet" : item}
               </Link>
             </Fragment>
@@ -58,7 +66,9 @@ export function BattlePane({
       right={right}
       footer={footer}
     >
-      {children}
+      <div id="battle-view" role="tabpanel" aria-labelledby={"tab-" + mode}>
+        {children}
+      </div>
     </TuiPane>
   );
 }

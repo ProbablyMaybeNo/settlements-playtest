@@ -21,3 +21,26 @@
 @media (max-width: 767px) {
   .window > :global(.tui-pane-top) button { min-height: var(--st-row-h-mobile); }
 }
+.window > :global(.tui-pane-top) button { flex:none }
+
+@media screen {
+  .dialog {
+    --inset: var(--st-modal-inset);
+    --limit: calc(100dvh - 2 * var(--inset));
+    width: calc(100% - 2 * var(--inset));
+    max-width: var(--st-modal-max-default);
+    max-height: var(--limit);
+    margin: auto;
+  }
+  .window {
+    max-height: calc(var(--limit) - 1px);
+    padding: 0 var(--st-modal-pad) var(--st-modal-pad);
+  }
+  .window > :global(.tui-pane-top) {
+    margin-inline: calc(-1 * var(--st-modal-pad));
+    margin-bottom: var(--st-space-group);
+  }
+}
+@media screen and (min-width: 768px) {
+  .dialog { --inset: var(--st-modal-inset-desktop); }
+}

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./tokens.css";
 import "./globals.css";
+import "./entry.css";
 
 const mono = localFont({
   src: "../../public/fonts/JetBrainsMono-VariableFont_wght.ttf",
