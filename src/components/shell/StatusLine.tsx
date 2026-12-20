@@ -4,7 +4,9 @@ import { complete } from "@/lib/milestones";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
+import { battleStarted } from "@/lib/scratchpad";
 import { scratchpad } from "@/lib/battleStorage";
+import { crewCost } from "@/data/rosters";
 import meta from "@/data/generated/meta.json";
 import { useFeedback } from "../feedback/FeedbackContext";
 import { useFlags } from "../flags/Flags";
@@ -80,11 +82,11 @@ export function StatusLine({
     if (data.round > 1) complete(2);
   }, [data.round]);
   const list = active === "menu" || active === "rules" || path === "/roster" || active === "battle";
-  const scratchpad = path === "/battle" || path === "/battle/scratchpad";
+  const scratchpad = (path === "/battle" && battleStarted(data)) || path === "/battle/scratchpad";
   const pending = flags.queue.length + feedback.queue.length;
   const count =
     active === "roster"
-      ? "6 fighters · 750cr"
+      ? `6 fighters · ${crewCost("red")}cr`
       : active === "battle"
         ? `round ${data.round} · ${Object.values(data.fighters).filter((f) => !f.activated).length} ready`
         : `${meta.totalCount} cards`;
@@ -106,7 +108,7 @@ export function StatusLine({
   return (
     <footer className={styles.status} data-print="hide" data-pending={!!pending}>
       {list && hint("arrowdown", "select", true, "↑↓")}
-      {list && !scratchpad && hint("enter", path === "/battle/setup" ? "toggle" : "open", true, "↵")}
+      {list && !scratchpad && hint("enter", active === "battle" ? "toggle" : "open", true, "↵")}
       {active === "testing" && hint("enter", "start test battle", true, "↵")}
       {active === "rules" && hint("/", "filter")}
       {active === "battle" && hint("s", "setup")}

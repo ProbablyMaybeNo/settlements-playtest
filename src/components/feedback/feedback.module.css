@@ -92,3 +92,20 @@ dialog.dialog { max-width: 680px; overflow-wrap: anywhere; font-size: var(--st-f
 @media screen and (max-width: 767px) {
   .footer button { min-height: var(--st-touch-min); }
 }
+
+.tabs { display: flex; align-items: center; white-space: nowrap; }
+.dialog .tabs [role=tab] { text-transform:lowercase; }
+@media screen and (max-width: 679px) {
+  .dialog :global(.tui-pane-top):has(.tabs) { margin-bottom: 48px; }
+  .tabs { position: absolute; inset: 100% 0 auto; justify-content:center; }
+  .dialog .tabs button[role=tab] { padding-inline: 2px; min-height:44px; }
+}
+@media screen and (max-width: 359px) {
+  .tabs { letter-spacing:-.045em; }
+  .dialog .tabs button[role=tab] { white-space:normal; }
+  .tabs span { display:flex; align-items:center; }
+}
+@media screen and (max-width: 359px) {
+  .dialog .tabs span { min-width:0; }
+  .dialog .tabs span button[role=tab] { flex: 1 1 auto; min-width:0; white-space:normal; }
+}

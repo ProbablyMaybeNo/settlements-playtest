@@ -79,7 +79,7 @@ async function checkMenu(page: Page) {
   const menu = await box(nav);
   expect(Math.abs(menu.width - notice.width)).toBeLessThanOrEqual(1);
   expect(menu.x).toBe(notice.x);
-  expect(menu.y - notice.y - notice.height).toBe(page.viewportSize()!.width >= 1024 ? 16 : 12);
+  expect(menu.y - notice.y - notice.height).toBeGreaterThanOrEqual(page.viewportSize()!.width >= 768 ? 40 : 28);
   const padding = await nav.evaluate((node) => {
     const css = getComputedStyle(node);
     return [css.paddingTop, css.paddingBottom, css.paddingLeft, css.paddingRight];

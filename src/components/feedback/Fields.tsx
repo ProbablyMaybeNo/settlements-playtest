@@ -53,14 +53,25 @@ export function Fields({ full, answers, change, errors }: Props) {
   return (
     <>
       {!full ? (
-        <label>
-          Category
-          <select {...bind("category")}>
-            {categories.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-        </label>
+        <>
+          <label>
+            Topic
+            <select {...bind("topic")}>
+              {["Confusing rule", "Balance", "App UX", "Bug"].map((topic) => (
+                <option key={topic}>{topic}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Quick rating (optional)
+            <select {...bind("quickRating")}>
+              <option value="">—</option>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <option key={n}>{n}</option>
+              ))}
+            </select>
+          </label>
+        </>
       ) : (
         <div role="group" aria-label="Category" className={styles.categories}>
           {categories.map((category, index) => (
@@ -80,7 +91,7 @@ export function Fields({ full, answers, change, errors }: Props) {
         </div>
       )}
       <label>
-        Summary
+        {full ? "Summary" : "Summary · What happened?"}
         <input
           name="summary"
           required
@@ -92,15 +103,17 @@ export function Fields({ full, answers, change, errors }: Props) {
         />
       </label>
       {error("summary")}
-      <label>
-        {full ? "Crew / scenario" : "Crew / Round (optional)"}
-        <input name="crew" list="crews" maxLength={120} {...bind("crew")} />
-        <datalist id="crews">
-          <option value="RED" />
-          <option value="BLUE" />
-          <option value="Lights at the Gate" />
-        </datalist>
-      </label>
+      {full && (
+        <label>
+          Crew / scenario
+          <input name="crew" list="crews" maxLength={120} {...bind("crew")} />
+          <datalist id="crews">
+            <option value="RED" />
+            <option value="BLUE" />
+            <option value="Lights at the Gate" />
+          </datalist>
+        </label>
+      )}
       {full && (
         <>
           <div className={styles.pair}>

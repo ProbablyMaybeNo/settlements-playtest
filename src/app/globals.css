@@ -341,3 +341,23 @@ html:has(dialog[open]) { overflow: hidden; }
 @media print {
   .tui-pane { padding: 0 var(--st-pad-pane-x) var(--st-pad-pane-y); }
 }
+
+@media screen {
+  .guide-toggle { white-space: nowrap; color: var(--st-accent-steel); }
+  .orientation {
+    font-size: var(--st-font-size-dense);
+    color: var(--st-text-secondary);
+    border-bottom: 1px solid var(--st-border-rule);
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+  }
+  .tui-pane:has(.tui-table) .orientation { padding-inline: var(--pane-x); }
+}
+@media screen and (max-width: 767px) {
+  html body button:is([data-inspect-id], .guide-toggle) { min-height: 44px; min-width: 44px; }
+}
+
+@media screen and (max-width: 767px) {
+  /* Also applies in compact tables, where row controls otherwise use 36px. */
+  html body .tui-pane button[data-inspect-id] { min-height: 44px; min-width: 44px; }
+}

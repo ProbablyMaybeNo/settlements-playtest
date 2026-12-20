@@ -275,3 +275,28 @@ dialog.guide {
   .stepper span { letter-spacing: -.4px; }
   .stepper button:last-child span { letter-spacing: -1.25px; }
 }
+
+.testing .overview h2 {
+  margin-top: 14px;
+  text-transform: uppercase;
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+}
+.testing .overview a { display:inline-flex; align-items:center; min-height:28px; }
+.testing .overview .primary { margin: 8px auto; }
+.testing .overview > .tui-pane-body > a { display:flex; }
+.testing .overview small { font-weight:normal; }
+@media screen and (min-width:768px) {
+  .testing { grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); }
+  .testing > div:first-child { grid-template-rows: auto minmax(0,1fr); }
+  .testing .project { grid-template-rows: auto auto auto minmax(0,1fr); }
+}
+@media screen and (max-width: 900px) {
+  .progress .tui-meter { grid-template-columns: 1fr auto; height:auto; margin-bottom:6px; }
+  .progress .tui-meter-track { grid-column: 1/-1; grid-row:2; }
+}
+@media screen and (max-width:767px) {
+  .testing .project { display:none; }
+  .testing .overview a, .testing dl + a { min-height:44px; }
+}

@@ -18,7 +18,7 @@ export const statCards = {
 type Profile = {
   role: string;
   grade: CardId;
-  cost: number;
+  job: string;
   stats: Record<keyof typeof statCards, number>;
   melee: CardId;
   ranged?: CardId;
@@ -34,7 +34,7 @@ const profiles: Profile[] = [
   {
     role: "LEADER",
     grade: "V2-033",
-    cost: 180,
+    job: "Mark targets for +2 friendly shooting and share Nerve on nearby Break tests.",
     stats: { STR: 2, DEX: 2, INT: 0, AGI: 0, NRV: 3, MOV: 6, WND: 2, ARM: 2, ORD: 2 },
     melee: "V2-511",
     ranged: "V2-293",
@@ -47,7 +47,7 @@ const profiles: Profile[] = [
   {
     role: "VANGUARD",
     grade: "V2-032",
-    cost: 145,
+    job: "Flank at full speed while sneaking and defend with sword and shield.",
     stats: { STR: 0, DEX: 0, INT: 0, AGI: 4, NRV: 1, MOV: 8, WND: 1, ARM: 0, ORD: 1 },
     melee: "V2-286",
     defence: "5 dice at AGI 4",
@@ -58,7 +58,7 @@ const profiles: Profile[] = [
   {
     role: "RIFLEMAN",
     grade: "V2-030",
-    cost: 120,
+    job: "Cover advances with a two-die assault rifle and two smoke grenades.",
     stats: { STR: 0, DEX: 2, INT: 0, AGI: 0, NRV: 0, MOV: 6, WND: 1, ARM: 2, ORD: 0 },
     melee: "V2-283",
     ranged: "V2-294",
@@ -71,7 +71,7 @@ const profiles: Profile[] = [
   {
     role: "TECH",
     grade: "V2-031",
-    cost: 120,
+    job: "Hack terminals within 12″ without sight and automatically revive one Down ally in contact.",
     stats: { STR: 0, DEX: 1, INT: 2, AGI: 0, NRV: 0, MOV: 6, WND: 1, ARM: 0, ORD: 0 },
     melee: "V2-283",
     ranged: "V2-293",
@@ -86,7 +86,7 @@ const profiles: Profile[] = [
   {
     role: "BRUISER",
     grade: "V2-031",
-    cost: 120,
+    job: "Trade speed for a Piercing claymore and three defence dice.",
     stats: { STR: 2, DEX: 0, INT: 0, AGI: 0, NRV: 1, MOV: 4, WND: 1, ARM: 2, ORD: 0 },
     melee: "V2-570",
     defence: "3 dice at STR 2",
@@ -97,7 +97,7 @@ const profiles: Profile[] = [
   {
     role: "SCOUT",
     grade: "V2-030",
-    cost: 65,
+    job: "Flank at close range and seize objectives with a 12″ shotgun.",
     stats: { STR: 1, DEX: 1, INT: 0, AGI: 0, NRV: 0, MOV: 6, WND: 1, ARM: 0, ORD: 0 },
     melee: "V2-511",
     ranged: "V2-296",
@@ -107,10 +107,28 @@ const profiles: Profile[] = [
   },
 ];
 
-export type Fighter = Profile & { id: string; name: string; crew: Crew };
+export function field(id: CardId, name: string) {
+  const value = getCard(id)?.profile.find((item) => item.field === name)?.value;
+  if (value === undefined) throw Error("Missing " + name + " for " + id);
+  return value;
+}
+
+export function receipt(f: Profile) {
+  return [
+    ...[f.grade, f.ranged, f.armour, f.melee].flatMap((id) => (id ? [{ id, count: 1 }] : [])),
+    ...f.equipment,
+  ].map(({ id, count }) => ({
+    id,
+    count,
+    credits: Number(field(id, "Credits")) * count,
+  }));
+}
+
+export type Fighter = Profile & { cost: number; id: string; name: string; crew: Crew };
 function crewSheet(crew: Crew, names: string[]): Fighter[] {
   return profiles.map((profile, i) => ({
     ...profile,
+    cost: receipt(profile).reduce((sum, item) => sum + item.credits, 0),
     crew,
     id: crew[0].toUpperCase() + (i + 1),
     name: names[i],
@@ -137,3 +155,5 @@ export function weaponProfile(id: CardId) {
     keywords: traits.map((label) => ({ label, id: terms.get(label.replace(/ \d+$/, ""))!.id })),
   };
 }
+
+export const crewCost = (crew: Crew) => rosters[crew].reduce((sum, fighter) => sum + fighter.cost, 0);

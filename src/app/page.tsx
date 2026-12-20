@@ -1,4 +1,5 @@
 "use client";
+import { wordmark } from "@/components/terminal/wordmark";
 import Link from "next/link";
 import { useState } from "react";
 import { usePaneCommands } from "@/components/shell/commands";
@@ -23,7 +24,18 @@ export default function Menu() {
   return (
     <div className="centered">
       <div className="home">
-        <TuiPane title="Notice" page>
+        <header className="home-header">
+          <h1 className="sr-only" tabIndex={-1}>
+            Settlements Terminal
+          </h1>
+          <pre className="home-wordmark" aria-hidden="true">
+            {wordmark}
+          </pre>
+          <p className="home-sub" aria-hidden="true">
+            TERMINAL
+          </p>
+        </header>
+        <TuiPane title="Notice">
           <p>
             Settlements is currently being tested for balance. The rules contained in this app are
             provisional and may change throughout the testing period. To participate click the
@@ -40,7 +52,9 @@ export default function Menu() {
                   data-selected={selected === i + 1}
                   onFocus={() => select(i + 1)}
                   onMouseEnter={() => select(i + 1)}
-                  aria-label={title + (offline ? ", coming soon" : "")}
+                  aria-label={
+                    title + (offline ? ", coming soon" : path === "/testing" ? ", start here" : "")
+                  }
                 >
                   <span
                     aria-hidden="true"
@@ -50,7 +64,7 @@ export default function Menu() {
                   {offline ? (
                     <small aria-hidden="true" data-hint="offline" />
                   ) : path === "/testing" ? (
-                    <small aria-hidden="true" data-hint="● open" />
+                    <small aria-hidden="true" data-hint="● start here" />
                   ) : null}
                 </Link>
               </li>

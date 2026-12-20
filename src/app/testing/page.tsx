@@ -7,6 +7,7 @@ import { TuiMeter } from "@/components/terminal/TuiMeter";
 import { OpenFeedback, usePaneCommands } from "@/components/shell/commands";
 import { complete, useMilestones } from "@/lib/milestones";
 import { steps, equipment, fallback } from "@/data/testing";
+import meta from "@/data/generated/meta.json";
 import { changelog } from "@/data/changelog";
 import "./testing.css";
 
@@ -75,14 +76,14 @@ function Progress() {
         .then(set)
         .catch(() => {});
   }, []);
-  const { battles, target, flags, resolved, rules, reviewed, live } = data;
-  const percent = Math.min(100, Math.round((100 * battles) / target));
-  const review = Math.min(100 - percent, ((100 - percent) * (flags - resolved)) / Math.max(1, flags));
+  const { battles, target, flags, live } = data;
+  const percent = live ? Math.min(100, Math.round((100 * battles) / target)) : 0;
   const meters = [
-    ["battles logged", battles, target, "sage"],
-    ["rules reviewed", reviewed, rules, "steel"],
-    ["flags resolved", resolved, flags, "amber"],
+    ["battles logged", live ? battles : null, target, "sage"],
+    ["flags raised", live ? flags : null, null, "amber"],
+    ["rules in index", meta.ruleCount, meta.totalCount, "steel"],
   ] as const;
+  const count = (n: number | null, max: number | null) => (n ?? "—") + (max ? " / " + max : "");
   return (
     <TuiPane title="Testing Progress" right="balance">
       <div className="progress">
@@ -90,13 +91,13 @@ function Progress() {
           width="88"
           height="88"
           role="img"
-          aria-label={meters.map(([label, n, max]) => label + " " + n + " of " + max).join(", ")}
+          aria-label={meters.map(([label, n, max]) => label + " " + count(n, max)).join(", ")}
         >
           <g transform="rotate(-90 44 44)" fill="none" strokeWidth="6">
             {[
               [0, percent, "accent-sage"],
-              [percent, review, "accent-amber"],
-              [percent + review, 100 - percent - review, "surface-bar-track"],
+
+              [percent, 100 - percent, "surface-bar-track"],
             ].map(
               ([start, size, color]) =>
                 Number(size) > 0 && (
@@ -114,7 +115,7 @@ function Progress() {
             )}
           </g>
           <text x="44" y="42" textAnchor="middle" fill="white" fontWeight="bold">
-            {percent}%
+            {live ? percent + "%" : "—"}
           </text>
           <text x="44" y="58" textAnchor="middle" fill="var(--st-text-muted)">
             balance
@@ -129,18 +130,18 @@ function Progress() {
                   <b style={{ color: "var(--st-accent-" + tone + ")" }}>●</b> {label}
                 </>
               }
-              value={n}
-              max={max}
+              value={n ?? 0}
+              max={max ?? 0}
               tone={tone}
-              display={n + " / " + max}
+              display={count(n, max)}
             />
           ))}
         </div>
       </div>
       <small>
         {live
-          ? "Live reports & flags · review counts from snapshot"
-          : "Offline snapshot · target " + target + " games"}
+          ? "Live battle reports and flags"
+          : "Live counts unavailable · target " + target + " games"}
       </small>
     </TuiPane>
   );
@@ -182,40 +183,48 @@ export default function Testing() {
     <div className="testing">
       <div>
         <TuiPane page title="Testing" number="⁶" className="overview" right="overview">
-          <p>Thank you for helping test Settlements.</p>
           <p>
-            Read the setup checklist, play a 6-round test battle with two 750cr crews using the
-            provisional rules, flag unclear rule cards [g], and submit a short balance report [f] when
-            you finish.
+            Welcome to the Settlements playtest! Learn the rules, play a two-player game and send us
+            notes.
           </p>
-          <p>Tap START TEST BATTLE for the step-by-step setup and play walkthrough.</p>
+          <h2>
+            1. Learn the basics <small>5 min</small>
+          </h2>
+          <Link href="/rules?mode=learn">[→ 6-step Play-Order Rules Guide]</Link>
+          <Link href="/roster">[→ Inspect 2 pre-built 750cr crews]</Link>
+          <h2>
+            2. Play a test battle <small>60–90 min</small>
+          </h2>
+          <button className="primary" onClick={start}>
+            &gt; START TEST BATTLE &gt;
+          </button>
+          <div>
+            <Link href="/battle/setup">[→ open battle setup]</Link>{" "}
+            <Link href="/battle/scratchpad">[→ tracker]</Link>
+          </div>
+          <h2>
+            3. Record your test <small>2 min</small>
+          </h2>
+          <button className="primary" onClick={() => report(true)}>
+            &gt; LOG TEST FEEDBACK &gt;
+          </button>
         </TuiPane>
-        <button className="primary" onClick={start}>
-          &gt; START TEST BATTLE &gt;
-        </button>
         <TuiPane title="What you need to play">
           <dl>
             {equipment.map(([title, body]) => (
               <div key={title}>
                 <dt>{title}</dt>
-                <dd>
-                  {body.split(/([¹³])/).map((part, i) =>
-                    /[¹³]/.test(part) ? (
-                      <span key={i} aria-hidden="true">
-                        {part}
-                      </span>
-                    ) : (
-                      part
-                    ),
-                  )}
-                </dd>
+                <dd>{body}</dd>
               </div>
             ))}
           </dl>
           <Link href="/battle/cheat-sheet">[open 1-page cheat sheet →]</Link>
         </TuiPane>
       </div>
-      <div>
+      <div className="project">
+        <TuiPane title="Release milestones">
+          <p>Alpha → Rules Lock → Open Beta → Full Release</p>
+        </TuiPane>
         <Progress />
         <TuiPane title="Your Playtest Path">
           <div className="path">
@@ -228,7 +237,7 @@ export default function Testing() {
                     data-done={done[i]}
                     aria-current={active ? "step" : undefined}
                     aria-pressed={i === 1 ? done[i] : undefined}
-                    onClick={[start, () => complete(2, !done[1]), report][i]}
+                    onClick={[start, () => complete(2, !done[1]), () => report()][i]}
                   >
                     <b>
                       [{done[i] ? "✓" : active ? "▸" : "◌"} {i + 1}]

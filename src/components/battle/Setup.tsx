@@ -1,5 +1,6 @@
 "use client";
 
+import { useGuide } from "../terminal/useGuide";
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, useSyncExternalStore } from "react";
@@ -88,6 +89,10 @@ function Board() {
 
 export function Setup() {
   const state = useSyncExternalStore(setup.subscribe, setup.getSnapshot, setup.getServerSnapshot);
+  const guide = useGuide(
+    "setup",
+    "Set up Lights at the Gate on a 48″ × 48″ board. Check each step together, then open the tracker.",
+  );
   const steps = state.data;
   const progress = steps.filter(Boolean).length;
   const [selected, select] = useState(0);
@@ -103,6 +108,7 @@ export function Setup() {
     <InspectProvider>
       <div className="setup">
         <BattlePane
+          mode="setup"
           className="checklist"
           commands={{
             j: () => move(1),
@@ -112,18 +118,12 @@ export function Setup() {
             enter: () => toggle(selected),
             g: () => document.querySelector<HTMLButtonElement>("[data-section-flag]")?.click(),
           }}
-          right={
-            <>
-              <TuiMeter
-                label=""
-                value={progress}
-                max={steps.length}
-                display={`${progress}/${steps.length} steps`}
-              />
-              <button onClick={setup.reset}>[reset]</button>
-            </>
-          }
+          right={guide.button}
         >
+          {guide.strip}
+          <div className="prompt" data-print="hide">
+            Already set up? <Link href="/battle/scratchpad">[→ jump to live tracker]</Link>
+          </div>
           <StorageStatus {...state} dismiss={setup.dismiss} />
           <h2>
             {scenario.title} <InspectFlag card={getCard(scenario.rules[0])!} />
@@ -132,6 +132,18 @@ export function Setup() {
             {scenario.intro} {scenario.override}
           </p>
           <References ids={scenario.rules} />
+          <h3>
+            Setup checklist{" "}
+            <button data-print="hide" onClick={setup.reset}>
+              [reset]
+            </button>
+          </h3>
+          <TuiMeter
+            label=""
+            value={progress}
+            max={steps.length}
+            display={`${progress}/${steps.length} steps`}
+          />
           <div ref={list}>
             {scenario.steps.map(([title, detail], i) => (
               <div className="step" key={title}>
@@ -162,8 +174,8 @@ export function Setup() {
             ))}
           </div>
           <p className="fixture">! {scenario.fixture}</p>
-          <Link data-print="hide" href="/battle/scratchpad">
-            [4] start scratchpad
+          <Link className="primary" data-print="hide" href="/battle/scratchpad">
+            &gt; BOARD READY: OPEN 2. LIVE TRACKER &gt;
           </Link>
         </BattlePane>
         <Board />
