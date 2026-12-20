@@ -63,7 +63,20 @@ for (const viewport of screens) {
       await expect(table.getByRole("columnheader")).toHaveText(
         mobile
           ? ["fighter", "role", "pts", "mov", "wnd"]
-          : ["fighter", "role", "pts", "mov", "str", "dex", "agi", "nrv", "arm", "wnd", "ord", "loadout"],
+          : [
+              "fighter",
+              "role",
+              "pts",
+              "mov",
+              "str",
+              "dex",
+              "agi",
+              "nrv",
+              "arm",
+              "wnd",
+              "ord",
+              "loadout",
+            ],
       );
       await expect(table.getByRole("row")).toHaveCount(7);
       const row = table.locator("[data-selected=true]");
@@ -124,7 +137,9 @@ for (const viewport of screens) {
       const map = page.locator('img[src="/map.png"]');
       await expect(map).toBeHidden();
       await page.getByRole("button", { name: /show map/ }).click();
-      await expect.poll(() => map.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+      await expect
+        .poll(() => map.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBeGreaterThan(0);
       await expect(map).toBeVisible();
       await page.getByRole("button", { name: /hide map/ }).click();
       const markers = page.getByRole("table", { name: "Board markers" });
@@ -193,7 +208,11 @@ for (const viewport of screens) {
       }
       await page.reload();
       await expect(page.locator(".scores .tui-meter").first()).toContainText("01");
-      await expect(page.locator(".round [aria-pressed=true]")).toHaveText(["●ACT", "BLUE", "crate: [x]"]);
+      await expect(page.locator(".round [aria-pressed=true]")).toHaveText([
+        "●ACT",
+        "BLUE",
+        "crate: [x]",
+      ]);
       const saved = await page.evaluate(() =>
         JSON.parse(localStorage.getItem("settlements.scratchpad.v1")!),
       );
@@ -242,7 +261,7 @@ for (const viewport of screens) {
     test("sheet references, direct and inspected flags, single-page PDF", async ({ page }) => {
       await page.goto("/battle");
       await expect(page.locator(".pad")).toBeVisible();
-      await page.keyboard.press("5");
+      await page.getByRole("tab", { name: "sheet" }).click();
       await expect(page).toHaveURL("/battle/cheat-sheet");
       await page.evaluate(() => {
         window.print = () => document.body.setAttribute("data-printed", "yes");
@@ -341,7 +360,10 @@ test("corrupt saves are backed up and storage denial leaves controls usable", as
     ).toBe(true);
     await page.getByRole("button", { name: /dismiss/ }).click();
     await expect(page.locator(".storage")).toHaveCount(0);
-    const restored = await page.evaluate((name) => localStorage.getItem("settlements." + name + ".v1"), name);
+    const restored = await page.evaluate(
+      (name) => localStorage.getItem("settlements." + name + ".v1"),
+      name,
+    );
     expect(JSON.parse(restored!)).toEqual(name === "setup" ? Array(7).fill(false) : initialGame());
   }
   await page.addInitScript(() =>

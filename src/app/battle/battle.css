@@ -169,3 +169,23 @@
   .battle .topic .tui-pane-title { padding: 0; }
   .battle .sheet .on-paper { margin-bottom: 3mm; }
 }
+#battle-view{display:contents}
+.prompt{color:var(--st-accent-amber)}
+@media screen and (max-width:767px){
+ .battle .battle-pane>.tui-pane-top{flex-wrap:wrap}
+ .battle .battle-pane>.tui-pane-top>div:has(.modes){order:3;flex-basis:100%}
+ .battle .battle-pane>.tui-pane-top .tui-pane-ctrl{flex:none}
+ .battle .modes a{min-height:var(--st-touch-min);justify-content:center;flex:1}
+ .battle .crew .tui-pip-btn,.battle .tracks span button,.battle .group button{min-width:36px}
+ .battle .crew .tui-pip-btn{min-height:44px}
+ .battle .crew tr:first-child,.battle .crew thead tr{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center}
+ .battle .crew :is(td,th):nth-child(2){grid-area:2/1}
+ .battle .crew :is(td,th):nth-child(3){grid-area:2/2/3/4}
+ .battle .crew :is(td,th){text-align:center}
+ .battle .crew thead{position:absolute;clip-path:inset(50%)}
+ .battle .crew :is(table,tbody,.mobile-tracks,.mobile-tracks td){display:block}
+ .battle .crew tr:first-child{border-top:1px solid var(--st-border-rule)}
+ .battle .crew td:nth-child(2)::before,.battle .crew td:nth-child(3)::before{content:"wnd";display:block;color:var(--st-text-muted)}
+ .battle .crew td:nth-child(3)::before{content:"stress"}
+}
+@media screen and (max-width:767px){.battle .crew tbody tr{height:auto}}

@@ -150,3 +150,10 @@ export function makeSubmission({ id, answers }: Draft, flags: Rule[], route: str
   };
 }
 export type Submission = ReturnType<typeof makeSubmission>;
+
+export function submissionAnswers(answers: Answers, full: boolean): Answers {
+  const { category, summary, crew = "", rounds } = answers;
+  return full
+    ? { code: "", crew: "", ...answers, mode: "Full Battle Report" }
+    : { category, summary, crew, rounds, code: "", mode: "Quick Note" };
+}

@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { guest } from "@/lib/auth";
+import { complete } from "@/lib/milestones";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { scratchpad } from "@/lib/battleStorage";
@@ -17,9 +20,24 @@ function subscribe(update: () => void) {
 }
 
 function useGame() {
-  return useSyncExternalStore(scratchpad.subscribe, scratchpad.getSnapshot, scratchpad.getServerSnapshot);
+  return useSyncExternalStore(
+    scratchpad.subscribe,
+    scratchpad.getSnapshot,
+    scratchpad.getServerSnapshot,
+  );
 }
 
+export function Account({ user, compact = false }: { user: string; compact?: boolean }) {
+  return user ? (
+    <button className={styles.account} onClick={guest} title={user + " · sign out"}>
+      {compact ? "[logout]" : "usr:" + user + " [out]"}
+    </button>
+  ) : (
+    <Link className={styles.account} href="/login">
+      {compact ? "[login]" : "usr:guest"}
+    </Link>
+  );
+}
 export function Telemetry() {
   const online = useSyncExternalStore(
     subscribe,
@@ -42,12 +60,26 @@ export function Telemetry() {
   );
 }
 
-export function StatusLine({ active, run }: { active: string; run: (key: string) => void }) {
+export function StatusLine({
+  active,
+  run,
+  user,
+}: {
+  user: string;
+  active: string;
+  run: (key: string) => void;
+}) {
   const flags = useFlags();
   const feedback = useFeedback();
   const { data } = useGame();
   const path = usePathname();
-  const list = active === "intro" || active === "rules" || path === "/roster" || active === "battle";
+  useEffect(() => {
+    if (active === "rules" || active === "roster") complete(1);
+  }, [active]);
+  useEffect(() => {
+    if (data.round > 1) complete(2);
+  }, [data.round]);
+  const list = active === "menu" || active === "rules" || path === "/roster" || active === "battle";
   const scratchpad = path === "/battle" || path === "/battle/scratchpad";
   const pending = flags.queue.length + feedback.queue.length;
   const count =
@@ -63,19 +95,35 @@ export function StatusLine({ active, run }: { active: string; run: (key: string)
       </button>
     );
   }
+  if (active === "login")
+    return (
+      <footer className={styles.status} data-print="hide">
+        <span>↵ submit</span>
+        <span>tab next field</span>
+        {hint("?", "help")}
+      </footer>
+    );
   return (
     <footer className={styles.status} data-print="hide" data-pending={!!pending}>
       {list && hint("arrowdown", "select", true, "↑↓")}
       {list && !scratchpad && hint("enter", path === "/battle/setup" ? "toggle" : "open", true, "↵")}
-      {hint("/", "filter")}
-      {hint("panes", "pane", true, "1-7")}
-      {(active === "rules" || active === "sheet" || path === "/battle/setup") &&
+      {active === "testing" && hint("enter", "start test battle", true, "↵")}
+      {active === "rules" && hint("/", "filter")}
+      {active === "battle" && hint("s", "setup")}
+      {hint("panes", active === "menu" ? "jump" : "pane", true, "1-6")}
+      {active !== "menu" && hint("0", "menu", active !== "testing" || !!pending)}
+      {(active === "rules" || path === "/battle/cheat-sheet" || path === "/battle/setup") &&
         hint("g", "flag", active !== "rules")}
-      {scratchpad && hint("r", "reset")}
+      {scratchpad && hint("r", "reset", true)}
       {path === "/roster" && hint("arrowright", "crew", true, "←→")}
-      {hint("p", "print", active !== "roster" && active !== "sheet")}
+      {(active === "roster" || active === "battle") && hint("p", "print")}
       {hint("f", "feedback")}
-      {hint("?", "help", !!pending)}
+      {hint("?", "help", !!pending || active === "rules" || active === "battle")}
+      {active === "menu" && !pending && (
+        <span className={styles.mobile}>
+          <Account compact user={user} />
+        </span>
+      )}
       <div role="status" className={styles.count}>
         {pending ? (
           <button

@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { complete } from "@/lib/milestones";
 import { clearDraft, type Submission } from "./model";
 import { enqueue, flushQueue, postFeedback, queueKey, readQueue } from "./queue";
 
@@ -43,6 +44,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
   }, []);
 
   function saved({ id, code, flagCount, payload }: Submission) {
+    complete(3);
     const time = new Date()
       .toLocaleString("en-GB", {
         day: "2-digit",

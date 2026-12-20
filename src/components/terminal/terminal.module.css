@@ -21,3 +21,4 @@
 @media (max-width: 767px) {
   .window > :global(.tui-pane-top) button { min-height: var(--st-row-h-mobile); }
 }
+.window > :global(.tui-pane-top) button { flex:none }

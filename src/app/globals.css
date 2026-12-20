@@ -253,3 +253,19 @@ html:has(dialog[open]) { overflow: hidden; }
 .tui-pane:focus-within { border-color: var(--st-border-focus); }
 .tui-pane:focus-within > .tui-pane-top::before,
 .tui-pane:focus-within > .tui-pane-top > .tui-pane-rule { background: var(--st-border-focus); }
+
+[role=alert]{color:var(--st-accent-coral)}
+:is(input,textarea,select):hover{border-color:var(--st-border-accent)}
+:is(button:enabled,a,summary):hover{color:var(--st-text-bright);background-color:var(--st-surface-hover)}
+:is(button:enabled,a,summary):active{background-color:var(--st-surface-inverse);color:var(--st-text-inverse);transition:background-color var(--st-motion-fast) var(--st-motion-ease)}
+:is(button,input):disabled {color:var(--st-text-disabled);border-color:var(--st-border-disabled)}
+@media screen and (max-width:767px){
+ html body :is(a,button,input,select,textarea,summary){min-height:36px;min-width:36px}
+ html body :is(.tui-pane-ctrl button,.tui-pip-btn,form button[type=submit],footer button,.tui-pane-top:has(button,a)){min-height:var(--st-touch-min)}
+ [data-inspect-id]{text-decoration:underline dotted}
+ .tui-pane-body a:not([class],[data-result]),.tui-num a{display:inline-flex;align-items:center}
+}
+.tui-num a{text-decoration:underline}
+@media screen and (max-width:767px){
+ html body :is([data-section-flag],[data-drawer-flag]){min-width:var(--st-touch-min);min-height:var(--st-touch-min)}
+}

@@ -15,6 +15,7 @@
   --st-surface-hover: #15181E;        /* subtle row hover */
   --st-surface-select-coral: #26171B; /* active selected row tint (abtop/btop muted dark coral) */
   --st-surface-select-slate: #17202B; /* secondary/blue-crew selected row tint */
+  --st-surface-select-steel: #142029; /* primary terminal CTA & Testing intro box tint (overhaul v2.1) */
   --st-surface-bar-track: #1D2026;    /* unfilled segment of inline horizontal stat/progress bars */
   --st-surface-inverse: #F0F0F0;      /* crisp inverse pill / active keycap when needed */
   --st-surface-scrim: rgba(0, 0, 0, 0.78); /* behind TUI overlays; no blur */
@@ -43,6 +44,7 @@
   --st-border-rule: #262930;          /* 1px internal table / section divider */
   --st-border-control: #6E7584;       /* interactive input / checkbox border (>=3:1 WCAG 1.4.11) */
   --st-border-focus: #E46876;         /* active / focused tiled pane border (Kanagawa-Wave coral) */
+  --st-border-accent: #7FB4CA;        /* Testing intro box & Login frame accent border (overhaul v2.1) */
   --st-focus-ring: #7FB4CA;           /* keyboard :focus-visible outline (>=3:1) */
   --st-focus-ring-inverse: #080808;
   --st-border-disabled: #2A2D34;
@@ -68,6 +70,7 @@
   --st-row-h-mobile: 36px;            /* mobile touch-safe compact row height */
   --st-bar-h: 26px;                   /* 1-line top status bar & 1-line bottom keybind bar */
   --st-bar-h-mobile: 36px;            /* touch-safe 1-line mobile pane switcher & action bar */
+  --st-touch-min: 44px;               /* minimum mobile touch hitbox for primary actions & menu rows (overhaul v2.1) */
   --st-stat-bar-h: 8px;               /* inline horizontal stat/progress bar height */
 
   /* ---- Geometry (zero web-card tropes) ---- */
@@ -115,6 +118,7 @@
     --st-surface-hover: #FFFFFF;
     --st-surface-select-coral: #FFFFFF;
     --st-surface-select-slate: #FFFFFF;
+    --st-surface-select-steel: #FFFFFF;
     --st-surface-bar-track: #E5E5E5;
     --st-surface-inverse: #000000;
     --st-surface-scrim: transparent;
@@ -138,6 +142,7 @@
     --st-border-rule: #666666;
     --st-border-control: #000000;
     --st-border-focus: #000000;
+    --st-border-accent: #000000;
     --st-focus-ring: #000000;
 
     --st-print-rule-hairline: 0.5pt;

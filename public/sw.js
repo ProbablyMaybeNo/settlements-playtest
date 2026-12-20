@@ -1,6 +1,8 @@
 const cacheName = "settlements-playtest-v0.7";
 const routes = [
   "/",
+  "/testing",
+  "/login",
   "/rules",
   "/roster",
   "/roster/print",

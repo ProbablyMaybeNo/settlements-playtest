@@ -1,7 +1,9 @@
 "use client";
 
 import { useRef, useState, useSyncExternalStore } from "react";
-import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { initialGame } from "@/lib/scratchpad";
+import { usePathname, useSearchParams } from "next/navigation";
 import { crews, rosters, type Crew, type Fighter } from "@/data/rosters";
 import { conditions, phases, reduceGame, type Game, type RecordSheet } from "@/lib/scratchpad";
 import { scratchpad, setup } from "@/lib/battleStorage";
@@ -149,6 +151,11 @@ export function Scratchpad() {
     scratchpad.getServerSnapshot,
   );
   const { round, phase, firstPlayer, vp, crateScored, fighters } = state.data;
+  const [dismissed, dismiss] = useState(false);
+  const prompt =
+    usePathname() === "/battle" &&
+    !dismissed &&
+    JSON.stringify(state.data) === JSON.stringify(initialGame());
   const blueFirst = useSearchParams().get("crew") === "blue";
   const order: readonly Crew[] = blueFirst ? ["blue", "red"] : crews;
   const [selected, select] = useState({ red: 0, blue: 0 });
@@ -188,6 +195,13 @@ export function Scratchpad() {
           </button>
         }
       >
+        {prompt && (
+          <div className="prompt">
+            new game? <Link href="/battle/setup">[s] setup guide</Link>{" "}
+            <Link href="/testing?guide=1">[t] test battle walkthrough</Link>{" "}
+            <button onClick={() => dismiss(true)}>[hide]</button>
+          </div>
+        )}
         <div className="line">
           <div className="group">
             <TuiMeter label={"rnd " + digits(round) + "/06"} max={6} value={round} display="" />

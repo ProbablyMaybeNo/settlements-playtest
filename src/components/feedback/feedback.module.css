@@ -78,3 +78,5 @@ dialog.dialog { max-width: 680px; overflow-wrap: anywhere; font-size: var(--st-f
   .categories button { text-align: left; }
   .categories span { display: none; }
 }
+.tabs{text-align:center;color:var(--st-text-muted)}
+.tabs [aria-selected=true]{color:white;text-decoration:underline var(--st-accent-coral);text-underline-offset:3px}

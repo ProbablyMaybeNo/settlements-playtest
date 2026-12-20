@@ -1,0 +1,167 @@
+.centered {
+  display: grid;
+  place-items: safe center;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+  overflow: auto;
+  padding: 12px 4px;
+}
+.home,
+.login {
+  width: 100%;
+  max-width: 640px;
+}
+.home .tui-pane-body,
+.login .tui-pane-body {
+  padding: 10px 12px;
+}
+.home nav {
+  margin: 28px auto 0;
+  max-width: 310px;
+  border: 1px solid var(--st-border-pane);
+  background: var(--st-surface-pane);
+  padding: 4px;
+}
+.home ul {
+  list-style: none;
+  padding: 0;
+}
+.home a {
+  display: flex;
+  align-items: center;
+  gap: 2ch;
+  padding-inline: 10px;
+  color: inherit;
+  height: 34px;
+}
+.home a[data-selected="true"] {
+  background: var(--st-surface-select-coral);
+  color: white;
+  font-weight: bold;
+}
+.home a span {
+  white-space: pre;
+  color: var(--st-text-muted);
+}
+.home a[data-selected="true"] span {
+  color: var(--st-accent-coral);
+}
+.home small {
+  margin-left: auto;
+  color: var(--st-text-muted);
+  font-weight: 400;
+}
+.home li:last-child small,
+.login button:not(.primary) {
+  color: var(--st-accent-steel);
+}
+.login {
+  max-width: 460px;
+}
+.emblem {
+  display: grid;
+  place-items: center;
+  margin: auto;
+  max-width: 360px;
+  height: 136px;
+  border: 1px solid var(--st-border-accent);
+  color: var(--st-accent-steel);
+  background: var(--st-surface-pane);
+}
+.emblem pre {
+  font: inherit;
+}
+.login > p,
+.login > a {
+  text-align: center;
+  margin: 10px auto 20px;
+  color: var(--st-text-secondary);
+  display: block;
+  line-height: 2;
+}
+.login > a {
+  color: var(--st-accent-steel);
+  line-height: 44px;
+}
+.login fieldset {
+  padding: 0;
+  margin: 0;
+  border: none;
+  min-width: 0;
+}
+.login label {
+  display: block;
+  margin: 8px 0 4px;
+}
+.login input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  height: 34px;
+  padding: 0 8px;
+}
+.password {
+  position: relative;
+}
+.password input {
+  padding-right: 9ch;
+}
+.password button {
+  position: absolute;
+  right: 8px;
+  top: 0;
+  height: 100%;
+}
+.login fieldset > button:not(.primary) {
+  margin-block: 6px;
+}
+.login [role="alert"] {
+  border: 1px solid currentColor;
+  padding: 4px;
+}
+.primary {
+  display: block;
+  width: fit-content;
+  text-align: center;
+  margin: 14px auto 4px;
+  padding: 0 2ch;
+  line-height: 42px;
+  min-height: var(--st-touch-min);
+  border: 1px solid var(--st-border-accent);
+  background: var(--st-surface-select-steel);
+  color: white;
+  font-weight: bold;
+}
+.spin {
+  display: inline-block;
+  white-space: nowrap;
+  vertical-align: bottom;
+  width: 1ch;
+  overflow: hidden;
+  animation: spin 1s steps(10) infinite;
+}
+@keyframes spin {
+  to {
+    text-indent: -10ch;
+  }
+}
+@media (max-width: 767px) {
+  .emblem {
+    max-width: 280px;
+    height: 112px;
+    font-size: 13px;
+  }
+  .login :is(input, button),
+  .home a {
+    min-height: var(--st-touch-min);
+  }
+  .login fieldset > button:not(.primary) {
+    margin: 0;
+  }
+  .home nav {
+    margin-top: 16px;
+  }
+}
+.home [data-hint]::before {
+  content: attr(data-hint);
+}

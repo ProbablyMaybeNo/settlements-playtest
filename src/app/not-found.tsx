@@ -6,7 +6,7 @@ export const metadata = { title: "ERR 404" };
 export default function NotFound() {
   return (
     <TuiPane title="ERR 404 · page not found" page focused>
-      <Link href="/">[1] return to intro</Link>
+      <Link href="/">[0] return to menu</Link>
     </TuiPane>
   );
 }

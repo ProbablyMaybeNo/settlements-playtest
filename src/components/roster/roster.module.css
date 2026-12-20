@@ -71,3 +71,8 @@
   .ticks { display: grid; grid-template-columns: auto auto; margin-top: auto; gap: 1mm; border-top: .5pt solid; padding-top: 1mm; }
   .sheet p { font-size: 9pt; max-width: none; border-bottom: .5pt solid; }
 }
+@media screen and (max-width:767px){
+ .switcher button,.roster a[data-roster-print]{min-width:44px;min-height:var(--st-touch-min)}
+ .split>div:first-child{display:grid;grid-template-columns:1fr 1fr;column-gap:1ch}
+ .split :global(.tui-meter){grid-template-columns:5ch 1fr 3ch;gap:4px}
+}

@@ -19,6 +19,7 @@ export function Dialog({ title, children, onDismiss, form, className, titleActio
     const dialog = ref.current!;
     const trigger = document.activeElement;
     dialog.showModal();
+    dialog.querySelector<HTMLElement>("[data-initial]")?.focus();
     return () => {
       dialog.close();
       if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
@@ -27,15 +28,17 @@ export function Dialog({ title, children, onDismiss, form, className, titleActio
 
   function moveFocus(event: KeyboardEvent<HTMLDialogElement>) {
     const { key, currentTarget } = event;
-    if (form) return; // Native modal tab order includes radio groups and selects.
+    if (form && key !== "Tab") return;
     if (!["Tab", "ArrowDown", "ArrowUp"].includes(key)) return;
     const items = [
       ...currentTarget.querySelectorAll<HTMLElement>(
-        "button:enabled, a[href], input:enabled, textarea:enabled",
+        "button:enabled, a[href], input:enabled, textarea:enabled, select:enabled, summary, [tabindex='0']",
       ),
-    ];
+    ].filter((item) => item.tabIndex >= 0 && item.checkVisibility());
+    if (!items.length) return;
     const current = items.findIndex((item) => item === document.activeElement);
     const step = key === "ArrowUp" || (key === "Tab" && event.shiftKey) ? -1 : 1;
+    if (key === "Tab" && current !== -1 && items[current + step]) return;
     event.preventDefault();
     items[(current + step + items.length) % items.length].focus();
   }

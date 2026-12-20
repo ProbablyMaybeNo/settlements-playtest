@@ -26,7 +26,9 @@ export async function checkTui(page: Page) {
     }),
   ).toEqual({ width: 0, font: true, numbers: "tabular-nums" });
   await expect(page.locator("body")).not.toContainText(/SYS:\/\/|LOCAL_MEM: SYNCED|BOOT_SEQ/);
-  await expect(page.locator("main nav, aside nav, [class*=sidebar]")).toHaveCount(0);
+  await expect(
+    page.locator("main nav:not([aria-label='Main Menu']), aside nav, [class*=sidebar]"),
+  ).toHaveCount(0);
   expect(
     await page.locator("body, body *:visible").evaluateAll((nodes) => {
       const font = getComputedStyle(document.documentElement).fontFamily;

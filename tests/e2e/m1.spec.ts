@@ -1,39 +1,39 @@
 import { test, expect } from "@playwright/test";
 import { checkTui, screens } from "./tui";
 
-const paths = ["/", "/rules", "/roster", "/battle", "/battle/cheat-sheet", "/settlement", "/map"];
+const paths = ["/", "/battle", "/rules", "/roster", "/settlement", "/map", "/testing"];
 
 for (const viewport of screens) {
   test.describe(`${viewport.width}px shell`, () => {
     test.use({ viewport });
-    test("tiled intro, accessible status bars and offline panes", async ({ page }) => {
+    test("main menu, accessible status bars and offline panes", async ({ page }) => {
       await page.goto("/");
       const desktop = viewport.width >= 1024;
       const nav = page.getByRole("navigation");
       const bar = page.getByRole("contentinfo");
-      await expect(page.locator("main .tui-pane-title")).toHaveText([
-        "¹overview",
-        "²session & quick-jump",
-        "³5-step battle flow",
-        "⁴default 750cr crews",
-      ]);
-      await expect(page.locator("main li")).toHaveCount(5);
-      await expect(page.locator("[data-jump]")).toHaveCount(7);
-      await expect(nav.locator("a:visible")).toHaveCount(desktop ? 7 : 5);
-      await expect(page.getByRole("banner")).toHaveCSS("height", desktop ? "26px" : "36px");
-      await expect(bar).toHaveCSS("height", desktop ? "26px" : "36px");
+      await expect(page.locator("main .tui-pane-title")).toHaveText("Notice");
+      await expect(page.locator("main p")).toContainText("throughout the testing period");
+      await expect(page.locator("main li")).toHaveCount(6);
+      await expect(page.locator("[data-jump]")).toHaveCount(6);
+      await expect(nav.locator("a:visible")).toHaveCount(6);
+      expect(
+        await nav.locator("a").evaluateAll((links) => links.map((a) => a.getAttribute("href"))),
+      ).toEqual(paths.slice(1));
+      await expect(page.getByRole("banner")).toHaveCSS("height", desktop ? "26px" : "44px");
+      await expect(bar).toHaveCSS("height", desktop ? "26px" : "44px");
       if (desktop) {
-        await expect(page.getByRole("banner")).toContainText(/rules 81\s*items 200/);
+        await expect(page.getByRole("banner")).toContainText(/Settlements Terminal.*v0.7/);
         await expect(bar).toContainText("281 cards");
         expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(viewport.height);
       }
       await checkTui(page);
-      for (const path of paths.slice(-2)) {
-        if (!desktop) await nav.getByRole("button", { name: "More panes" }).click();
-        await page.locator(`${desktop ? "nav" : "dialog"} a[href="${path}"]`).click();
+      for (const path of paths.slice(4, 6)) {
+        const drawer = !desktop && path === "/map";
+        if (drawer) await page.getByRole("button", { name: "More panes" }).click();
+        await page.locator(`${drawer ? "dialog" : "nav"} a[href="${path}"]`).click();
         await expect(page).toHaveURL(path);
         await expect(page.getByRole("main")).toContainText("OFFLINE / COMING SOON");
-        await expect(page.locator("main a")).toHaveCount(3);
+        await expect(page.locator("main a")).toHaveCount(5);
         await checkTui(page);
       }
       await bar.getByRole("button", { name: /help/ }).click();
@@ -54,10 +54,11 @@ test("all seven keys, modal focus and suppressed typing", async ({ page }) => {
   await expect(page.getByRole("dialog").getByRole("button")).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
-  for (const n of [2, 3, 4, 5, 6, 7, 1]) {
+  for (const n of [1, 2, 3, 4, 5, 6, 0]) {
     await page.keyboard.press(String(n));
-    await expect(page).toHaveURL(paths[n - 1]);
-    await expect(page.locator("nav [aria-current]")).toHaveAttribute("href", paths[n - 1]);
+    await expect(page).toHaveURL(paths[n]);
+    if (!n) await expect(page.getByRole("navigation", { name: "Main Menu" })).toBeVisible();
+    else await expect(page.locator("nav [aria-current]")).toHaveAttribute("href", paths[n]);
   }
   for (const tag of ["input", "textarea", "select", "div"]) {
     await page.evaluate((tag) => {
@@ -81,17 +82,23 @@ test("skip link, quick-jump selection, crew links and clickable hints", async ({
   await expect(page.getByRole("main")).toBeFocused();
   const bar = page.getByRole("contentinfo");
   await bar.getByRole("button", { name: /select/ }).click();
-  await expect(page.locator('[data-jump="1"]')).toBeFocused();
+  await expect(page.locator('[data-jump="2"]')).toBeFocused();
+  await page.keyboard.press("ArrowDown");
   await bar.getByRole("button", { name: /open/ }).click();
   await expect(page).toHaveURL("/roster");
   await bar.getByRole("button", { name: /pane/ }).click();
-  await page.getByRole("dialog").getByRole("link", { name: /intro/ }).click();
-  await page.getByRole("row", { name: /BLUE Sol/ }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("link", { name: /roster/ })
+    .click();
+  await page.getByRole("button", { name: /blue/i }).click();
+  await expect(page.getByRole("row", { name: /SOL/ })).toBeVisible();
   await expect(page).toHaveURL("/roster?crew=blue");
   await bar.getByRole("button", { name: /print/ }).click();
   await expect(page).toHaveURL("/roster/print?crew=blue");
-  await page.keyboard.press("1");
-  await page.locator('[data-jump="4"]').click();
+  await page.keyboard.press("0");
+  await expect(page.locator('[data-jump="4"]')).toBeVisible();
+  await bar.getByRole("button", { name: /feedback/ }).click();
   await expect(page.getByRole("dialog")).toContainText("playtest report");
 });
 
@@ -110,9 +117,9 @@ test("live round, phase, scores and connectivity", async ({ page, context }) => 
   await expect(telemetry).toContainText("● saved");
 });
 
-test("404 returns to intro", async ({ page }) => {
+test("404 returns to menu", async ({ page }) => {
   expect((await page.goto("/does-not-exist"))?.status()).toBe(404);
-  await page.getByRole("link", { name: /return to intro/ }).click();
+  await page.getByRole("link", { name: /return to menu/ }).click();
   await expect(page).toHaveURL("/");
 });
 
