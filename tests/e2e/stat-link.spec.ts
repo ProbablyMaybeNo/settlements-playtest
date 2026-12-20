@@ -11,11 +11,18 @@ async function inspectStat(page: Page) {
   for (const text of ["0 to +6", "STR", "DEX", "AGI", "INT", "NRV"]) {
     await expect(panel).toContainText(text);
   }
-  await expect(panel.getByRole("link", { name: /Reading a fighter profile/ })).toHaveAttribute(
-    "href",
-    "/rules/V2-015",
-  );
+  await expect(panel.locator("p button")).toHaveCount(0);
+  const link = panel.getByRole("link", { name: "[↵ open V2-015] Reading a fighter profile" });
+  await expect(link).toHaveAttribute("href", "/rules/V2-015");
   await page.evaluate(() => document.fonts.ready);
+  await expect(panel).toHaveJSProperty("scrollTop", 0);
+  const bounds = await panel.boundingBox();
+  const profile = await link.boundingBox();
+  if (!bounds || !profile) throw new Error("Missing inspector or profile link");
+  expect(profile.x).toBeGreaterThanOrEqual(bounds.x);
+  expect(profile.y).toBeGreaterThanOrEqual(bounds.y);
+  expect(profile.x + profile.width).toBeLessThanOrEqual(bounds.x + bounds.width);
+  expect(profile.y + profile.height).toBeLessThanOrEqual(bounds.y + bounds.height);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   return { chip, panel };
@@ -32,8 +39,8 @@ for (const viewport of screens.slice(0, 2)) {
       const { chip, panel } = await inspectStat(page);
       if (process.env.STAT_SCREENSHOTS) {
         const device = viewport.width === 390 ? "mobile" : "desktop";
-        await expect(chip).toBeInViewport();
-        await expect(panel).toBeInViewport();
+        await expect(chip).toBeInViewport({ ratio: 1 });
+        await expect(panel).toBeInViewport({ ratio: 1 });
         await page.screenshot({
           path: `${process.env.STAT_SCREENSHOTS}/rules-v2-023-stat-${device}.png`,
         });
