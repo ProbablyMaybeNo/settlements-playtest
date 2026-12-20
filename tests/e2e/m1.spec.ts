@@ -11,8 +11,11 @@ for (const viewport of screens) {
       const desktop = viewport.width >= 1024;
       const nav = page.getByRole("navigation");
       const bar = page.getByRole("contentinfo");
-      await expect(page.locator("main .tui-pane-title")).toHaveText("Notice");
-      await expect(page.locator("main p")).toContainText("throughout the testing period");
+      await expect(page.locator(".home-header h1")).toHaveText("Settlements Terminal");
+      await expect(page.locator("main h2.tui-pane-title")).toHaveText("Notice");
+      const testing = nav.getByRole("link", { name: "Testing, start here", exact: true });
+      await expect(testing.locator("small")).toHaveAttribute("data-hint", "● start here");
+      await expect(page.locator("main .tui-pane p")).toContainText("throughout the testing period");
       await expect(page.locator("main li")).toHaveCount(6);
       await expect(page.locator("[data-jump]")).toHaveCount(6);
       await expect(nav.locator("a:visible")).toHaveCount(6);

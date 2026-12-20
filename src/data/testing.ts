@@ -88,28 +88,19 @@ export const steps = [
   },
 ];
 export const equipment = [
-  [
-    "Miniatures",
-    "6 models per crew (750cr starting crews, V2-025). Human models normally use 28 mm bases with the forward 180-degree arc marked; agree proxies and unusual sizes before deployment (V2-002).",
-  ],
-  ["Dice", "d20s, a d6, and a d10 (V2-002)."],
-  ["Measuring tool", "Measuring tape (inches; distances measured between bases) (V2-002, V2-007)."],
-  ["Templates", "3-inch and 5-inch diameter circles, plus an 8-inch teardrop template (V2-002)."],
-  [
-    "Battlefield & terrain",
-    '48" × 48" table with opposite 6" deployment zones (V2-044) and dense, varied near-future terrain (cover, LoS blockers, firing lanes, flanking routes, interactive features) (V2-046).',
-  ],
-  [
-    "Rosters & markers",
-    "Crew rosters (view in ³roster or print black-on-white sheets) and state markers (or track live in ¹battle Scratchpad) (V2-002).",
-  ],
+  ["Miniatures", "2 players, 6 models or proxies each. Mark the front 180° on 28 mm bases."],
+  ["Dice", "d20s, a d6 and a d10."],
+  ["Measuring tool", "Tape measure in inches."],
+  ["Templates", "3″ and 5″ circles and an 8″ teardrop."],
+  ["Table & terrain", "48″ × 48″ with cover and clear routes. Boxes and books work."],
+  ["Rosters & tokens", "Take one crew sheet each. Use tokens or the live tracker for status markers."],
 ];
 export const fallback = {
-  battles: 12,
+  battles: 0,
   target: 20,
-  reviewed: 65,
+  reviewed: 0,
   rules: 81,
-  resolved: 9,
-  flags: 18,
+  resolved: 0,
+  flags: 0,
   live: false,
 };

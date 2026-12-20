@@ -139,7 +139,8 @@ export function makeSubmission({ id, answers }: Draft, flags: Rule[], route: str
     payload: {
       category: answers.category,
       summary: answers.summary.trim(),
-      rating: averageRating(answers),
+      rating:
+        answers.mode === "Quick Note" ? Number(answers.quickRating) || null : averageRating(answers),
       details,
       crewOrScenario: answers.crew,
       contextRoute: route,
@@ -152,8 +153,10 @@ export function makeSubmission({ id, answers }: Draft, flags: Rule[], route: str
 export type Submission = ReturnType<typeof makeSubmission>;
 
 export function submissionAnswers(answers: Answers, full: boolean): Answers {
-  const { category, summary, crew = "", rounds } = answers;
+  const { topic = "Confusing rule", quickRating = "", summary, rounds, ...report } = answers;
+  const category =
+    topic === "Confusing rule" ? "Rules Clarity" : topic === "Balance" ? "Balance" : "Bug/UX";
   return full
-    ? { code: "", crew: "", ...answers, mode: "Full Battle Report" }
-    : { category, summary, crew, rounds, code: "", mode: "Quick Note" };
+    ? { code: "", crew: "", ...report, summary, rounds, mode: "Full Battle Report" }
+    : { category, topic, quickRating, summary, crew: "", rounds, code: "", mode: "Quick Note" };
 }

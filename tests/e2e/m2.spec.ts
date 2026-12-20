@@ -86,6 +86,7 @@ for (const viewport of screens) {
 
     test("keyboard selection, reader focus and clickable flag hint", async ({ page }) => {
       await page.goto("/rules");
+      await page.getByRole("tab", { name: /browse/ }).click();
       const current = page.locator('tr[data-selected="true"]');
       await expect(current).toContainText("V2-002");
       for (const [key, id] of [
@@ -270,6 +271,7 @@ for (const viewport of screens) {
       test(`${path} geometry and accessibility`, async ({ page }) => {
         await page.goto(path);
         const detail = path.endsWith("570");
+        if (!detail) await page.getByRole("tab", { name: /browse/ }).click();
         const mobile = viewport.width < 768;
         await expect(page.locator("article")).toBeVisible({ visible: !mobile || detail });
         await expect(page.locator(".tui-pane-title").first()).toHaveText("²rules");

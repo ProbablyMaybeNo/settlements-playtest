@@ -72,11 +72,15 @@ export function CheatSheet() {
   return (
     <InspectProvider>
       <BattlePane
+        mode="cheat-sheet"
         className="sheet"
         commands={{ g: flag }}
         footer={<InlineInspector />}
         right={<button onClick={() => window.print()}>[p] print 1-page sheet</button>}
       >
+        <div className="orientation" data-print="hide">
+          Keep this open beside the table. Each round follows Init → Alternate Activations → End Phase.
+        </div>
         <h2 className="on-paper">SETTLEMENTS · ONE ROUND ON ONE PAGE · {meta.vaultRev}</h2>
         <div className="topics">
           {columns.map((sections) => (

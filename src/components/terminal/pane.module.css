@@ -15,7 +15,7 @@
 .warning { color: var(--st-accent-amber); }
 .links { display: flex; flex-wrap: wrap; gap: 2ch; margin-top: 8px; font-size: var(--st-font-size-dense); }
 .links a { display: flex; align-items: center; min-height: var(--st-row-h-mobile); }
-.footer:empty { display: none; }
+.footer:empty, .footer:has(> [hidden]:only-child) { display: none; }
 
 @media screen {
   .center { grid-template-columns: minmax(0, 1fr); }

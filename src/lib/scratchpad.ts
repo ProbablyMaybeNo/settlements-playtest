@@ -72,7 +72,12 @@ type Action =
   | { type: "condition"; id: string; condition: Condition };
 
 const clamp = (n: number, max: number) => Math.max(0, Math.min(n, max));
-const transient: Condition[] = ["ALERT", "REACTED", "AIM"];
+// V2-073 clears Reacted. Unspent ALERT and Aim survive the round
+// boundary unless the fighter went Down (V2-061, V2-099, V2-122).
+function carryConditions(f: RecordSheet) {
+  const down = !f.wounds || f.casualty === "DOWN" || f.casualty === "UNCONSCIOUS";
+  return f.conditions.filter((c) => c !== "REACTED" && !(down && (c === "ALERT" || c === "AIM")));
+}
 
 export function reduceGame(game: Game, action: Action): Game {
   switch (action.type) {
@@ -100,7 +105,7 @@ export function reduceGame(game: Game, action: Action): Game {
             {
               ...f,
               activated: false,
-              conditions: f.conditions.filter((c) => !transient.includes(c)),
+              conditions: carryConditions(f),
             },
           ]),
         ),
@@ -111,7 +116,10 @@ export function reduceGame(game: Game, action: Action): Game {
     case "vp":
       return { ...game, vp: { ...game.vp, [action.crew]: Math.max(0, action.value) } };
     case "crate":
-      return { ...game, crateScored: { ...game.crateScored, [action.crew]: !game.crateScored[action.crew] } };
+      return {
+        ...game,
+        crateScored: { ...game.crateScored, [action.crew]: !game.crateScored[action.crew] },
+      };
   }
   const f = { ...game.fighters[action.id] };
   switch (action.type) {
@@ -169,6 +177,26 @@ export function isGame(value: unknown): value is Game {
         f.conditions.every((c) => conditions.includes(c)) &&
         new Set(f.conditions).size === f.conditions.length &&
         isBits(f.spent, p.track?.count ?? 0)
+      );
+    })
+  );
+}
+
+export function battleStarted(game: Game) {
+  return (
+    game.round !== 1 ||
+    game.phase !== phases[0] ||
+    game.firstPlayer !== null ||
+    crews.some((c) => game.vp[c] > 0 || game.crateScored[c]) ||
+    fighters.some(({ id, stats }) => {
+      const f = game.fighters[id];
+      return (
+        f.activated ||
+        f.wounds !== stats.WND ||
+        f.stress > 0 ||
+        f.casualty !== "OK" ||
+        f.conditions.length > 0 ||
+        f.spent.some(Boolean)
       );
     })
   );

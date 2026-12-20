@@ -32,7 +32,7 @@
 .ticks i { width: 4mm; height: 4mm; border: .5pt solid; }
 @media screen and (min-width: 1024px) {
   .roster { height: 100%; grid-template-rows: 42fr 58fr; }
-  .split { grid-template-columns: 27% 1fr; }
+
   .split > div + div { border-left: 1px solid var(--st-border-rule); padding-left: 2ch; }
   .preview { height: 100%; }
 }
@@ -72,8 +72,6 @@
 }
 @media screen and (max-width:767px){
  .switcher button,.roster a[data-roster-print]{min-width:44px;min-height:var(--st-touch-min)}
- .split>div:first-child{display:grid;grid-template-columns:1fr 1fr;column-gap:1ch}
- .split :global(.tui-meter){grid-template-columns:5ch 1fr 3ch;gap:4px}
 }
 
 @media screen {
@@ -88,4 +86,86 @@
 }
 @media screen and (max-width: 359px) {
   .switcher { gap: 0; padding-inline: 0; }
+}
+
+@media screen {
+  .split { grid-template-columns: minmax(0,1fr); gap: var(--pane-gap); }
+  .split h3 { text-transform: uppercase; color: var(--st-accent-steel); margin-block: 12px 4px; }
+  .split h3:first-child { margin-top: 0; }
+  .split p { color: var(--st-text-secondary); }
+  .split button { text-align: left; }
+  .receipt > div { display: flex; align-items: center; justify-content: space-between; min-height: 24px; }
+  .receipt > div:last-child { border-top: 1px solid var(--st-border-rule); }
+  .receipt button { color: var(--st-text-primary); }
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 2ch; }
+  .stats :global(.tui-meter) { grid-template-columns: 3ch 1fr 2ch 10ch; gap: 1ch; }
+  .stats :global(.tui-meter) > :last-child { color: var(--st-text-muted); }
+  .stats :global(.tui-meter-track) { height: 2px; }
+  .roster .table tr > :first-child { width: 14ch; }
+}
+@media screen and (min-width:1024px) {
+  .split { grid-template-columns: minmax(0, 38fr) minmax(0,62fr); }
+}
+@media screen and (max-width:767px) {
+  .stats { column-gap: 1ch; }
+  .stats :global(.tui-meter) {
+    height: 44px;
+    grid-template-columns: 44px 1fr 2ch;
+    grid-template-rows: 24px 20px;
+    gap: 0 4px;
+  }
+  .stats :global(.tui-meter) > :first-child { grid-row: span 2; }
+  .stats :global(.tui-meter) > :last-child { grid-column: 2 / -1; }
+  .roster .table tr > :first-child { width: auto; }
+  .switcher span { display:none; }
+  .roster .table :is(td,th):nth-child(n+5):not(:nth-child(10)) { display:none; }
+  .roster .table tr > :is(td,th):nth-child(n+2) { padding-inline: 2px; width: 5ch; }
+}
+@media screen and (max-width:399px) {
+  .roster a[data-roster-print] span { display:none; }
+  .roster a[data-roster-print] { justify-content:center; }
+  .roster :global(.tui-pane-ctrl) { padding: 0; gap: 0; }
+}
+.paper { display: none; }
+
+.mobileArmour { display:none; }
+@media screen {
+  .table thead th:nth-child(2) { width: 24ch; }
+  .roster .table thead th:nth-child(3) { width: 8ch; }
+}
+@media screen and (max-width: 767px) {
+  .mobileArmour { display:inline; }
+  .roster .table tr > :is(td,th):nth-child(2) { width: 8ch; }
+  .roster .table tr > :is(td,th):nth-child(3) { width: 6ch; }
+  .roster .table tr > :is(td,th):nth-child(4) { width: 4ch; }
+  .roster .table tr > :is(td,th):nth-child(10) { width: 7ch; padding-right: 12px; }
+  .roster .table tr > :is(td,th):first-child { padding-inline:12px 0; }
+  .roster .table button span { width: 1ch; }
+  .roster .table button { min-height:44px; }
+}
+@media screen and (max-width:359px) {
+  .switcher { font-size:13px; }
+  .switcher button { min-width:36px; }
+  .roster .switcher { gap:0; }
+  .roster a[data-roster-print] { min-width:36px; }
+  .roster :global(.tui-pane-title) { padding-inline:2px; }
+}
+@media print {
+  .roster .table { table-layout: auto; }
+  .roster .table :is(td, th) { white-space: normal; overflow-wrap: anywhere; width:auto; }
+  .roster .table td:first-child::before { content: attr(data-fighter-name); }
+}
+@media screen and (max-width:767px) {
+  .roster :global(.tui-pane-body) .table tr > :is(td,th):nth-child(n+2) { padding-inline:2px; }
+  .roster :global(.tui-pane-body) .table tr > :is(td,th):nth-child(10) { padding-right:12px; }
+}
+@media print {
+  .roster .split { display:none; }
+  .roster .paper { display:block; }
+}
+
+@media screen and (min-width:768px) and (max-width:920px) {
+  .roster .table tr > :last-child { display:none; }
+  .roster .table tr > :nth-child(2) { width:auto; }
+  .roster .table tr > :nth-child(11) { padding-right:var(--pane-x); }
 }

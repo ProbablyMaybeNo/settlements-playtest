@@ -154,6 +154,42 @@ export function FeedbackDialog({ close, report }: { report: boolean; close: () =
         </div>
       ) : (
         <>
+          {!confirm && (
+            <div
+              className={styles.tabs}
+              role="tablist"
+              aria-label="Feedback mode"
+              onKeyDown={(e) => {
+                if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
+                  e.preventDefault();
+                  const next = e.key === "Home" ? 0 : e.key === "End" ? 1 : Number(!full);
+                  const tab = e.currentTarget.querySelectorAll("button")[next];
+                  tab.focus();
+                  tab.click();
+                }
+              }}
+            >
+              &lt;{" "}
+              {["Quick Note (30s)", "Full Battle Report"].map((label, i) => (
+                <span key={label}>
+                  {i === 1 && " | "}
+                  <button
+                    type="button"
+                    id={"mode" + i}
+                    role="tab"
+                    aria-controls="answers"
+                    disabled={busy || queued}
+                    aria-selected={full === !!i}
+                    tabIndex={full === !!i ? 0 : -1}
+                    onClick={() => mode(!!i)}
+                  >
+                    {label}
+                  </button>
+                </span>
+              ))}{" "}
+              &gt;
+            </div>
+          )}
           {confirm && (
             <div className={styles.body}>
               <strong>DISCARD DRAFT?</strong>
@@ -170,40 +206,6 @@ export function FeedbackDialog({ close, report }: { report: boolean; close: () =
           )}
           <form hidden={confirm} ref={form} noValidate onSubmit={submit}>
             <div className={styles.body}>
-              <div
-                className={styles.tabs}
-                role="tablist"
-                aria-label="Feedback mode"
-                onKeyDown={(e) => {
-                  if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
-                    e.preventDefault();
-                    const next = e.key === "Home" ? 0 : e.key === "End" ? 1 : Number(!full);
-                    const tab = e.currentTarget.querySelectorAll("button")[next];
-                    tab.focus();
-                    tab.click();
-                  }
-                }}
-              >
-                &lt;{" "}
-                {["Quick Note", "Full Battle Report"].map((label, i) => (
-                  <span key={label}>
-                    {i === 1 && " | "}
-                    <button
-                      type="button"
-                      id={"mode" + i}
-                      role="tab"
-                      aria-controls="answers"
-                      disabled={busy || queued}
-                      aria-selected={full === !!i}
-                      tabIndex={full === !!i ? 0 : -1}
-                      onClick={() => mode(!!i)}
-                    >
-                      {label}
-                    </button>
-                  </span>
-                ))}{" "}
-                &gt;
-              </div>
               {initial.restored && <strong className={styles.saved}>DRAFT RESTORED</strong>}
               {submitted && errors.length > 0 && (
                 <div className={styles.error} role="alert">
@@ -216,7 +218,7 @@ export function FeedbackDialog({ close, report }: { report: boolean; close: () =
                   <Fields full={full} answers={answers} change={change} errors={errors} />
                 </fieldset>
               </div>
-              {full && (
+              {(full || flagged.length > 0) && (
                 <>
                   <h3>flagged rules · {flagged.length}</h3>
                   {flagged.length ? (

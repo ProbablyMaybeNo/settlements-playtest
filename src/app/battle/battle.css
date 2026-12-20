@@ -168,7 +168,7 @@
 @media screen and (max-width:767px){
  /* Reserve a second row for tabs without moving the title rule. */
  .battle .battle-pane > .tui-pane-body { margin-top: var(--st-touch-min); }
- .battle .battle-pane > .tui-pane-top > div:has(.modes) { position: absolute; inset: 100% 0 auto; }
+ .battle .battle-pane > .tui-pane-top > div:has(.modes) { position: absolute; inset: 100% var(--pane-x) auto; }
  .battle .modes a{min-height:var(--st-touch-min);justify-content:center;flex:1}
  .battle .crew .tui-pip-btn,.battle .tracks span button,.battle .group button{min-width:36px}
  .battle .crew .tui-pip-btn{min-height:44px}
@@ -200,4 +200,57 @@
   .battle .markers tbody th { white-space: normal; }
   .battle .crew tr:first-child td:nth-child(5),
   .battle .markers tr > :nth-child(4) { --cell-end: var(--pane-x); }
+}
+
+@media screen {
+  .battle .mobile-label { display: none; }
+  .battle .prompt { border-bottom: 1px solid var(--st-border-rule); padding-bottom: 8px; margin-bottom: 8px; }
+  .battle .checklist .tui-meter { grid-template-columns: 0 1fr auto; margin-bottom: 8px; }
+  .battle .checklist .modes { gap: 2px; letter-spacing: -.035em; }
+  .battle .checklist .primary { line-height: 1.4; padding: 10px; }
+  .battle .round details[open] { max-height: 21dvh; overflow: auto; }
+  .battle .round summary { color: var(--st-accent-steel); }
+  .battle .tracks > span:not([class]) { display: inline-flex; align-items: center; }
+  .battle .crew .tracks button[data-inspect-id] { color: var(--st-text-secondary); }
+  .battle .tracks button[aria-pressed=true] + button { color: var(--st-accent-amber); }
+  .battle .crew .tui-table tr > :is(td,th):not(:first-child,:last-child) { padding-inline: 3px; }
+  .battle .sheet .topics { height: calc(100% - 36px); }
+}
+@media screen and (min-width:1024px) {
+  .battle .round { max-height: 50dvh; }
+  .battle .crew th:nth-child(4) { width: 7ch; }
+  .battle .crew th:nth-child(5) { width: 9ch; }
+}
+@media screen and (max-width:1023px) {
+  .battle .crew { max-height: calc(100dvh - var(--bottom, 26px) - 12px); scroll-margin-bottom: var(--bottom, 26px); }
+  .battle .crew .tracks .mobile-label { display: inline-flex; }
+}
+@media screen and (max-width:767px) {
+  .battle .crew thead, .battle .crew td:nth-child(2)::before, .battle .crew td:nth-child(3)::before { display:none; }
+  .battle .crew .mobile-label { display:block; }
+  .battle .crew .tracks .mobile-label { display:inline-flex; }
+  .battle .crew .tui-table tr > td { padding: 0; }
+  .battle .crew .tui-table tr > td:nth-child(3) { padding-inline: 0; }
+  .battle .crew .tui-table tr > td:first-child { padding-left: 12px; text-align: left; }
+  .battle .crew .tui-table tr > td:nth-child(5) { padding-right: 12px; }
+  .battle .crew .tracks { padding-right: 8px; }
+  .battle .prompt a { min-height:44px; }
+  .battle .modes { gap: 1px; padding: 0; white-space: nowrap; }
+  .battle .crew .tracks span > button { min-height:44px; }
+}
+@media screen {
+  .battle .checklist h3:not(.on-paper) { display:flex; align-items:center; justify-content:space-between; }
+  .battle .checklist h3 button { color:var(--st-accent-steel); }
+  .battle .tracks span.mobile-label { display:none; }
+  .battle .tracks span button[data-inspect-id] { min-width: 1.5ch; }
+}
+@media screen and (max-width:767px) {
+  .battle .crew .tracks span button[data-inspect-id] { min-width:44px; }
+  .battle .crew .tracks { gap: 0; }
+  .battle .crew .tracks > span { min-width: 50%; }
+  .battle .crew .tracks > .mobile-label { min-width:100%; }
+}
+
+@media screen and (max-width:359px) {
+  .battle .modes a { flex: 1 0 auto; letter-spacing: -.04em; }
 }

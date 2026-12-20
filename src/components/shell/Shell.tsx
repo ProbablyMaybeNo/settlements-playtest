@@ -146,7 +146,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </a>
           <TopBar user={user} active={active} open={() => setPanel("panes")} />
           <main id="content" tabIndex={-1} className={styles.content}>
-            <OpenFeedback.Provider value={() => setPanel("report")}>
+            <OpenFeedback.Provider value={(quick) => setPanel(quick ? "feedback" : "report")}>
               <PaneCommands.Provider value={commands}>{children}</PaneCommands.Provider>
             </OpenFeedback.Provider>
           </main>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Fragment, type ReactNode } from "react";
 import { usePaneCommands } from "../shell/commands";
 import { InspectChip } from "../inspect/Inspect";
@@ -10,12 +10,14 @@ import { getCard } from "@/lib/rules";
 
 const modes = ["setup", "scratchpad", "cheat-sheet"];
 export function BattlePane({
+  mode,
   children,
   right,
   footer,
   commands,
   className,
 }: {
+  mode: "setup" | "scratchpad" | "cheat-sheet";
   children: ReactNode;
   right: ReactNode;
   footer?: ReactNode;
@@ -23,7 +25,7 @@ export function BattlePane({
   className: string;
 }) {
   const router = useRouter();
-  const mode = usePathname().split("/")[2] || "scratchpad";
+
   function cycle(step: number) {
     router.push("/battle/" + modes[(modes.indexOf(mode) + step + modes.length) % modes.length]);
   }
@@ -34,12 +36,12 @@ export function BattlePane({
     "]": () => cycle(1),
     ...commands,
   });
-  const sheet = mode === "cheat-sheet";
+
   return (
     <TuiPane
       page
       number="¹"
-      title={sheet ? "sheet" : "battle"}
+      title="battle"
       className={"battle-pane " + className}
       left={
         <div className="modes" role="tablist" aria-label="Battle mode">
@@ -49,6 +51,7 @@ export function BattlePane({
               {i > 0 && "|"}
               <Link
                 role="tab"
+                aria-label={["1. setup", "2. tracker (scratchpad)", "3. quick ref (cheat sheet)"][i]}
                 id={"tab-" + item}
                 aria-controls="battle-view"
                 tabIndex={mode === item ? 0 : -1}
@@ -56,7 +59,7 @@ export function BattlePane({
                 href={"/battle/" + item}
                 aria-current={mode === item ? "page" : undefined}
               >
-                {item === "cheat-sheet" ? "sheet" : item}
+                {["1. setup", "2. tracker", "3. quick ref"][i]}
               </Link>
             </Fragment>
           ))}

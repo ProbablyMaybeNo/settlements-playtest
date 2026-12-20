@@ -38,7 +38,9 @@ export async function checkTui(page: Page) {
           css.borderRadius !== "0px" ||
           css.boxShadow !== "none" ||
           css.fontFamily !== font ||
-          !["13px", "14px"].includes(css.fontSize) ||
+          (node.matches(".home-header > pre.home-wordmark")
+            ? parseFloat(css.fontSize) !== Math.min(20, Math.max(13, innerWidth / 25))
+            : !["13px", "14px"].includes(css.fontSize)) ||
           css.fontVariantNumeric !== "tabular-nums" ||
           (node.matches("header, footer, .tui-pane-top, dialog, .tui-pane-body") &&
             node.scrollWidth > node.clientWidth + 1)

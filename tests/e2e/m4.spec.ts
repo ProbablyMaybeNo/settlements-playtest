@@ -240,6 +240,9 @@ test("offline core routes hydrate at 320px and leave APIs outside the cache", as
     await expect(dialog(page)).toHaveAccessibleName("feedback ── playtest report");
     await page.keyboard.press("Escape");
   }
+  await expect(page.getByRole("tab", { selected: true })).toHaveText(/learn/);
+  await page.getByRole("tab", { name: /browse/ }).click();
+  await expect(page.locator("[data-result]")).toHaveCount(281);
   await page.getByRole("searchbox").focus();
   await page.keyboard.press("F9");
   await page.keyboard.press("9");

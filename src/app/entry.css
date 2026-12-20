@@ -12,7 +12,6 @@
   max-width: 640px;
 }
 .home nav {
-  margin: var(--pane-gap) auto 0;
   width: 100%;
   max-width: none;
   border: 1px solid var(--st-border-pane);
@@ -48,7 +47,6 @@
   color: var(--st-text-muted);
   font-weight: 400;
 }
-.home li:last-child small,
 .login button:not(.primary) {
   color: var(--st-accent-steel);
 }
@@ -176,4 +174,44 @@
 @media screen and (min-width: 1024px) {
   .login { max-width: var(--st-container-login); }
   .home { max-width: var(--st-container-menu); }
+}
+
+@media screen {
+  .home { display: flex; flex-direction: column; align-items: stretch; }
+  .home-header { display: grid; justify-items: center; margin: 0; }
+  .home-wordmark {
+    margin: 0;
+    font: inherit;
+    font-size: clamp(13px, 4vw, 20px);
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--st-accent-steel);
+    white-space: pre;
+    max-width: 100%;
+  }
+  .home-sub {
+    margin: 8px 0 0;
+    padding-left: 0.3em;            /* balances the trailing letter-space */
+    font-size: var(--st-font-size-dense);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--st-text-muted);
+  }
+  .home > .tui-pane { margin-top: 24px; }   /* header → notice */
+  .home nav { margin: 28px auto 0; }        /* notice → menu (was var(--pane-gap) = 12px) */
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+}
+@media screen and (min-width: 768px) {
+  .home > .tui-pane { margin-top: 32px; }
+  .home nav { margin-top: 40px; }
+}
+@media screen {
+  .centered:has(.home) { padding-block: 12px; }
+  .home-sub { line-height: var(--st-leading-ui); }
+}
+@media screen and (min-width: 768px) {
+  .centered:has(.home) { padding-block: 20px; }
 }
