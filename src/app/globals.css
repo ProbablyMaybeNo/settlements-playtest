@@ -269,3 +269,40 @@ html:has(dialog[open]) { overflow: hidden; }
 @media screen and (max-width:767px){
  html body :is([data-section-flag],[data-drawer-flag]){min-width:var(--st-touch-min);min-height:var(--st-touch-min)}
 }
+
+@media screen {
+  :root {
+    --pane-gap: var(--st-gap-pane-mobile);
+    --pane-x: var(--st-pad-pane-mobile-x);
+    --pane-y: var(--st-pad-pane-mobile-y);
+    --title-gap: var(--st-space-item);
+  }
+  @media (min-width: 1024px) {
+    :root {
+      --pane-gap: var(--st-gap-pane-desktop);
+      --pane-x: var(--st-pad-pane-desktop-x);
+      --pane-y: var(--st-pad-pane-desktop-y);
+      --title-gap: 10px;
+    }
+  }
+  .tui-pane {
+    --inset: var(--pane-x);
+    padding: 0 var(--inset) var(--pane-y);
+  }
+  .tui-pane > .tui-pane-top {
+    margin-inline: calc(-1 * var(--inset));
+    margin-bottom: var(--title-gap);
+  }
+  /* Move the inset into cells so selected rows reach both pane borders. */
+  .tui-pane:has(.tui-table) { --inset: 0px; }
+  .tui-pane .tui-pane-body .tui-table tr > :is(th, td) {
+    padding-inline: var(--st-space-item) var(--cell-end, var(--st-space-item));
+  }
+  .tui-pane .tui-pane-body .tui-table tr > :first-child { padding-left: var(--pane-x); }
+  .tui-pane .tui-pane-body .tui-table tr > :last-child { padding-right: var(--pane-x); }
+  .tui-pane:has(.tui-table) > [data-print="hide"] { padding-inline: var(--pane-x); }
+  dialog p { max-width: var(--st-measure-read); }
+}
+@media print {
+  .tui-pane { padding: 0 var(--st-pad-pane-x) var(--st-pad-pane-y); }
+}

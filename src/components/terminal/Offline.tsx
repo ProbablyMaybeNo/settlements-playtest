@@ -4,7 +4,7 @@ import styles from "./pane.module.css";
 
 export function Offline({ map = false }: { map?: boolean }) {
   return (
-    <div className={styles.center}>
+    <div data-offline className={styles.center}>
       <TuiPane
         page
         focused

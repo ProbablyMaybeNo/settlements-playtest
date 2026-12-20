@@ -165,3 +165,24 @@
 .home [data-hint]::before {
   content: attr(data-hint);
 }
+
+@media screen {
+  /* The shell supplies the entry gutters, including safe areas. */
+  .centered { padding: 0; }
+  .home, .login { max-width: none; }
+  .home .tui-pane-body, .login .tui-pane-body { padding: var(--st-space-group) 4px; }
+  .home p { max-width: var(--st-measure-read); }
+  .home nav { margin-top: var(--st-space-section); }
+  .home a { padding-inline: var(--st-space-group); }
+  .login > p { margin-top: var(--st-space-item); }
+  .login label { margin: var(--st-space-group) 0 4px; }
+  .login .primary, .login > a { margin-top: var(--st-space-section); }
+  .login fieldset > button:not(.primary) { min-height: var(--st-touch-min); }
+}
+@media screen and (min-width: 1024px) {
+  .login { max-width: var(--st-container-login); }
+  .home { max-width: var(--st-container-menu); }
+  .login .tui-pane-body { padding-block: var(--st-space-section); }
+  .home .tui-pane-body { padding-block: 14px; }
+  .home nav { margin-top: 24px; }
+}

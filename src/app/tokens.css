@@ -151,3 +151,39 @@
     --st-print-margin: 10mm;
   }
 }
+
+/* =====================================================================
+   TUI v2.2 spacing, container-width & card-margin tokens (additive).
+   Spec: /workspace/settlements/playtest-app-tui-v2-2-spacing-spec.md
+   Existing v2/v2.1 tokens above are unchanged. Apply under @media screen only.
+   ===================================================================== */
+:root {
+  --st-gutter-narrow: 12px;            /* Outer left/right gutter around panes on phones < 360px (e.g. 320px) */
+  --st-gutter-mobile: 16px;            /* Outer left/right gutter around panes, 360-767px */
+  --st-gutter-tablet: 24px;            /* Outer left/right gutter, 768-1023px */
+  --st-gutter-desktop: 32px;           /* Minimum outer left/right gutter around the centered container, >= 1024px */
+  --st-gutter-block-mobile: 12px;      /* Space between full-bleed top/bottom chrome bars and the first/last pane on mobile */
+  --st-gutter-block-desktop: 16px;     /* Space between full-bleed top/bottom chrome bars and the workspace on desktop */
+  --st-container-login: 440px;          /* Max width: Login column */
+  --st-container-menu: 640px;           /* Max width: Main Menu hub */
+  --st-container-hub: 960px;            /* Max width: Testing, Battle Setup, Battle cheat sheet, Settlement/Map stubs */
+  --st-container-data: 1080px;           /* Max width: Rules, Roster, Battle Scratchpad */
+  --st-gap-pane-mobile: 12px;          /* Pane-to-pane gap < 1024px (v2.2; supersedes 4px --st-gap-pane on screen) */
+  --st-gap-pane-desktop: 16px;         /* Pane-to-pane gap >= 1024px (v2.2) */
+  --st-pad-pane-mobile-x: 14px;        /* Pane inner horizontal padding < 1024px (border to content) */
+  --st-pad-pane-mobile-y: 12px;        /* Pane inner bottom padding < 1024px */
+  --st-pad-pane-desktop-x: 16px;       /* Pane inner horizontal padding >= 1024px */
+  --st-pad-pane-desktop-y: 14px;       /* Pane inner bottom padding >= 1024px */
+  --st-space-item: 8px;               /* Vertical rhythm between tight list items / paragraphs */
+  --st-space-group: 12px;              /* Vertical rhythm between form fields and groups */
+  --st-space-section: 16px;            /* Vertical rhythm between stacked sections */
+  --st-modal-inset: 16px;              /* Minimum viewport inset around dialogs on screens < 768px */
+  --st-modal-inset-desktop: 32px;      /* Minimum viewport inset around dialogs >= 768px */
+  --st-modal-pad: 16px;                /* Dialog inner padding */
+  --st-modal-max-guide: 720px;          /* Start Test Battle guide dialog max width */
+  --st-modal-max-feedback: 680px;       /* Feedback dialog max width */
+  --st-modal-max-default: 520px;        /* Help / panes / inspect dialog max width */
+  --st-measure-read: 68ch;             /* Readable prose measure cap for intro, overview, modal instructions, setup steps */
+  --st-bar-track-max: 320px;            /* Max width of a horizontal progress bar track on desktop */
+  --st-ring-size: 88px;                /* Testing progress ring diameter */
+}

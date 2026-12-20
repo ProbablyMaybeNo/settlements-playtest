@@ -43,7 +43,7 @@
 .table td:has(.group) { overflow: visible; }
 .group { white-space: normal; }
 @media screen and (max-width:767px){
- .split{height:calc(100dvh - var(--bottom) - var(--st-touch-min) - 8px);grid-template-rows:minmax(0,1fr)}
+ .split{height:calc(100dvh - var(--bottom) - var(--st-touch-min) - 2 * var(--st-gutter-block-mobile));grid-template-rows:minmax(0,1fr)}
  .split>section{grid-area:1/1;max-height:none}
  .split>.empty{grid-area:1/1;align-self:end;pointer-events:none;margin:0 0 46px 6px;z-index:1}
  .split[data-detail=true]>.index,.split[data-detail=false]>section:has(article){visibility:hidden;pointer-events:none}
@@ -52,4 +52,12 @@
  .index :global(.tui-pane-ctrl){width:100%;justify-content:center}
  .scope{width:100%;justify-content:space-evenly}
  .scope button{flex:1}
+}
+
+@media screen {
+  .split { gap: var(--pane-gap); }
+  .table thead th:first-child { width: 11ch; }
+}
+@media screen and (max-width: 767px) {
+  .index .table tr > :nth-child(3) { --cell-end: var(--pane-x); width: 7ch; }
 }

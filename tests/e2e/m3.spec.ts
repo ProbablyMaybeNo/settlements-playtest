@@ -309,6 +309,7 @@ for (const viewport of screens) {
       "/battle/cheat-sheet",
     ]) {
       test(path + " tile geometry and axe", async ({ page }) => {
+        const paneGap = viewport.width < 1024 ? 12 : 16;
         await page.goto(path);
         await expect(page.locator("main h1")).toBeVisible();
         await checkTui(page);
@@ -318,14 +319,14 @@ for (const viewport of screens) {
           const [a, b] = await page
             .locator("main .tui-pane")
             .evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect()));
-          expect(b.top - a.bottom).toBe(4);
+          expect(b.top - a.bottom).toBe(paneGap);
           if (!mobile) expect(a.height / (a.height + b.height)).toBeCloseTo(0.42);
         } else if (path.startsWith("/battle")) {
           const tiles = page.locator(".crew, .setup > section, .topics > div");
           const rects = await tiles.evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect()));
           expect(rects).toHaveLength(path.endsWith("sheet") ? 3 : 2);
           for (const [i, tile] of rects.slice(1).entries()) {
-            expect(mobile ? tile.top - rects[i].bottom : tile.left - rects[i].right).toBeCloseTo(4);
+            expect(mobile ? tile.top - rects[i].bottom : tile.left - rects[i].right).toBeCloseTo(paneGap);
           }
           if (mobile && path.endsWith("scratchpad")) {
             expect(

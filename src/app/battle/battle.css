@@ -98,15 +98,13 @@
   .battle .topic > .tui-pane-body { overflow: visible; }
   .battle .crew .tui-table { table-layout: fixed; }
   .battle .tracks { gap: 0 .5ch; }
-  .battle .crew th:nth-child(1) { width: 9ch; }
+  .battle .crew th:nth-child(1) { width: 11ch; }
   .battle .crew th:nth-child(2) { width: 10ch; }
   .battle .crew th:nth-child(3) { width: 16ch; }
   .battle .crew th:nth-child(4) { width: 6ch; }
   .battle .crew th:nth-child(5) { width: 8ch; }
-}
-@media screen and (min-width: 1024px) and (max-width: 1160px) {
-  .battle .checklist .modes { padding-inline: 2px; gap: 3px; }
-  .battle .checklist .tui-meter { grid-template-columns: 0 3ch auto; gap: 3px; }
+  .battle .checklist .modes { padding-inline: 0; gap: 2px; }
+  .battle .checklist .tui-meter { grid-template-columns: 0 3ch auto; gap: 2px; }
 }
 @media screen and (max-width: 1023px) {
   .battle .board, .battle .sheet {
@@ -189,3 +187,21 @@
  .battle .crew td:nth-child(3)::before{content:"stress"}
 }
 @media screen and (max-width:767px){.battle .crew tbody tr{height:auto}}
+
+@media screen {
+  .battle { --gap: var(--pane-gap); }
+  .battle .step { margin-bottom: var(--st-space-group); }
+  .battle .step p { margin-top: 4px; }
+  .battle :is(.step, .briefing) p { max-width: var(--st-measure-read); }
+  .battle .board .tui-pane-body > :not(table, img) {
+    padding-inline: var(--pane-x);
+  }
+}
+@media screen and (max-width: 767px) {
+  .battle h2 [data-section-flag] { min-height: var(--st-touch-min); }
+  .battle .crew tbody + tbody { margin-top: var(--gap); }
+  .battle .tracks { row-gap: 4px; }
+  .battle .markers tbody th { white-space: normal; }
+  .battle .crew tr:first-child td:nth-child(5),
+  .battle .markers tr > :nth-child(4) { --cell-end: var(--pane-x); }
+}

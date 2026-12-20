@@ -22,7 +22,7 @@
 .overview .tui-pane-top > span:last-child {
   background: var(--st-border-accent);
 }
-.testing .primary {
+.testing > div > .primary {
   margin: 10px auto;
 }
 .testing dl > div {
@@ -167,7 +167,7 @@ dialog.guide {
     gap: 1ch;
     padding-block: 9px;
   }
-  .testing .primary {
+  .testing > div > .primary {
     margin: 16px auto;
   }
   .path {
@@ -236,4 +236,48 @@ dialog.guide {
     line-height: 1.3;
     padding: 4px;
   }
+}
+
+@media screen {
+  .testing, .testing > div { gap: var(--pane-gap); }
+  .testing .tui-pane-body { padding: 4px 0 0; }
+  .testing :is(p, dd), .instructions { max-width: var(--st-measure-read); }
+  .overview p + p { margin-top: var(--st-space-item); }
+  .testing > div > .primary { margin: 4px auto; }
+  .testing dl > div { padding-block: var(--st-space-item); }
+  .testing dl + a { display: inline-block; margin-top: var(--st-space-group); }
+  .progress {
+    grid-template-columns: var(--st-ring-size) minmax(0, 1fr);
+    gap: var(--st-space-section);
+    margin-block: var(--st-space-group);
+  }
+  .path {
+    max-width: 480px;
+    margin: var(--st-space-section) auto;
+    grid-template-columns: 1fr clamp(24px, 10%, 48px) 1fr clamp(24px, 10%, 48px) 1fr;
+  }
+  .played { margin-top: var(--st-space-group); }
+  .testing p:has(time) { padding-block: 6px; margin-top: 0; }
+  dialog.guide { max-width: var(--st-modal-max-guide); }
+  .stepper { padding: 0 0 var(--st-space-group); }
+  .instructions { padding: var(--st-space-group) 0; }
+  .instructions li { margin-block: var(--st-space-item); }
+  .launch { gap: var(--st-space-item) 2ch; padding: var(--st-space-group) 0; }
+  .launch + .stepper { padding: var(--st-space-group) 0 0; }
+}
+@media screen and (min-width: 1024px) {
+  .testing .tui-pane-body { padding-top: 6px; }
+  .testing dl > div { padding-block: 10px; }
+  .progress .tui-meter-track { max-width: var(--st-bar-track-max); }
+  .path { margin-block: 20px; }
+}
+@media screen and (max-width: 767px) {
+  .instructions :is(ol, ul) { padding-left: 2ch; }
+  .stepper { gap: 4px; }
+  .stepper span { display: block; overflow-wrap: anywhere; max-width: 100%; }
+  .stepper button { align-self: stretch; }
+}
+@media screen and (max-width: 365px) {
+  .stepper span { letter-spacing: -.4px; }
+  .stepper button:last-child span { letter-spacing: -1.25px; }
 }
