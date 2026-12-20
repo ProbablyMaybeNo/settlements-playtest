@@ -9,10 +9,10 @@ const byId = new Map(cards.map((card) => [card.id, card]));
 
 describe("committed vault", () => {
   it("contains the complete snapshot including the deferred alternate", () => {
-    expect(cards).toHaveLength(281);
-    expect(cards.filter((c) => c.kind === "rule")).toHaveLength(81);
-    expect(cards.filter((c) => c.kind === "item")).toHaveLength(200);
-    expect(meta).toMatchObject({ ruleCount: 81, itemCount: 200, totalCount: 281 });
+    expect(cards).toHaveLength(meta.totalCount);
+    expect(cards.filter((c) => c.kind === "rule")).toHaveLength(meta.ruleCount);
+    expect(cards.filter((c) => c.kind === "item")).toHaveLength(meta.itemCount);
+    expect(meta).toMatchObject({ ruleCount: 80, itemCount: 224, totalCount: 304 });
     expect(byId.size).toBe(cards.length);
     for (let n = 587; n <= 591; n++) expect(byId.has(`V2-${n}`)).toBe(true);
     expect(byId.get("V2-591")).toMatchObject({ status: "Deferred", publication: "Deferred" });
@@ -43,7 +43,7 @@ describe("committed vault", () => {
     expect(byId.get("V2-486")?.ruleHtml).toContain('href="/rules/V2-570">Claymore</a>');
     expect(new Set(glossary.filter((g) => g.kind === "keyword").map((g) => g.id)).size).toBe(30);
     expect(glossary.filter((g) => g.kind === "characteristic")).toHaveLength(8);
-    expect(glossary.filter((g) => g.kind === "condition")).toHaveLength(33);
+    expect(glossary.filter((g) => g.kind === "condition")).toHaveLength(32);
   });
 });
 

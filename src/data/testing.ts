@@ -1,3 +1,5 @@
+import meta from "./generated/meta.json";
+
 export const steps = [
   {
     title: "Step 1 of 5 — Prepare the Table & Crews",
@@ -42,7 +44,7 @@ export const steps = [
       [
         "Alternate activations: Activate one fighter at a time. Each fighter gets 1 Move action + 1 Core action in either order (max 1 attack per activation; Sprint, Charge, and Aerial Assault spend Move + Core; unused actions are lost) (V2-055).",
         "Move actions: Move, Climb, Jump, Sneak, Recover.",
-        "Core actions: Attack, Interact, Hack, Repair, Loot, Secure, Hide, Deploy, Revive, ALERT, Aim, Observe, Reload, Rally, Use Item, Disengage, Carry.",
+        "Core actions: Attack, Interact, Hack, Repair, Loot, Secure, Hide, Deploy, Revive, ALERT, Observe, Reload, Rally, Use Item, Disengage, Carry.",
       ],
       [
         "Reactions: A fighter with an ALERT token may react during an enemy activation (once per round, does not spend Move/Core, cannot trigger another reaction) (V2-055, V2-007).",
@@ -99,7 +101,7 @@ export const fallback = {
   battles: 0,
   target: 20,
   reviewed: 0,
-  rules: 81,
+  rules: meta.ruleCount,
   resolved: 0,
   flags: 0,
   live: false,
