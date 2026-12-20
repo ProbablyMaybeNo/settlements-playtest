@@ -4,22 +4,35 @@
   max-height: 86dvh;
   padding: 0;
   color: var(--st-text-primary);
-  background: var(--st-surface-raised);
-  border: 1px solid var(--st-border-focus);
-  border-top: none;
+  background: transparent;
+  border: none;
 }
 .dialog::backdrop { background: var(--st-surface-scrim); }
 .window {
+  position: relative;
+  --pane-top-h: 18px;
   display: flex;
   flex-direction: column;
   max-height: calc(86dvh - 1px);
   padding: 0 var(--st-pad-pane-x) var(--st-pad-pane-y);
 }
+.window::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--pane-top-h) / 2) 0 0;
+  background: var(--st-surface-raised);
+  border: 1px solid var(--st-border-focus);
+  border-top: none;
+  pointer-events: none;
+  z-index: 0;
+}
+.window > * { position: relative; z-index: 1; }
 .window > :global(.tui-pane-top)::before, .window :global(.tui-pane-rule) { background: var(--st-border-focus); }
 .window > :global(.tui-pane-top) button { color: var(--st-accent-steel); padding-inline: 5px; white-space: nowrap; }
-.window > :global(.tui-pane-top)::after { content: ""; width: 6px; height: 1px; background: var(--st-border-focus); }
-@media (max-width: 767px) {
-  .window > :global(.tui-pane-top) button { min-height: var(--st-row-h-mobile); }
+.window > :global(.tui-pane-top)::after { content: ""; width: 8px; flex: none; height: 1px; background: var(--st-border-focus); }
+@media screen and (max-width: 767px) {
+  .window:has(> :global(.tui-pane-top) button) { --pane-top-h: var(--st-touch-min); }
+  .window > :global(.tui-pane-top) button { min-height: var(--st-touch-min); }
 }
 .window > :global(.tui-pane-top) button { flex:none }
 

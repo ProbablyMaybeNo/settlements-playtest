@@ -171,9 +171,9 @@
   --st-gap-pane-mobile: 12px;          /* Pane-to-pane gap < 1024px (v2.2; supersedes 4px --st-gap-pane on screen) */
   --st-gap-pane-desktop: 16px;         /* Pane-to-pane gap >= 1024px (v2.2) */
   --st-pad-pane-mobile-x: 14px;        /* Pane inner horizontal padding < 1024px (border to content) */
-  --st-pad-pane-mobile-y: 12px;        /* Pane inner bottom padding < 1024px */
+  --st-pad-pane-mobile-y: 14px;        /* Pane inner bottom padding < 1024px */
   --st-pad-pane-desktop-x: 16px;       /* Pane inner horizontal padding >= 1024px */
-  --st-pad-pane-desktop-y: 14px;       /* Pane inner bottom padding >= 1024px */
+  --st-pad-pane-desktop-y: 16px;       /* Pane inner bottom padding >= 1024px */
   --st-space-item: 8px;               /* Vertical rhythm between tight list items / paragraphs */
   --st-space-group: 12px;              /* Vertical rhythm between form fields and groups */
   --st-space-section: 16px;            /* Vertical rhythm between stacked sections */

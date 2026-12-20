@@ -330,7 +330,7 @@ function LiveRoster({ crew }: { crew: Crew }) {
       <InspectProvider key={fighter.id}>
         <TuiPane
           title={`▸ inspecting: ${fighter.name} · ${crew.toUpperCase()} ${fighter.role} (${fighter.cost}cr · ${fighter.grade})`}
-          className={styles.inspector}
+          className={`tui-pane-wrap ${styles.inspector}`}
           focused={inspecting}
           tabIndex={-1}
           ref={inspector}

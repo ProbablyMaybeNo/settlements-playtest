@@ -99,7 +99,9 @@ for (const viewport of screens) {
     test.use({ viewport });
     test("walkthrough, progress, playtest path and changelog", async ({ page }) => {
       await page.goto("/testing");
-      await expect(page.locator(".overview")).toHaveCSS("border-left-color", "rgb(127, 180, 202)");
+      await expect(page.locator(".overview")).toHaveCSS("border-left", "1px solid rgb(127, 180, 202)", {
+        pseudo: "before",
+      });
       await expect(page.getByText("What you need to play")).toBeVisible();
       await expect(page.locator("dt")).toHaveCount(6);
       await expect(page.getByRole("img", { name: /battles logged/ })).toBeVisible();

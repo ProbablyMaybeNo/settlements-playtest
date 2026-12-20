@@ -20,7 +20,8 @@
 @media screen {
   .center { grid-template-columns: minmax(0, 1fr); }
   .center > section { width: 100%; max-width: var(--st-container-menu); }
-  .center p { margin-top: var(--st-space-item); max-width: var(--st-measure-read); }
+  .center p { max-width: var(--st-measure-read); }
+  .center p + p { margin-top: var(--st-space-item); }
   .links { margin-top: var(--st-space-section); }
 }
 @media screen and (max-width: 767px) {

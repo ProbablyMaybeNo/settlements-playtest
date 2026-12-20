@@ -41,13 +41,30 @@ html:has(dialog[open]) { overflow: hidden; }
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  background: var(--st-surface-pane);
-  border: 1px solid var(--st-border-pane);
-  border-top: none; /* top border is drawn by .tui-pane-top */
+  --pane-top-h: 18px;
+  background: transparent;
+  border: none;
   padding: 0 var(--st-pad-pane-x) var(--st-pad-pane-y);
 }
 
-.tui-pane[data-focused="true"] {
+/* Start the fill and sides on the title rule, leaving the upper half clear. */
+.tui-pane::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--pane-top-h) / 2) 0 0;
+  pointer-events: none;
+  z-index: 0;
+  background: var(--st-surface-pane);
+  border: 1px solid var(--st-border-pane);
+  border-top: none; /* top border is drawn by .tui-pane-top */
+}
+
+.tui-pane > * {
+  position: relative;
+  z-index: 1;
+}
+
+.tui-pane:is([data-focused="true"], :focus-within)::before {
   border-color: var(--st-border-focus);
 }
 
@@ -57,13 +74,20 @@ html:has(dialog[open]) { overflow: hidden; }
   align-items: center;
   gap: 0;
   margin: 0 calc(var(--st-pad-pane-x) * -1) var(--st-pad-pane-y);
-  height: 18px;
+  height: var(--pane-top-h);
   font-size: var(--st-font-size-dense);
   line-height: 1;
   user-select: none;
 }
 
 /* Hairline segments that connect the corners, title, and controls */
+.tui-pane-top::before,
+.tui-pane-top::after,
+.tui-pane-top > span {
+  align-self: flex-start;
+  margin-top: calc(var(--pane-top-h) / 2);
+}
+
 .tui-pane-top::before {
   content: "";
   width: 8px;
@@ -79,8 +103,8 @@ html:has(dialog[open]) { overflow: hidden; }
   min-width: 6px;
 }
 
-.tui-pane[data-focused="true"] .tui-pane-top::before,
-.tui-pane[data-focused="true"] .tui-pane-rule {
+.tui-pane:is([data-focused="true"], :focus-within) > .tui-pane-top::before,
+.tui-pane:is([data-focused="true"], :focus-within) > .tui-pane-top > .tui-pane-rule {
   background: var(--st-border-focus);
 }
 
@@ -229,7 +253,10 @@ html:has(dialog[open]) { overflow: hidden; }
 .tui-pip-btn:hover { color: var(--st-accent-steel); }
 
 @media screen and (max-width: 767px) {
-  .tui-pane-top { min-height: var(--st-row-h-mobile); }
+  .tui-pane:has(> .tui-pane-top :is(button, a)) {
+    --pane-top-h: var(--st-touch-min);
+    --title-gap: 4px;
+  }
   .tui-pane-ctrl button, .tui-table tbody tr, .tui-pip-btn { height: var(--st-row-h-mobile); }
   .tui-pip-btn { min-width: 36px; }
   .tui-pips { gap: 4px; }
@@ -239,7 +266,7 @@ html:has(dialog[open]) { overflow: hidden; }
   [data-print="hide"], button, dialog, .tui-pane-ctrl { display: none !important; }
   html { font-size: 10pt; }
   html, body { background: #fff; color: #000; }
-  .tui-pane { border-width: .5pt; }
+  .tui-pane::before { background: #fff; border-width: .5pt; border-color: #000; }
   .tui-pane-body { overflow: visible; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -250,10 +277,6 @@ html:has(dialog[open]) { overflow: hidden; }
   }
 }
 
-.tui-pane:focus-within { border-color: var(--st-border-focus); }
-.tui-pane:focus-within > .tui-pane-top::before,
-.tui-pane:focus-within > .tui-pane-top > .tui-pane-rule { background: var(--st-border-focus); }
-
 [role=alert]{color:var(--st-accent-coral)}
 :is(input,textarea,select):hover{border-color:var(--st-border-accent)}
 :is(button:enabled,a,summary):hover{color:var(--st-text-bright);background-color:var(--st-surface-hover)}
@@ -261,7 +284,7 @@ html:has(dialog[open]) { overflow: hidden; }
 :is(button,input):disabled {color:var(--st-text-disabled);border-color:var(--st-border-disabled)}
 @media screen and (max-width:767px){
  html body :is(a,button,input,select,textarea,summary){min-height:36px;min-width:36px}
- html body :is(.tui-pane-ctrl button,.tui-pip-btn,form button[type=submit],footer button,.tui-pane-top:has(button,a)){min-height:var(--st-touch-min)}
+ html body :is(.tui-pane-ctrl button,.tui-pip-btn,form button[type=submit],footer button){min-height:var(--st-touch-min)}
  [data-inspect-id]{text-decoration:underline dotted}
  .tui-pane-body a:not([class],[data-result]),.tui-num a{display:inline-flex;align-items:center}
 }
@@ -275,17 +298,16 @@ html:has(dialog[open]) { overflow: hidden; }
     --pane-gap: var(--st-gap-pane-mobile);
     --pane-x: var(--st-pad-pane-mobile-x);
     --pane-y: var(--st-pad-pane-mobile-y);
-    --title-gap: var(--st-space-item);
   }
   @media (min-width: 1024px) {
     :root {
       --pane-gap: var(--st-gap-pane-desktop);
       --pane-x: var(--st-pad-pane-desktop-x);
       --pane-y: var(--st-pad-pane-desktop-y);
-      --title-gap: 10px;
     }
   }
   .tui-pane {
+    --title-gap: calc(var(--pane-y) - var(--pane-top-h) / 2);
     --inset: var(--pane-x);
     padding: 0 var(--inset) var(--pane-y);
   }
@@ -293,8 +315,21 @@ html:has(dialog[open]) { overflow: hidden; }
     margin-inline: calc(-1 * var(--inset));
     margin-bottom: var(--title-gap);
   }
-  /* Move the inset into cells so selected rows reach both pane borders. */
-  .tui-pane:has(.tui-table) { --inset: 0px; }
+  /* Long headings can grow down while the rule stays on the first line. */
+  .tui-pane-wrap > .tui-pane-top {
+    height: auto;
+    min-height: var(--pane-top-h);
+    align-items: flex-start;
+  }
+  .tui-pane-wrap > .tui-pane-top > .tui-pane-title {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 18px;
+    margin-top: calc((var(--pane-top-h) - 18px) / 2);
+  }
+  .tui-pane-wrap > .tui-pane-top > .tui-pane-ctrl { min-height: var(--pane-top-h); }
+  /* Keep table backgrounds inside the hairline and move the remaining inset into cells. */
+  .tui-pane:has(.tui-table) { --inset: 1px; }
   .tui-pane .tui-pane-body .tui-table tr > :is(th, td) {
     padding-inline: var(--st-space-item) var(--cell-end, var(--st-space-item));
   }
