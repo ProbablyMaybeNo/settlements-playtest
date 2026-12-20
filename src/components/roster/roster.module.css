@@ -16,8 +16,6 @@
 .table button { width: 100%; text-align: left; height: var(--st-row-h); scroll-margin-top: var(--st-row-h); outline-offset: -2px; }
 .table button span { display: inline-block; width: 2ch; }
 .inspector { outline-offset: -2px; }
-.inspector :global(.tui-pane-title) { white-space: normal; line-height: var(--st-leading-ui); }
-.inspector :global(.tui-pane-top) { height: auto; }
 .split { display: grid; gap: 1ch; }
 .split h3, .rows .subhead { font-weight: bold; color: var(--st-text-primary); }
 .rows { display: grid; grid-template-columns: 8ch minmax(0, 1fr); align-items: baseline; margin-block: 4px; }
@@ -57,6 +55,7 @@
   .switcher { gap: 4px; padding-inline: 2px; }
 }
 @media print {
+  .preview::before { display: none; }
   .preview, .preview > :global(.tui-pane-body) { display: block; padding: 0; border: 0; }
   .preview > :global(.tui-pane-top) { display: none; }
   .sheet + .sheet { break-before: page; }

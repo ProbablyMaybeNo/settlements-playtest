@@ -5,8 +5,7 @@
 }
 .battle :is(button, a):hover { color: var(--st-text-bright); }
 .battle button:focus-visible { outline-offset: -2px; }
-.battle :is(.tui-pane-title, .tui-pane-top) { height: auto; white-space: normal; line-height: var(--st-leading-ui); }
-.battle .tui-pane-top { min-height: 18px; }
+.battle :is(.tui-pane-title, .tui-pane-top) { white-space: normal; line-height: var(--st-leading-ui); }
 .battle .tui-pane-top > div:has(.modes) { flex: none; }
 .battle .tui-pane-ctrl [data-inspect-id], .battle [data-section-flag] { color: var(--st-accent-steel); }
 .battle :is(.setup, .pad, .topics), .battle .topics > div { display: grid; gap: var(--gap); grid-template-columns: minmax(0, 1fr); }
@@ -134,9 +133,7 @@
   .battle .step :is(p, .references) { padding-left: 3ch; }
 }
 @media screen and (max-width: 530px) {
-  .battle .battle-pane > .tui-pane-top { flex-wrap: wrap; }
-  .battle .battle-pane > .tui-pane-top .tui-pane-ctrl { flex: 1 0 90%; justify-content: flex-end; }
-  .battle .battle-pane > .tui-pane-top .tui-pane-ctrl::before { content: ""; height: 1px; flex: 1; background: var(--st-border-pane); }
+  .battle .battle-pane > .tui-pane-top .tui-pane-ctrl { padding-inline: 1px; }
   .battle .modes { gap: 4px; padding-inline: 2px; }
   .battle .crew :is(td, thead th) { padding: 0; }
   .battle [data-fighter] span { width: 1ch; }
@@ -147,13 +144,12 @@
 }
 @media screen and (min-width: 390px) and (max-width: 530px) {
   .battle .round .modes { gap: 2px; padding-inline: 0; }
-  .battle .battle-pane.round > .tui-pane-top .tui-pane-ctrl { flex: none; padding-inline: 1px; }
-  .battle .battle-pane.round > .tui-pane-top .tui-pane-ctrl::before { display: none; }
 }
 @media print {
   .battle { font-size: 9pt; line-height: 1.25; }
   .battle :is(.setup, .sheet, .topic, .board, .checklist, .on-paper, .board img) { display: block; }
   .battle :is(.sheet, .board, .checklist) { border: 0; padding: 0; }
+  .battle :is(.battle-pane, .board, .checklist, .topic)::before,
   .battle .battle-pane > .tui-pane-top { display: none; }
   .battle .board { break-before: page; }
   .battle .board img { width: 112mm; margin: auto; filter: grayscale(1); }
@@ -170,9 +166,9 @@
 #battle-view{display:contents}
 .prompt{color:var(--st-accent-amber)}
 @media screen and (max-width:767px){
- .battle .battle-pane>.tui-pane-top{flex-wrap:wrap}
- .battle .battle-pane>.tui-pane-top>div:has(.modes){order:3;flex-basis:100%}
- .battle .battle-pane>.tui-pane-top .tui-pane-ctrl{flex:none}
+ /* Reserve a second row for tabs without moving the title rule. */
+ .battle .battle-pane > .tui-pane-body { margin-top: var(--st-touch-min); }
+ .battle .battle-pane > .tui-pane-top > div:has(.modes) { position: absolute; inset: 100% 0 auto; }
  .battle .modes a{min-height:var(--st-touch-min);justify-content:center;flex:1}
  .battle .crew .tui-pip-btn,.battle .tracks span button,.battle .group button{min-width:36px}
  .battle .crew .tui-pip-btn{min-height:44px}

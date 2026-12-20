@@ -7,13 +7,12 @@
   font-size: 13px;
 }
 .testing .tui-pane-body {
-  padding: 8px;
   line-height: 1.45;
 }
 .testing p + p {
   margin-top: 10px;
 }
-.testing .overview {
+.testing .overview::before {
   background: var(--st-surface-select-steel);
   border-color: var(--st-border-accent);
 }
@@ -130,7 +129,7 @@ dialog.guide {
 }
 .instructions ol,
 .instructions ul {
-  padding-left: 3ch;
+  padding-left: 28px;
 }
 .instructions li {
   margin-block: 6px;
@@ -157,9 +156,6 @@ dialog.guide {
     grid-template-rows: auto auto minmax(0, 1fr);
     align-content: stretch;
     min-height: 0;
-  }
-  .testing .tui-pane-body {
-    padding: 14px;
   }
   .testing dl > div {
     display: grid;
@@ -240,11 +236,11 @@ dialog.guide {
 
 @media screen {
   .testing, .testing > div { gap: var(--pane-gap); }
-  .testing .tui-pane-body { padding: 4px 0 0; }
   .testing :is(p, dd), .instructions { max-width: var(--st-measure-read); }
   .overview p + p { margin-top: var(--st-space-item); }
   .testing > div > .primary { margin: 4px auto; }
   .testing dl > div { padding-block: var(--st-space-item); }
+  .testing dl > div:first-child, .testing p:first-child:has(time) { padding-top: 0; }
   .testing dl + a { display: inline-block; margin-top: var(--st-space-group); }
   .progress {
     grid-template-columns: var(--st-ring-size) minmax(0, 1fr);
@@ -266,13 +262,11 @@ dialog.guide {
   .launch + .stepper { padding: var(--st-space-group) 0 0; }
 }
 @media screen and (min-width: 1024px) {
-  .testing .tui-pane-body { padding-top: 6px; }
   .testing dl > div { padding-block: 10px; }
   .progress .tui-meter-track { max-width: var(--st-bar-track-max); }
   .path { margin-block: 20px; }
 }
 @media screen and (max-width: 767px) {
-  .instructions :is(ol, ul) { padding-left: 2ch; }
   .stepper { gap: 4px; }
   .stepper span { display: block; overflow-wrap: anywhere; max-width: 100%; }
   .stepper button { align-self: stretch; }

@@ -72,7 +72,7 @@ export function CardView({ back, card, suffix, focused, onFocus, flagRef }: Prop
     <InspectProvider suffix={suffix}>
       <TuiPane
         title={`${card.id} ${card.name}`}
-        className={styles.reader}
+        className={`tui-pane-wrap ${styles.reader}`}
         ref={reader}
         tabIndex={-1}
         focused={focused}

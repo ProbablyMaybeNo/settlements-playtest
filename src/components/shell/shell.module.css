@@ -56,7 +56,7 @@
 .mobile {display:none}
 .header strong {color:var(--st-text-bright)}
 .crt {margin-left:auto;color:var(--st-accent-steel)}
-.account {max-width:18ch;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:var(--st-text-secondary)}
+.account {flex-shrink:0;max-width:18ch;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:var(--st-text-secondary)}
 .shell:has(.crt[aria-pressed=true])::after {
  content:"";pointer-events:none;position:fixed;inset:0;z-index:700;
  background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.14) 2px 3px);
@@ -116,6 +116,7 @@
   .shell:has(:global(.home)) { --container: var(--st-container-menu); }
   .shell:has(:global(.testing), :global(.battle .setup), :global(.battle .sheet), [data-offline]) {
     --container: var(--st-container-hub);
+    & .nav strong { display: none; }
   }
   .content > * { width: 100%; max-width: var(--container); margin-inline: auto; min-width: 0; }
   .header, .nav, .status { gap: 1ch; }

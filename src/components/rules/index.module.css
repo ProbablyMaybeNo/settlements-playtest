@@ -48,8 +48,8 @@
  .split>.empty{grid-area:1/1;align-self:end;pointer-events:none;margin:0 0 46px 6px;z-index:1}
  .split[data-detail=true]>.index,.split[data-detail=false]>section:has(article){visibility:hidden;pointer-events:none}
  .row a{display:block;line-height:36px;overflow:hidden;text-overflow:ellipsis}
- .index :global(.tui-pane-top){height:auto;flex-wrap:wrap}
- .index :global(.tui-pane-ctrl){width:100%;justify-content:center}
+ .index > :global(.tui-pane-body) { margin-top: var(--st-touch-min); }
+ .index :global(.tui-pane-ctrl) { position: absolute; inset: 100% 0 auto; justify-content: center; }
  .scope{width:100%;justify-content:space-evenly}
  .scope button{flex:1}
 }

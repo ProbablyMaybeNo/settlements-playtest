@@ -176,7 +176,10 @@ for (const [width, height] of [
       .click();
     const panel = dialog(page);
     await full(page);
-    await expect(panel).toHaveCSS("border-left", "1px solid rgb(228, 104, 118)");
+    await expect(panel).toHaveCSS("border-left-width", "0px");
+    await expect(panel.locator(":scope > div")).toHaveCSS("border-left", "1px solid rgb(228, 104, 118)", {
+      pseudo: "before",
+    });
     await expect(panel).toHaveCSS("max-width", "680px");
     await panel.getByText(/packet questions/).click();
     await panel.getByText(/balance notes/).click();

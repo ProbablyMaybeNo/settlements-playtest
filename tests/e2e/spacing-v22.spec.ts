@@ -29,7 +29,72 @@ async function box(locator: Locator) {
   return (await locator.boundingBox())!;
 }
 
+async function checkFrames(page: Page) {
+  const frames = await page.locator(".tui-pane:visible, dialog[open] > div").evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const frame = getComputedStyle(node, "::before");
+      const outer = getComputedStyle(node.closest("dialog") ?? node);
+      const bar = node.querySelector(":scope > .tui-pane-top")!;
+      const rule = bar.querySelector(".tui-pane-rule")!.getBoundingClientRect();
+      const body = node.querySelector(":scope > .tui-pane-body")?.getBoundingClientRect();
+      const controls = Array.from(bar.querySelectorAll("button, a, input"));
+      const rect = node.getBoundingClientRect();
+      return {
+        title: node.querySelector(".tui-pane-title")!.textContent,
+        bodyInsideFrame: !body || (body.left >= rect.left + 1 && body.right <= rect.right - 1),
+        controlsAboveBody: !body || controls.every((el) => el.getBoundingClientRect().bottom <= body.top),
+        background: outer.backgroundColor,
+        border: outer.borderLeftWidth,
+        fill: frame.backgroundColor,
+        sides: [frame.borderLeftWidth, frame.borderRightWidth, frame.borderBottomWidth],
+        offset: parseFloat(frame.top),
+        ruleMidY: rule.top + rule.height / 2 - rect.top,
+        interactive: !!bar.querySelector("button, a"),
+      };
+    }),
+  );
+  expect(frames.length).toBeGreaterThan(0);
+  for (const frame of frames) {
+    expect(frame, frame.title ?? "").toMatchObject({
+      background: "rgba(0, 0, 0, 0)",
+      border: "0px",
+      bodyInsideFrame: true,
+      controlsAboveBody: true,
+      sides: ["1px", "1px", "1px"],
+      offset: frame.interactive && page.viewportSize()!.width < 768 ? 22 : 9,
+    });
+    expect(frame.fill, frame.title ?? "").not.toBe("rgba(0, 0, 0, 0)");
+    expect(Math.abs(frame.offset - frame.ruleMidY), frame.title ?? "").toBeLessThanOrEqual(1);
+  }
+}
+
+async function checkMenu(page: Page) {
+  const notice = await box(page.locator(".home .tui-pane"));
+  const rule = await box(page.locator(".home .tui-pane-rule"));
+  const text = await box(page.locator(".home p"));
+  const top = text.y - rule.y - rule.height / 2;
+  const bottom = notice.y + notice.height - text.y - text.height;
+  expect(Math.abs(top - bottom)).toBeLessThanOrEqual(4);
+  const nav = page.locator(".home nav");
+  const menu = await box(nav);
+  expect(Math.abs(menu.width - notice.width)).toBeLessThanOrEqual(1);
+  expect(menu.x).toBe(notice.x);
+  expect(menu.y - notice.y - notice.height).toBe(page.viewportSize()!.width >= 1024 ? 16 : 12);
+  const padding = await nav.evaluate((node) => {
+    const css = getComputedStyle(node);
+    return [css.paddingTop, css.paddingBottom, css.paddingLeft, css.paddingRight];
+  });
+  expect(padding).toEqual(["8px", "8px", "8px", "8px"]);
+}
+
+async function checkAccount(page: Page) {
+  const account = page.locator("header").getByText("usr:guest", { exact: true });
+  await expect(account).toBeVisible();
+  expect(await account.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+}
+
 async function common(page: Page) {
+  await checkFrames(page);
   expect(
     await page.evaluate(() => {
       const root = document.documentElement;
@@ -155,6 +220,8 @@ for (const viewport of screens) {
           await expect(bar).toHaveCSS("padding-left", wrapper.x + "px");
         }
         await panes(page, desktop);
+        if (path === "/") await checkMenu(page);
+        if (desktop && path !== "/login") await checkAccount(page);
         const clipped = await page
           .locator(".tui-pane-title:visible")
           .evaluateAll((titles) =>
@@ -209,6 +276,15 @@ for (const viewport of screens) {
         expect(rect.width).toBeLessThanOrEqual(max);
         await expect(dialog.locator(":scope > div")).toHaveCSS("padding", "0px 16px 16px");
         await common(page);
+        if (name === "guide") {
+          const body = await box(dialog.locator(".instructions"));
+          const list = dialog.locator(".instructions > ol");
+          const indent = await list.evaluate((el) => parseFloat(getComputedStyle(el).paddingLeft));
+          expect(indent).toBeGreaterThanOrEqual(24);
+          const items = await list.locator("li").all();
+          expect(items.length).toBeGreaterThan(0);
+          for (const item of items) expect((await box(item)).x).toBeGreaterThanOrEqual(body.x + 20);
+        }
         if (desktop && name === "guide")
           await measure(dialog.locator(".instructions, .instructions li"));
       });
@@ -246,3 +322,12 @@ for (const path of ["/battle/cheat-sheet", "/roster", "/roster/print"]) {
     }
   });
 }
+
+test("guest account fits at 960px", async ({ page }) => {
+  await page.setViewportSize({ width: 960, height: 800 });
+  for (const [path] of routes) {
+    if (path === "/login") continue;
+    await visit(page, path);
+    await checkAccount(page);
+  }
+});
