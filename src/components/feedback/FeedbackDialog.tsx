@@ -132,8 +132,29 @@ export function FeedbackDialog({ close, report }: { report: boolean; close: () =
       title="feedback ── playtest report"
       onDismiss={dismiss}
       titleAction={
+        <button type="button" disabled={busy} onClick={dismiss}>
+          [esc] close
+        </button>
+      }
+    >
+      {received ? (
+        <div className={styles.body} role="status">
+          <strong className={styles.saved}>● saved ✓ · thank you</strong>
+          <p>
+            SESSION {receipt.code || "—"}　 CREW {receipt.crew || "—"}
+          </p>
+          <p>RECEIVED {receipt.time}</p>
+          <p>FLAGS INCLUDED {receipt.flagCount}</p>
+          <div className={styles.actions}>
+            <button className={styles.primary} autoFocus onClick={close}>
+              [ CLOSE ]
+            </button>
+            <button onClick={another}>[ SEND ANOTHER ]</button>
+          </div>
+        </div>
+      ) : (
         <>
-          {!received && !confirm && (
+          {!confirm && (
             <div
               className={styles.tabs}
               role="tablist"
@@ -169,29 +190,6 @@ export function FeedbackDialog({ close, report }: { report: boolean; close: () =
               &gt;
             </div>
           )}
-          <button type="button" disabled={busy} onClick={dismiss}>
-            [esc] close
-          </button>
-        </>
-      }
-    >
-      {received ? (
-        <div className={styles.body} role="status">
-          <strong className={styles.saved}>● saved ✓ · thank you</strong>
-          <p>
-            SESSION {receipt.code || "—"}　 CREW {receipt.crew || "—"}
-          </p>
-          <p>RECEIVED {receipt.time}</p>
-          <p>FLAGS INCLUDED {receipt.flagCount}</p>
-          <div className={styles.actions}>
-            <button className={styles.primary} autoFocus onClick={close}>
-              [ CLOSE ]
-            </button>
-            <button onClick={another}>[ SEND ANOTHER ]</button>
-          </div>
-        </div>
-      ) : (
-        <>
           {confirm && (
             <div className={styles.body}>
               <strong>DISCARD DRAFT?</strong>

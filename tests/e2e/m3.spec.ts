@@ -260,8 +260,13 @@ for (const viewport of screens) {
 
     test("sheet references, direct and inspected flags, single-page PDF", async ({ page }) => {
       await page.goto("/battle");
+      const tabs = page.getByRole("tablist", { name: "Battle mode" });
+      await expect(tabs.getByRole("tab")).toHaveText(["1. setup", "2. tracker", "3. quick ref"]);
+      await expect(tabs.getByRole("tab", { selected: true })).toHaveText("1. setup");
+      await expect(page.locator(".setup")).toBeVisible();
+      await tabs.getByRole("tab", { name: /2\. tracker/ }).click();
       await expect(page.locator(".pad")).toBeVisible();
-      await page.getByRole("tab", { name: "sheet" }).click();
+      await tabs.getByRole("tab", { name: /3\. quick ref/ }).click();
       await expect(page).toHaveURL("/battle/cheat-sheet");
       await page.evaluate(() => {
         window.print = () => document.body.setAttribute("data-printed", "yes");

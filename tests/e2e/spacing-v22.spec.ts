@@ -71,7 +71,9 @@ async function checkFrames(page: Page) {
 async function checkMenu(page: Page) {
   const notice = await box(page.locator(".home .tui-pane"));
   const rule = await box(page.locator(".home .tui-pane-rule"));
-  const text = await box(page.locator(".home p"));
+  await expect(page.locator(".home-header h1.sr-only")).toHaveText("Settlements Terminal");
+  await expect(page.locator(".home-header .home-sub")).toHaveText("TERMINAL");
+  const text = await box(page.locator(".home .tui-pane p"));
   const top = text.y - rule.y - rule.height / 2;
   const bottom = notice.y + notice.height - text.y - text.height;
   expect(Math.abs(top - bottom)).toBeLessThanOrEqual(4);
@@ -206,7 +208,7 @@ for (const viewport of screens) {
         await common(page);
         const gutter = desktop ? 32 : width === 320 ? 12 : 16;
         for (const el of await page
-          .locator(".tui-pane:visible, .emblem:visible, .home nav:visible")
+          .locator(".tui-pane:visible, .emblem:visible, .home-header:visible, .home nav:visible")
           .all()) {
           const rect = await box(el);
           expect(Math.min(rect.x, width - rect.x - rect.width)).toBeGreaterThanOrEqual(gutter);
@@ -215,7 +217,7 @@ for (const viewport of screens) {
         expect(wrapper.width, "Q5 container").toBe(desktop ? max : width - 2 * gutter);
         expect(Math.abs(wrapper.x + wrapper.width / 2 - width / 2)).toBeLessThanOrEqual(2);
         for (const tag of ["header", "footer"]) {
-          const bar = page.locator(tag);
+          const bar = page.getByRole(tag === "header" ? "banner" : "contentinfo");
           expect(await box(bar), "Q7 chrome").toMatchObject({ x: 0, width });
           await expect(bar).toHaveCSS("padding-left", wrapper.x + "px");
         }

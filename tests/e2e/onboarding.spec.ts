@@ -112,6 +112,25 @@ for (const viewport of screens) {
       }
     });
 
+    test("Learn and Browse leave a clear rule before the guide", async ({ page }) => {
+      await page.goto("/rules");
+      await page.evaluate(() => document.fonts.ready);
+      const tabs = page.getByRole("tablist", { name: "Rules mode" });
+      const guide = page.locator(".guide-toggle");
+      for (const mode of ["learn", "browse"]) {
+        if (mode === "browse") await tabs.getByRole("tab", { name: mode }).click();
+        await expect(tabs.getByRole("tab", { selected: true })).toContainText(mode);
+        for (const expanded of [!mobile, mobile]) {
+          await expect(guide).toHaveAttribute("aria-expanded", String(expanded));
+          const strip = await box(tabs);
+          const action = await box(guide);
+          expect(action.x - strip.x - strip.width).toBeGreaterThanOrEqual(12);
+          expect((await box(page.locator(".tui-pane-rule").first())).width).toBeGreaterThanOrEqual(12);
+          await guide.click();
+        }
+      }
+    });
+
     test("learn cards open the live reader and browse mode survives reload", async ({ page }) => {
       await page.goto("/rules");
       await expect(page.getByRole("tab", { name: /learn/ })).toHaveAttribute("aria-selected", "true");
@@ -138,12 +157,22 @@ for (const viewport of screens) {
     });
 
     test("setup escape, active tracker, keyboard and pointer definitions", async ({ page }) => {
+      async function checkMobileTabs() {
+        const tabs = page.getByRole("tablist", { name: "Battle mode" });
+        const pane = await box(page.locator(".battle-pane"));
+        const strip = await box(tabs);
+        expect(strip.x - pane.x).toBeGreaterThanOrEqual(12);
+        expect(pane.x + pane.width - strip.x - strip.width).toBeGreaterThanOrEqual(12);
+        expect(await tabs.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      }
       await page.goto("/battle");
       await expect(page.getByRole("tab", { selected: true })).toContainText("1. setup");
+      if (mobile) await checkMobileTabs();
       await page.getByRole("link", { name: /jump to live tracker/ }).click();
       await page.getByRole("button", { name: "Increase red VP" }).click();
       await page.goto("/battle");
       await expect(page.getByRole("tab", { selected: true })).toContainText("2. tracker");
+      if (mobile) await checkMobileTabs();
       for (const term of [
         "wnd",
         "str",
@@ -176,6 +205,26 @@ for (const viewport of screens) {
       await expect(page.locator(".scores")).toContainText("01");
     });
 
+    test("inspector stats and combat profile share two aligned columns", async ({ page }) => {
+      await page.goto("/roster");
+      await expect(page.locator(".tui-meter")).toHaveCount(9);
+      await page.evaluate(() => document.fonts.ready);
+      const meters = await page.locator(".tui-meter").evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const { x, y, width } = node.getBoundingClientRect();
+          return { x, y, width, overflow: node.scrollWidth - node.clientWidth };
+        }),
+      );
+      expect(meters[1].x).toBeGreaterThan(meters[0].x + meters[0].width);
+      for (const [i, meter] of meters.entries()) {
+        const column = (i < 5 ? i : i - 5) % 2;
+        expect(meter.x).toBe(meters[column].x);
+        expect(meter.overflow).toBeLessThanOrEqual(0);
+        if (column) expect(meter.y).toBe(meters[i - 1].y);
+        else if (i) expect(meter.y).toBeGreaterThan(meters[i - 1].y);
+      }
+    });
+
     test("testing funnel, quick topic and rating, queued flags and retry", async ({ page }) => {
       const sent: Record<string, string>[] = [];
       await page.route("**/api/feedback", (route) => {
@@ -198,6 +247,9 @@ for (const viewport of screens) {
       await page.getByRole("button", { name: /LOG TEST FEEDBACK/ }).click();
       const dialog = page.getByRole("dialog");
       await expect(dialog.getByRole("tab", { selected: true })).toContainText("Quick Note (30s)");
+      const modes = await box(dialog.getByRole("tablist", { name: "Feedback mode" }));
+      const title = await box(dialog.locator(".tui-pane-top"));
+      expect(modes.y).toBeGreaterThanOrEqual(title.y + title.height);
       await expect(dialog).toContainText("V2-017");
       await dialog.getByLabel("Topic").selectOption("Bug");
       await dialog.getByLabel(/Quick rating/).selectOption("4");

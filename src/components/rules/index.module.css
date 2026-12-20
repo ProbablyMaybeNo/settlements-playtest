@@ -2,7 +2,9 @@
 .filter { display: flex; gap: 4px; color: var(--st-accent-steel); align-items: center; }
 .filter input { width: 100%; color: var(--st-text-primary); border: 0; padding-block: 0; }
 .scope { display: flex; align-items: center; gap: 3px; }
-.index :global(.tui-pane-rule) { flex: 1 0 6px; }
+.index > :global(.tui-pane-top) { container-type: inline-size; }
+.index :global(.tui-pane-rule) { flex: 1 0 12px; }
+.index :global(.tui-pane-top) > div:has(.tabs) { flex: none; }
 .table { table-layout: fixed; }
 .table thead th { z-index: 1; }
 .table thead th:first-child { width: 10ch; padding-left: 2ch; }
@@ -66,6 +68,10 @@
   gap: 0 1ch;
 }
 .tabs { white-space: nowrap; color: var(--st-text-muted); }
+@container (max-width: 520px) {
+  .tabs { gap: 4px; }
+  .tabs button:first-child span { display: none; }
+}
 .tabs [aria-selected=true], .lessons [aria-current] { color: var(--st-text-bright); font-weight: bold; }
 .tabs [aria-selected=true]::before { content: "*"; color: var(--st-accent-coral); }
 .tools { position: absolute; inset: 100% var(--pane-x) auto; height: 36px; }
@@ -96,5 +102,7 @@
 }
 @media screen and (max-width:359px) {
   .tabs { gap: 0; }
-  .tabs button { letter-spacing: -.04em; }
+  .tabs button { letter-spacing: -.07em; }
+  .index :global(.tui-pane-title) { padding-inline: 2px; }
+  .index :global(.tui-pane-ctrl) button { padding-inline: 0; }
 }

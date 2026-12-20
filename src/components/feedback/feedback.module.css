@@ -78,8 +78,6 @@ dialog.dialog { max-width: 680px; overflow-wrap: anywhere; font-size: var(--st-f
   .categories button { text-align: left; }
   .categories span { display: none; }
 }
-.tabs{text-align:center;color:var(--st-text-muted)}
-.tabs [aria-selected=true]{color:white;text-decoration:underline var(--st-accent-coral);text-underline-offset:3px}
 
 @media screen {
   dialog.dialog { max-width: var(--st-modal-max-feedback); }
@@ -93,19 +91,28 @@ dialog.dialog { max-width: 680px; overflow-wrap: anywhere; font-size: var(--st-f
   .footer button { min-height: var(--st-touch-min); }
 }
 
-.tabs { display: flex; align-items: center; white-space: nowrap; }
-.dialog .tabs [role=tab] { text-transform:lowercase; }
-@media screen and (max-width: 679px) {
-  .dialog :global(.tui-pane-top):has(.tabs) { margin-bottom: 48px; }
-  .tabs { position: absolute; inset: 100% 0 auto; justify-content:center; }
-  .dialog .tabs button[role=tab] { padding-inline: 2px; min-height:44px; }
+.tabs {
+  color: var(--st-text-muted);
+  display: flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5ch;
+  border-bottom: 1px solid var(--st-border-rule);
+  padding-bottom: 6px;
+  margin-bottom: var(--st-space-group);
 }
-@media screen and (max-width: 359px) {
-  .tabs { letter-spacing:-.045em; }
-  .dialog .tabs button[role=tab] { white-space:normal; }
-  .tabs span { display:flex; align-items:center; }
+.tabs span { display: flex; align-items: center; gap: 0.5ch; }
+.dialog .tabs [role=tab] { text-transform: lowercase; color: var(--st-accent-steel); }
+.dialog .tabs [aria-selected=true] {
+  color: var(--st-text-bright);
+  text-decoration: underline var(--st-accent-coral);
+  text-underline-offset: 3px;
 }
-@media screen and (max-width: 359px) {
-  .dialog .tabs span { min-width:0; }
-  .dialog .tabs span button[role=tab] { flex: 1 1 auto; min-width:0; white-space:normal; }
+@media screen and (max-width: 767px) {
+  .dialog .tabs button { min-height: var(--st-touch-min); }
+}
+@media screen and (max-width: 410px) {
+  .tabs, .tabs span { gap: 2px; }
+  .tabs button { text-wrap: balance; }
 }

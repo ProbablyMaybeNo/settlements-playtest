@@ -72,7 +72,6 @@
 }
 @media screen and (max-width:767px){
  .switcher button,.roster a[data-roster-print]{min-width:44px;min-height:var(--st-touch-min)}
- .split :global(.tui-meter){grid-template-columns:5ch 1fr 3ch;gap:4px}
 }
 
 @media screen {
@@ -98,8 +97,9 @@
   .receipt > div { display: flex; align-items: center; justify-content: space-between; min-height: 24px; }
   .receipt > div:last-child { border-top: 1px solid var(--st-border-rule); }
   .receipt button { color: var(--st-text-primary); }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(124px,1fr)); gap: 2px 8px; }
-  .stats :global(.tui-meter) { grid-template-columns: auto 1fr auto; gap: 3px; }
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 2ch; }
+  .stats :global(.tui-meter) { grid-template-columns: 3ch 1fr 2ch 10ch; gap: 1ch; }
+  .stats :global(.tui-meter) > :last-child { color: var(--st-text-muted); }
   .stats :global(.tui-meter-track) { height: 2px; }
   .roster .table tr > :first-child { width: 14ch; }
 }
@@ -107,7 +107,15 @@
   .split { grid-template-columns: minmax(0, 38fr) minmax(0,62fr); }
 }
 @media screen and (max-width:767px) {
-  .stats :global(.tui-meter) { height: 44px; }
+  .stats { column-gap: 1ch; }
+  .stats :global(.tui-meter) {
+    height: 44px;
+    grid-template-columns: 44px 1fr 2ch;
+    grid-template-rows: 24px 20px;
+    gap: 0 4px;
+  }
+  .stats :global(.tui-meter) > :first-child { grid-row: span 2; }
+  .stats :global(.tui-meter) > :last-child { grid-column: 2 / -1; }
   .roster .table tr > :first-child { width: auto; }
   .switcher span { display:none; }
   .roster .table :is(td,th):nth-child(n+5):not(:nth-child(10)) { display:none; }

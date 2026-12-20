@@ -104,9 +104,21 @@ for (const viewport of screens) {
       });
       await expect(page.getByText("What you need to play")).toBeVisible();
       await expect(page.locator("dt")).toHaveCount(6);
+      await expect(page.locator(".overview h2")).toHaveText([
+        "1. Learn the basics 5 min",
+        "2. Play a test battle 60–90 min",
+        "3. Record your test 2 min",
+      ]);
+      for (const route of ["/rules?mode=learn", "/roster", "/battle/setup", "/battle/scratchpad"])
+        await expect(page.locator('.overview a[href="' + route + '"]')).toBeVisible();
+      await expect(page.getByRole("button", { name: /LOG TEST FEEDBACK/ })).toBeVisible();
+      const mobile = viewport.width < 768;
+      await expect(page.locator(".project")).toBeVisible({ visible: !mobile });
+      if (mobile) await page.setViewportSize({ width: 1280, height: 800 });
       await expect(page.getByRole("img", { name: /battles logged/ })).toBeVisible();
       await expect(page.locator(".tui-meter")).toHaveCount(3);
       await expect(page.locator("time")).toHaveCount(3);
+      if (mobile) await page.setViewportSize(viewport);
       await checkTui(page);
       const start = page.getByRole("button", { name: "> START TEST BATTLE >" });
       await start.click();
@@ -123,6 +135,7 @@ for (const viewport of screens) {
       await expect(modal).toContainText("End Phase");
       await page.keyboard.press("Escape");
       await expect(start).toBeFocused();
+      if (mobile) await page.setViewportSize({ width: 1280, height: 800 });
       await page.getByRole("checkbox").click();
       await page.reload();
       await expect(page.locator(".path button")).toHaveText([
@@ -233,11 +246,16 @@ test("rules and round changes advance the path, and battle tabs retain keyboard 
   page,
 }) => {
   await page.goto("/rules");
+  await page.getByRole("tab", { name: /browse/ }).click();
   await expect(page.getByRole("searchbox")).toBeVisible();
   await page.keyboard.press("1");
-  const tab = page.getByRole("tab", { name: "scratchpad" });
+  const setup = page.getByRole("tab", { name: "1. setup" });
+  await expect(setup).toHaveAttribute("aria-selected", "true");
+  const tab = page.getByRole("tab", { name: /2\. tracker/ });
+  await setup.press("ArrowRight");
+  await expect(tab).toBeFocused();
   await tab.press("ArrowLeft");
-  await expect(page.getByRole("tab", { name: "setup" })).toBeFocused();
+  await expect(setup).toBeFocused();
   await page.keyboard.press("ArrowRight");
   await expect(tab).toBeFocused();
   await page.getByRole("button", { name: "Increase round" }).click();

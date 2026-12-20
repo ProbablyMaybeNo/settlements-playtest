@@ -255,7 +255,8 @@ function Anatomy({ fighter: f }: { fighter: Fighter }) {
                   label={<InspectChip card={getCard(statCards[key])!} label={key} />}
                   value={f.stats[key]}
                   max={key === "MOV" ? 8 : 6}
-                  display={display(key, f.stats[key]) + " " + cues[key]}
+                  display={display(key, f.stats[key])}
+                  hint={cues[key]}
                 />
               ))}
             </div>

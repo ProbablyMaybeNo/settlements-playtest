@@ -168,7 +168,7 @@
 @media screen and (max-width:767px){
  /* Reserve a second row for tabs without moving the title rule. */
  .battle .battle-pane > .tui-pane-body { margin-top: var(--st-touch-min); }
- .battle .battle-pane > .tui-pane-top > div:has(.modes) { position: absolute; inset: 100% 0 auto; }
+ .battle .battle-pane > .tui-pane-top > div:has(.modes) { position: absolute; inset: 100% var(--pane-x) auto; }
  .battle .modes a{min-height:var(--st-touch-min);justify-content:center;flex:1}
  .battle .crew .tui-pip-btn,.battle .tracks span button,.battle .group button{min-width:36px}
  .battle .crew .tui-pip-btn{min-height:44px}
@@ -252,5 +252,5 @@
 }
 
 @media screen and (max-width:359px) {
-  .battle .modes a { flex: 1 0 auto; letter-spacing:-.04em; }
+  .battle .modes a { flex: 1 0 auto; letter-spacing: -.04em; }
 }
