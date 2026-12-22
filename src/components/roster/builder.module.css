@@ -171,8 +171,8 @@
 .back {
   display: none;
 }
-.picker:global(dialog) {
-  max-width: 960px;
+dialog.picker {
+  max-width: min(760px, 94vw);
 }
 .catalogue {
   min-height: 0;
@@ -186,11 +186,14 @@
 }
 .item {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 5ch minmax(0, 1.4fr) 18ch 13ch;
+  grid-template-columns: minmax(16ch, 1fr) 5ch minmax(0, 1.4fr) 18ch 13ch;
   align-items: center;
   gap: 2px 1ch;
   border-top: 1px solid var(--st-border-rule);
   padding: 5px;
+}
+.item > b:first-child {
+  overflow-wrap: normal;
 }
 .item:first-child {
   position: sticky;
@@ -259,7 +262,7 @@
     display: inline-flex;
     align-items: center;
   }
-  .picker:global(dialog) {
+  dialog.picker {
     --inset: 0px;
     max-width: 100vw;
     width: 100%;
@@ -271,8 +274,6 @@
     max-height: 100dvh;
   }
   .tabs {
-    flex-wrap: nowrap;
-    overflow-x: auto;
     flex: none;
     padding-block: 4px;
   }
