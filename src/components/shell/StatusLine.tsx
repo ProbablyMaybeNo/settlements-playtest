@@ -5,7 +5,8 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { battleStarted } from "@/lib/scratchpad";
-import { scratchpad } from "@/lib/battleStorage";
+import { total } from "@/lib/crew";
+import { customCrews, scratchpad } from "@/lib/battleStorage";
 import { crewCost } from "@/data/rosters";
 import meta from "@/data/generated/meta.json";
 import { useFeedback } from "../feedback/FeedbackContext";
@@ -84,9 +85,17 @@ export function StatusLine({
   const list = active === "menu" || active === "rules" || path === "/roster" || active === "battle";
   const scratchpad = (path === "/battle" && battleStarted(data)) || path === "/battle/scratchpad";
   const pending = flags.queue.length + feedback.queue.length;
+  const { data: roster } = useSyncExternalStore(
+    customCrews.subscribe,
+    customCrews.getSnapshot,
+    customCrews.getServerSnapshot,
+  );
+  const crew = roster.crews.find((c) => c.id === roster.lastSelectedId);
   const count =
     active === "roster"
-      ? `6 fighters · ${crewCost("red")}cr`
+      ? crew
+        ? `${crew.fighters.length} fighters · ${total(crew)}cr`
+        : `6 fighters · ${crewCost("red")}cr`
       : active === "battle"
         ? `round ${data.round} · ${Object.values(data.fighters).filter((f) => !f.activated).length} ready`
         : `${meta.totalCount} cards`;

@@ -1,4 +1,5 @@
-import { initialGame, isBits, isGame } from "./scratchpad";
+import { validStore, type CustomCrewStoreState } from "./crew";
+import { initialGame, migrateGame, isBits, isGame } from "./scratchpad";
 import { scenario } from "../data/scenario";
 
 type StorageAccess = () => Pick<Storage, "getItem" | "setItem">;
@@ -6,10 +7,11 @@ type StorageAccess = () => Pick<Storage, "getItem" | "setItem">;
 // A store per tool keeps unsaved changes alive across client-side tab changes.
 // Access localStorage only after hydration. Even its getter can throw in private mode.
 export function battleStore<T>(
-  name: "scratchpad" | "setup",
+  name: "scratchpad" | "setup" | "custom-crews",
   defaults: () => T,
   validate: (data: unknown) => data is T,
   storage: StorageAccess = () => window.localStorage,
+  migrate?: (data: unknown) => T | undefined,
 ) {
   const key = "settlements." + name + ".v1";
   const server = { data: defaults(), offline: false, recovered: false };
@@ -39,6 +41,8 @@ export function battleStore<T>(
         } catch {
           /* Invalid JSON follows the same recovery path. */
         }
+        const migrated = migrate?.(data);
+        if (migrated !== undefined) return save(migrated);
         if (validate(data)) {
           publish({ ...server, data });
           return;
@@ -67,9 +71,15 @@ export function battleStore<T>(
   };
 }
 
-export const scratchpad = battleStore("scratchpad", initialGame, isGame);
+export const scratchpad = battleStore("scratchpad", initialGame, isGame, undefined, migrateGame);
 export const setup = battleStore(
   "setup",
   (): boolean[] => scenario.steps.map(() => false),
   (data): data is boolean[] => isBits(data, scenario.steps.length),
+);
+
+export const customCrews = battleStore(
+  "custom-crews",
+  (): CustomCrewStoreState => ({ version: 1, crews: [], lastSelectedId: null }),
+  validStore,
 );
