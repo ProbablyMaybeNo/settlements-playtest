@@ -24,7 +24,6 @@ const definitions: Record<string, [CardId, string]> = {
     "Spend Core or receive an Order to react during an enemy activation, keeping ALERT between rounds until spent or lost.",
   ],
   REACTED: ["V2-061", "This unit has used its reaction for this round."],
-  AIM: ["V2-099", "Spend Core to add +2 to each hit die of the next attack."],
   HIDDEN: [
     "V2-154",
     "Usually untargetable beyond 12″ and −4 to hit within 12″ until revealed, for example by Observe.",

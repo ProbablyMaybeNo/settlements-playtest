@@ -5,7 +5,6 @@ export const casualties = ["OK", "PINNED", "DOWN", "UNCONSCIOUS"] as const;
 export const conditions = [
   "ALERT",
   "REACTED",
-  "AIM",
   "HIDDEN",
   "MARKED",
   "BROKEN",
@@ -72,11 +71,11 @@ type Action =
   | { type: "condition"; id: string; condition: Condition };
 
 const clamp = (n: number, max: number) => Math.max(0, Math.min(n, max));
-// V2-073 clears Reacted. Unspent ALERT and Aim survive the round
-// boundary unless the fighter went Down (V2-061, V2-099, V2-122).
+// V2-073 clears Reacted. Unspent ALERT survives the round
+// boundary unless the fighter went Down (V2-061, V2-122).
 function carryConditions(f: RecordSheet) {
   const down = !f.wounds || f.casualty === "DOWN" || f.casualty === "UNCONSCIOUS";
-  return f.conditions.filter((c) => c !== "REACTED" && !(down && (c === "ALERT" || c === "AIM")));
+  return f.conditions.filter((c) => c !== "REACTED" && !(down && c === "ALERT"));
 }
 
 export function reduceGame(game: Game, action: Action): Game {

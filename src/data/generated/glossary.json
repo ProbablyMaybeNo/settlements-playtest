@@ -288,21 +288,21 @@
   },
   {
     "term": "Down",
-    "def": "When a unit reaches zero Wounds, mark it Down and record the round. Remove ALERT, Hidden, Marked, Aim and sustained skill effects. Keep its Stress, but ignore it. Drop its mission objects.",
+    "def": "When a unit reaches zero Wounds, mark it Down and record the round. Remove ALERT, Hidden, Marked and sustained skill effects. Keep its Stress, but ignore it. Drop its mission objects.",
     "id": "V2-122",
     "name": "Down and Unconscious casualties",
     "kind": "condition"
   },
   {
     "term": "Unconscious",
-    "def": "When a unit reaches zero Wounds, mark it Down and record the round. Remove ALERT, Hidden, Marked, Aim and sustained skill effects. Keep its Stress, but ignore it. Drop its mission objects.",
+    "def": "When a unit reaches zero Wounds, mark it Down and record the round. Remove ALERT, Hidden, Marked and sustained skill effects. Keep its Stress, but ignore it. Drop its mission objects.",
     "id": "V2-122",
     "name": "Down and Unconscious casualties",
     "kind": "condition"
   },
   {
     "term": "Out of Action",
-    "def": "When a unit reaches zero Wounds, mark it Down and record the round. Remove ALERT, Hidden, Marked, Aim and sustained skill effects. Keep its Stress, but ignore it. Drop its mission objects.",
+    "def": "When a unit reaches zero Wounds, mark it Down and record the round. Remove ALERT, Hidden, Marked and sustained skill effects. Keep its Stress, but ignore it. Drop its mission objects.",
     "id": "V2-122",
     "name": "Down and Unconscious casualties",
     "kind": "condition"
@@ -354,13 +354,6 @@
     "def": "ALERT allows a unit to react during an enemy activation.",
     "id": "V2-061",
     "name": "ALERT and reaction eligibility",
-    "kind": "condition"
-  },
-  {
-    "term": "Aim",
-    "def": "Spend a Core action to Aim. Gain +2 to every hit die in the unit's next attack, including a shooting reaction.",
-    "id": "V2-099",
-    "name": "Aim",
     "kind": "condition"
   },
   {
