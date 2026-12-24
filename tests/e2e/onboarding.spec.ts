@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
+import meta from "../../src/data/generated/meta.json";
 import { screens } from "./tui";
 import { lessons } from "../../src/data/learn";
 
@@ -149,7 +150,7 @@ for (const viewport of screens) {
       }
       await page.getByRole("tab", { name: /browse/ }).click();
       await page.reload();
-      await expect(page.locator("[data-result]")).toHaveCount(281);
+      await expect(page.locator("[data-result]")).toHaveCount(meta.totalCount);
       await page.goto("/rules?mode=learn");
       await expect(steps).toHaveCount(6);
       await page.goto("/rules?q=V2-139");

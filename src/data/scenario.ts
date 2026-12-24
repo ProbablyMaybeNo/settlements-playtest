@@ -62,7 +62,7 @@ export const scenario = {
     ["Deploy", "Alternate placing one fighter wholly inside your zone, and set its facing."],
     [
       "Ready",
-      "Everyone starts at full Wounds, 0 Stress, with Move and Core, all Orders unspent, and no ALERT, Aim, Hidden or Marked. Roll initiative and start round 1.",
+      "Everyone starts at full Wounds, 0 Stress, with Move and Core, all Orders unspent, and no ALERT, Hidden or Marked. Roll initiative and start round 1.",
     ],
   ],
   sections: [
