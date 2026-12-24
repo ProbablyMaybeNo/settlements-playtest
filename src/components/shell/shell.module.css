@@ -126,3 +126,6 @@
   /* The roster preview is itself a pane. Preserve its original print padding. */
   .content, .content > :not(:global(.tui-pane)) { padding: 0 !important; }
 }
+@media screen and (max-width:767px) {
+ .shell:has([data-editor]) .status {position:static}
+}

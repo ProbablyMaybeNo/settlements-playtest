@@ -91,15 +91,23 @@ export function StorageStatus({
   offline,
   recovered,
   dismiss,
+  crewStore,
 }: {
   offline: boolean;
   recovered: boolean;
   dismiss: () => void;
+  crewStore?: boolean;
 }) {
   if (!offline && !recovered) return null;
   return (
     <div role="status" data-print="hide" className="storage">
-      {offline && <strong>! storage unavailable · in memory only</strong>}
+      {offline && (
+        <strong>
+          {crewStore
+            ? "localStorage unavailable — changes stay in this tab only"
+            : "! storage unavailable · in memory only"}
+        </strong>
+      )}
       {recovered && (
         <>
           ! corrupt save backed up · started fresh <button onClick={dismiss}>[dismiss]</button>
