@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import meta from "../../src/data/generated/meta.json";
 import { checkTui } from "./tui";
 
 const draftKey = "settlements.playtest.feedback.draft.v1";
@@ -242,7 +243,7 @@ test("offline core routes hydrate at 320px and leave APIs outside the cache", as
   }
   await expect(page.getByRole("tab", { selected: true })).toHaveText(/learn/);
   await page.getByRole("tab", { name: /browse/ }).click();
-  await expect(page.locator("[data-result]")).toHaveCount(281);
+  await expect(page.locator("[data-result]")).toHaveCount(meta.totalCount);
   await page.getByRole("searchbox").focus();
   await page.keyboard.press("F9");
   await page.keyboard.press("9");

@@ -254,3 +254,43 @@
 @media screen and (max-width:359px) {
   .battle .modes a { flex: 1 0 auto; letter-spacing: -.04em; }
 }
+
+.battle .crew-select {border-bottom:1px solid var(--st-border-rule);padding-bottom:10px;margin-bottom:12px}
+.battle .crew-select > div[data-crew] {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1ch;margin-block:5px;color:var(--crew)}
+.battle .crew-select select {min-width:0;width:100%;color:var(--st-text-primary);height:var(--st-row-h)}
+.battle .crew-select button {padding:4px}
+.battle .side-switch {display:none}
+.battle .battle-profile {flex-basis:100%;color:var(--st-text-secondary);white-space:normal;overflow-wrap:anywhere}
+.battle .battle-profile summary {color:var(--st-accent-steel)}
+.battle [data-fighter] {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.battle .tracks > span {max-width:100%;flex-wrap:wrap}
+@media screen and (max-width:767px){
+ .battle .side-switch {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .battle .side-switch button {overflow-wrap:anywhere;border:1px solid var(--st-border-control)}
+ .battle .side-switch button[aria-pressed=true] {color:var(--crew);border-color:currentColor}
+ .battle .crew[data-inactive=true]{display:none}
+ .battle .crew-select :is(a,button,select),.battle .side-switch button,.battle .battle-profile summary {display:flex;align-items:center;min-height:44px;min-width:44px}
+ .battle .crew-select select {display:block;grid-area:2/1/3/4}
+ .battle .crew-select a {grid-column:3}
+ .battle .crew tr:first-child {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .battle .crew td {min-width:0}
+}
+.battle .crew .tui-pane-title {white-space:nowrap}
+@media screen and (min-width:768px) {
+ .battle .crew .tui-pip-btn,.battle .crew .tracks span button {min-width:24px;min-height:24px}
+ .battle .crew .tui-num {display:none}
+ .battle .crew th:nth-child(3) {width:130px}
+}
+@media screen and (max-width:767px) {
+ .battle .pad:has(.side-switch) .crew tr:first-child {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .battle .pad:has(.side-switch) .crew tr:first-child td:nth-child(2) {grid-area:2/1/3/4}
+ .battle .pad:has(.side-switch) .crew tr:first-child td:nth-child(3) {grid-area:3/1/4/4}
+ .battle .pad:has(.side-switch) .crew button {min-height:44px;min-width:44px}
+ .battle .pad:has(.side-switch) .crew td .mobile-label {display:inline-flex;vertical-align:middle}
+ .battle .pad:has(.side-switch) .crew .tui-pips {vertical-align:middle}
+}
+.battle .crew-summary {display:none}
+@media screen and (max-width:767px) {
+ .battle .crew-select .crew-summary {display:block;color:var(--st-text-secondary);text-align:center}
+ .battle .crew-summary strong {color:var(--st-accent-amber);white-space:nowrap}
+}

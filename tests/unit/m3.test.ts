@@ -70,7 +70,7 @@ describe("v0.7 packet and live vault", () => {
     expect(f.cost).toBe(cost);
   });
 
-  it("resolves stat, scenario and marker references and all 27 specified rule pointers", () => {
+  it("resolves stat, scenario and marker references and all 26 specified rule pointers", () => {
     Object.values(statCards).forEach(card);
     expect(scenario.steps).toHaveLength(7);
     const markerIds = scenario.markers.flatMap((row) => (row[5] ? [row[5]] : []));
@@ -80,7 +80,7 @@ describe("v0.7 packet and live vault", () => {
     for (const section of cheatSheet) if ("flagId" in section) expect(card(section.flagId).kind).toBe("rule");
     const ids = cheatSheet.flatMap((s) => s.ids);
     const required =
-      "017 052 055 078 084 093 049 074 154 097 099 114 248 106 082 061 065 485 117 122 126 139 150 162 165 090 131"
+      "017 052 055 078 084 093 049 074 154 097 114 248 106 082 061 065 485 117 122 126 139 150 162 165 090 131"
         .split(" ")
         .map((n) => "V2-" + n);
     expect(ids.sort()).toEqual(required.sort());
@@ -101,7 +101,7 @@ describe("scratchpad", () => {
       game = reduceGame(game, { type: "stress", id, value: 10 });
       game = reduceGame(game, { type: "spent", id, value: 0 });
       game = reduceGame(game, { type: "activate", id });
-      for (const condition of ["AIM", "ALERT", "REACTED", "MARKED"] as const)
+      for (const condition of ["ALERT", "REACTED", "MARKED"] as const)
         game = reduceGame(game, { type: "condition", id, condition });
       expect(game.fighters[id]).toMatchObject({ activated: true, wounds: 0, stress: 5 });
     }
@@ -151,6 +151,18 @@ describe("scratchpad", () => {
     store.update((g) => reduceGame(g, { type: "nextRound" }));
     expect(JSON.parse(db.get(key)!).round).toBe(2);
     expect(mount(db).getSnapshot()).toEqual(store.getSnapshot());
+  });
+  it("strips legacy AIM markers without resetting the saved battle", () => {
+    const game = initialGame();
+    game.round = 4;
+    game.fighters.R1.conditions = ["ALERT"];
+    game.fighters.B2.conditions = ["MARKED"];
+    const raw = JSON.stringify(game, (field, value) =>
+      field === "conditions" && value.length ? ["AIM", ...value] : value,
+    );
+    const db = new Map([[key, raw]]);
+    expect(mount(db).getSnapshot()).toEqual({ data: game, offline: false, recovered: false });
+    expect([...db.keys()]).toEqual([key]);
   });
   const bad = initialGame();
   bad.fighters.B6.wounds = 42;

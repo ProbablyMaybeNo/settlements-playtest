@@ -26,7 +26,7 @@ export const cheatSheet = [
         "Recover: stand up from Pinned",
       ],
       Core: [
-        "Shoot / Fight / Shove · Aim +2",
+        "Shoot / Fight / Shove",
         "ALERT · Hide / Observe · Mark Target",
         "Interact / Hack / Repair · Carry / Loot",
         "Revive (medkit) / Rally · Disengage",
@@ -47,8 +47,8 @@ export const cheatSheet = [
   },
   {
     title: "To hit",
-    ids: ["V2-097", "V2-099", "V2-049", "V2-074", "V2-154"],
-    text: "Light cover −2 · Heavy −4 · Pinned/Down in cover, extra −2 · visible Down −2 · Hidden −4, ≤12″ only · Aim +2 · Marked +2 · Pinned target in melee +2 · Stress −1 each",
+    ids: ["V2-097", "V2-049", "V2-074", "V2-154"],
+    text: "Light cover −2 · Heavy −4 · Pinned/Down in cover, extra −2 · visible Down −2 · Hidden −4, ≤12″ only · Marked +2 · Pinned target in melee +2 · Stress −1 each",
   },
   {
     title: "Every hit",

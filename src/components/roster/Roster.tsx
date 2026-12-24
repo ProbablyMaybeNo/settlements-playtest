@@ -1,8 +1,11 @@
 "use client";
 
+import { Builder, CrewBar, useCrews } from "./Builder";
+import { fighterSnapshot, template, total, type CustomCrew } from "@/lib/crew";
+import { customCrews } from "@/lib/battleStorage";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useRef, useState, useEffect } from "react";
 import {
   crews,
   receipt,
@@ -296,7 +299,7 @@ function Anatomy({ fighter: f }: { fighter: Fighter }) {
   );
 }
 
-function LiveRoster({ crew }: { crew: Crew }) {
+function LiveRoster({ crew, onNew }: { crew: Crew; onNew: (id: string) => void }) {
   const team = rosters[crew];
   const guide = useGuide(
     "roster",
@@ -314,13 +317,17 @@ function LiveRoster({ crew }: { crew: Crew }) {
   function move(delta: number) {
     const next = (index + delta + team.length) % team.length;
     select(next);
-    list.current?.querySelectorAll("button")[next]?.focus();
+    list.current?.querySelectorAll<HTMLButtonElement>("table button")[next]?.focus();
   }
   function open() {
     inspector.current?.focus({ preventScroll: true });
     inspector.current?.scrollIntoView({ block: "nearest" });
   }
   function toggle() {
+    customCrews.update((d) => ({
+      ...d,
+      lastSelectedId: "default:" + (crew === "red" ? "blue" : "red"),
+    }));
     history.pushState(null, "", "/roster?crew=" + (crew === "red" ? "blue" : "red"));
     focus(false);
   }
@@ -381,6 +388,7 @@ function LiveRoster({ crew }: { crew: Crew }) {
         }
       >
         {guide.strip}
+        <CrewBar crew={template(crew)} onNew={onNew} />
         <table className={`tui-table ${styles.table}`} aria-label={crew + " crew"}>
           <thead>
             <tr>
@@ -457,7 +465,7 @@ function LiveRoster({ crew }: { crew: Crew }) {
         >
           <Anatomy fighter={fighter} />
           <div className={styles.paper}>
-            {stats.map(key => key + " " + display(key, fighter.stats[key])).join(" · ")}
+            {stats.map((key) => key + " " + display(key, fighter.stats[key])).join(" · ")}
             <PrintEquipment fighter={fighter} />
           </div>
         </TuiPane>
@@ -466,7 +474,93 @@ function LiveRoster({ crew }: { crew: Crew }) {
   );
 }
 
+function CustomPrint({ crew }: { crew: CustomCrew }) {
+  return (
+    <TuiPane
+      className={styles.preview}
+      page
+      number="³"
+      title="roster"
+      right={
+        <>
+          <Link href={"/roster?crew=" + crew.id}>&lt; back to roster</Link>
+          <button onClick={() => window.print()}>[p] print</button>
+        </>
+      }
+    >
+      <section className={styles.sheet}>
+        <h2>
+          {crew.name} · {total(crew)}/{crew.creditLimit}cr · {crew.fighters.length} fighters ·
+          provisional prices
+        </h2>
+        <div className={styles.customGrid}>
+          {crew.fighters.map((f, i) => {
+            const profile = fighterSnapshot(f, f.id);
+            return (
+              <article key={f.id} aria-label={f.name}>
+                <div className={styles.head}>
+                  <h3>
+                    {i + 1} {f.isLeader ? "★ LDR " : ""}
+                    {f.name}
+                  </h3>
+                  <strong>
+                    {gradeName(f.grade)} / {profile.cost}cr
+                  </strong>
+                </div>
+                <table aria-label={f.name + " stats"}>
+                  <thead>
+                    <tr>
+                      {stats.map((k) => (
+                        <th key={k}>{k}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      {stats.map((k) => (
+                        <td key={k}>{display(k, profile.stats[k])}</td>
+                      ))}
+                    </tr>
+                  </tbody>
+                </table>
+                {profile.loadoutLines.map((l, j) => (
+                  <div key={j}>{l}</div>
+                ))}
+                <div className={styles.ticks}>
+                  <Ticks label="WND lost" count={profile.stats.WND} />
+                  <Ticks label="STRESS" count={5} />
+                  {profile.tracks.map((t, j) => (
+                    <Ticks key={j} {...t} />
+                  ))}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+        <p>Crew notes · Revived fighters, looted items, Orders used, the crate.</p>
+      </section>
+    </TuiPane>
+  );
+}
 export function Roster({ print = false }: { print?: boolean }) {
-  const crew = useSearchParams().get("crew") === "blue" ? "blue" : "red";
-  return print ? <PrintRoster crew={crew} /> : <LiveRoster crew={crew} />;
+  const { data } = useCrews();
+  const query = useSearchParams().get("crew");
+  const id = query ?? data.lastSelectedId;
+  const [newId, setNewId] = useState("");
+  const onNew = setNewId;
+  const custom = data.crews.find((c) => c.id === id);
+  useEffect(() => {
+    if (!query) return;
+    const selected = custom?.id ?? (query === "red" || query === "blue" ? "default:" + query : null);
+    if (selected && selected !== data.lastSelectedId)
+      customCrews.update((d) => ({ ...d, lastSelectedId: selected }));
+  }, [query, custom?.id, data.lastSelectedId]);
+  if (custom)
+    return print ? (
+      <CustomPrint crew={custom} />
+    ) : (
+      <Builder key={custom.id} crew={custom} rename={newId === custom.id} onNew={onNew} />
+    );
+  const crew = id === "blue" || id === "default:blue" ? "blue" : "red";
+  return print ? <PrintRoster crew={crew} /> : <LiveRoster crew={crew} onNew={onNew} />;
 }

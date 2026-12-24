@@ -188,7 +188,11 @@ export function InlineInspector() {
           </button>
           <button onClick={() => show(null)}>[esc] close</button>
         </div>
-        <p>{annotateText(definition(entry), chip, new Set(), entry.id)}</p>
+        <p>
+          {entry.term === "Stat" || entry.term === "Stats"
+            ? definition(entry)
+            : annotateText(definition(entry), chip, new Set(), entry.id)}
+        </p>
         {inspection.nested && (
           <button onClick={() => show({ ...inspection, nested: undefined })}>[←] back </button>
         )}

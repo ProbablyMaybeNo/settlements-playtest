@@ -28,7 +28,10 @@ function parseCard(file, kind) {
         return [title.trim(), lines.join("\n").trim()];
       }),
   );
-  const text = sections.get("Rule text");
+  // The twelve draft weapons in c345815 have intentionally empty rule sections.
+  let text = sections.get("Rule text");
+  if (text === "" && fm.card_kind === "Weapon" && /^V2-(59[2-9]|60[0-3])$/.test(id))
+    text = "Rule text pending.";
   assert(text, `Missing rule text for ${id}`);
   const refs = sections.get("Conditions referenced");
   const source = refs ? `${text}\n\n### Conditions referenced\n\n${refs}` : text;
