@@ -22,13 +22,14 @@
     scroll-margin-bottom: var(--bottom, var(--st-bar-h));
     max-height: calc(100dvh - var(--bottom, var(--st-bar-h)) - 12px);
   }
-  .reader :global(.tui-pane-top) { height: auto; min-height: 36px; }
-  .reader :global(.tui-pane-title) { white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
 }
 @media screen and (max-width: 767px) {
   .related > * { display: flex; align-items: center; min-height: var(--st-row-h-mobile); }
 }
-@media screen and (min-width: 1024px) {
-  .reader :global(.tui-pane-top) { min-height: 18px; height: auto; }
-  .reader :global(.tui-pane-title) { white-space: normal; line-height: 1.3; }
+.back{display:none}
+@media screen and (max-width:767px){.back{display:block}}
+
+@media screen {
+  .reader p { margin-top: var(--st-space-item); }
+  .meta { padding-block: 6px; }
 }

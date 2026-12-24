@@ -33,7 +33,11 @@ export function TuiPane({
     <section aria-labelledby={id} className={`tui-pane ${className}`} data-focused={focused} {...props}>
       <div className="tui-pane-top">
         <Heading className="tui-pane-title" id={id} title={title} tabIndex={-1}>
-          {number && <span className="tui-pane-sup">{number}</span>}
+          {number && (
+            <span aria-hidden="true" className="tui-pane-sup">
+              {number}
+            </span>
+          )}
           {title}
         </Heading>
         {left && (

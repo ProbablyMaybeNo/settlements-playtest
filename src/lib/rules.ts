@@ -15,6 +15,19 @@ export function getCard(id: string) {
   return byId.get(id.trim().toUpperCase());
 }
 
+// V2-015 “Five stats” and the characteristic cards V2-457 through V2-461.
+const fighterProfile = getCard("V2-015")!;
+for (const term of ["Stat", "Stats"]) {
+  if (terms.has(term)) continue;
+  terms.set(term, {
+    term,
+    id: fighterProfile.id,
+    name: fighterProfile.name,
+    kind: "characteristic",
+    def: "A fighter has five Stats. Stats range from 0 to +6. STR — Strength: ordinary melee, force and carrying. DEX — Dexterity: shooting and precise work. AGI — Agility: movement tests and Agile melee attacks. INT — Intelligence: technical work, hacking and medicine. NRV — Nerve: morale and leadership.",
+  });
+}
+
 export function neighbors(card: Card) {
   const index = cards.indexOf(getCard(card.id)!);
   return { previous: cards[index - 1], next: cards[index + 1] };

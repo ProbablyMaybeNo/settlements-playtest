@@ -1,6 +1,9 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import cards from "../../src/data/generated/cards.json";
+import meta from "../../src/data/generated/meta.json";
 import { checkTui, screens } from "./tui";
 
+const coreCount = cards.filter((c) => c.kind === "rule" && c.bookSection === "Core Mechanics").length;
 const queueKey = "settlements.playtest.flags.queue.v1";
 const getQueue = (page: Page) =>
   page.evaluate((key) => JSON.parse(localStorage.getItem(key) || "[]"), queueKey);
@@ -17,7 +20,7 @@ for (const viewport of screens) {
     test.use({ viewport });
 
     test("live search, scopes, grouped rows, history and empty state", async ({ page }) => {
-      await page.goto("/");
+      await page.goto("/rules");
       await page
         .getByRole("contentinfo")
         .getByRole("button", { name: /filter/ })
@@ -30,7 +33,7 @@ for (const viewport of screens) {
       await expect(scope.getByRole("button", { pressed: true })).toHaveText("all");
       await expect(search).toBeFocused();
       const rows = page.locator("[data-result]");
-      await expect(rows).toHaveCount(281);
+      await expect(rows).toHaveCount(meta.totalCount);
       const index = page.getByRole("table", { name: "Rule and item index" });
       const groups = index.locator("tbody button[aria-expanded]");
       await expect(groups.first()).toContainText("├─[-] Introduction (1)");
@@ -46,33 +49,33 @@ for (const viewport of screens) {
       await page.getByRole("button", { name: /show all/ }).click();
       await expect(page).toHaveURL("/rules");
       await page.getByRole("button", { name: "items", exact: true }).click();
-      await expect(rows).toHaveCount(200);
+      await expect(rows).toHaveCount(meta.itemCount);
       await expect(page).toHaveURL("/rules?type=items");
       await page.goBack();
       await expect(page).toHaveURL("/rules");
-      await expect(rows).toHaveCount(281);
+      await expect(rows).toHaveCount(meta.totalCount);
       await page.goForward();
       await expect(page).toHaveURL("/rules?type=items");
-      await expect(rows).toHaveCount(200);
+      await expect(rows).toHaveCount(meta.itemCount);
       await page.keyboard.press("[");
       await expect(scope.getByRole("button", { pressed: true })).toHaveText("rules");
-      await expect(rows).toHaveCount(81);
+      await expect(rows).toHaveCount(meta.ruleCount);
       await page.keyboard.press("]");
-      await expect(rows).toHaveCount(200);
+      await expect(rows).toHaveCount(meta.itemCount);
       await expect(scope.getByRole("button", { pressed: true })).toHaveText("items");
       await page.keyboard.press("ArrowRight");
       await expect(scope.getByRole("button", { pressed: true })).toHaveText("all");
-      await expect(rows).toHaveCount(281);
+      await expect(rows).toHaveCount(meta.totalCount);
       const group = page.getByRole("button", { name: /Core Mechanics/ });
-      await expect(group).toContainText("├─[-] Core Mechanics (4)");
+      await expect(group).toContainText(`├─[-] Core Mechanics (${coreCount})`);
       await expect(index.locator('[data-result="V2-015"]')).toHaveCount(1);
       await group.click();
       await expect(group).toHaveAttribute("aria-expanded", "false");
       await expect(group).toContainText("[+] Core Mechanics");
       await expect(index.locator('[data-result="V2-015"]')).toHaveCount(0);
-      await expect(page.getByText("277/281 shown")).toBeVisible();
+      await expect(page.getByText(`${meta.totalCount - coreCount}/${meta.totalCount} shown`)).toBeVisible();
       await group.click();
-      await expect(rows).toHaveCount(281);
+      await expect(rows).toHaveCount(meta.totalCount);
       await page.keyboard.press("/");
       await expect(search).toBeFocused();
       await search.fill("V2-316");
@@ -86,6 +89,7 @@ for (const viewport of screens) {
 
     test("keyboard selection, reader focus and clickable flag hint", async ({ page }) => {
       await page.goto("/rules");
+      await page.getByRole("tab", { name: /browse/ }).click();
       const current = page.locator('tr[data-selected="true"]');
       await expect(current).toContainText("V2-002");
       for (const [key, id] of [
@@ -109,7 +113,7 @@ for (const viewport of screens) {
       await expect(note).toBeFocused();
       await note.pressSequentially("f9/123?g");
       await expect(note).toHaveValue("f9/123?g");
-      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(page.getByRole("dialog", { name: "Flag rule" })).toBeVisible();
       await note.press("Escape");
       await expect(note).toHaveCount(0);
       await page.getByRole("contentinfo").getByRole("button", { name: /flag/ }).click();
@@ -119,7 +123,7 @@ for (const viewport of screens) {
     });
 
     test("deep links, item profile, copy and pinned keyword inspection", async ({ page, context }) => {
-      await page.goto("/rules?q=V2-591");
+      await page.goto(viewport.width < 768 ? "/rules/V2-591?q=V2-591" : "/rules?q=V2-591");
       await expect(page.getByRole("article")).toContainText("Deferred");
       await expect(page.locator('[aria-current="true"]')).toHaveAttribute("data-result", "V2-591");
       const filtered = "/rules?q=V2-57&type=items&cat=Weapon";
@@ -177,7 +181,7 @@ for (const viewport of screens) {
       await expect(note).toBeFocused();
       await expect(flag).toHaveAttribute("aria-expanded", "true");
       await expectAboveStatusBar(strip);
-      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(page.getByRole("dialog", { name: "Flag rule" })).toBeVisible();
       await note.fill("Why?");
       await expect(page.getByText("4/500")).toBeVisible();
       await note.press("Enter");
@@ -258,7 +262,10 @@ for (const viewport of screens) {
       await chip.press("Enter");
       await down.click();
       await expect(inspector.getByRole("button", { name: /back/ })).toBeVisible();
-      await expect(inspector.getByRole("link", { name: /open/ })).toHaveAttribute("href", /\/rules\/V2-122/);
+      await expect(inspector.getByRole("link", { name: /open/ })).toHaveAttribute(
+        "href",
+        /\/rules\/V2-122/,
+      );
       await inspector.getByRole("link", { name: "Wounds" }).click();
       await expect(page).toHaveURL(/\/rules\/V2-463/);
     });
@@ -266,10 +273,13 @@ for (const viewport of screens) {
     for (const path of ["/rules", "/rules/V2-570"]) {
       test(`${path} geometry and accessibility`, async ({ page }) => {
         await page.goto(path);
-        await expect(page.getByRole("article")).toBeVisible();
+        const detail = path.endsWith("570");
+        if (!detail) await page.getByRole("tab", { name: /browse/ }).click();
+        const mobile = viewport.width < 768;
+        await expect(page.locator("article")).toBeVisible({ visible: !mobile || detail });
         await expect(page.locator(".tui-pane-title").first()).toHaveText("²rules");
-        const index = page.getByRole("table", { name: "Rule and item index" });
-        await expect(index.getByRole("columnheader")).toHaveText(
+        const index = page.getByRole("table", { name: "Rule and item index", includeHidden: true });
+        await expect(index.locator(mobile ? "thead th:nth-child(-n+3)" : "thead th")).toHaveText(
           viewport.width < 768 ? ["id", "title", "kind"] : ["id", "title", "kind", "cat"],
         );
         const [list, reader] = await page
@@ -279,7 +289,9 @@ for (const viewport of screens) {
           expect(reader.top).toBe(list.top);
           expect(reader.left).toBeGreaterThan(list.right);
         } else {
-          expect(reader.top).toBeGreaterThan(list.bottom);
+          expect(reader.top).toBe(list.top);
+          await expect(index).toBeVisible({ visible: !detail });
+          await expect(page.locator("thead th:nth-child(4)").first()).toBeHidden();
         }
         if (path.endsWith("570")) {
           await expect(page.locator('[aria-current="true"]')).toHaveText("Claymore");
@@ -307,7 +319,7 @@ test("mount drains a durable queue and unknown cards return the terminal 404", a
   await expect(page.locator("h1")).toContainText("ERR 404");
 });
 
-test("slash reaches search from Intro and narrow print keeps rule terms", async ({ page }) => {
+test("slash reaches search from Menu and narrow print keeps rule terms", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/");
   await page.keyboard.press("/");
@@ -316,5 +328,7 @@ test("slash reaches search from Intro and narrow print keeps rule terms", async 
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("navigation")).toHaveCount(0);
   await expect(page.getByRole("button")).toHaveCount(0);
-  await expect(page.getByRole("row", { name: /Characteristics Heavy, Piercing, Parry 1/ })).toBeVisible();
+  await expect(
+    page.getByRole("row", { name: /Characteristics Heavy, Piercing, Parry 1/ }),
+  ).toBeVisible();
 });

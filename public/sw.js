@@ -1,6 +1,8 @@
 const cacheName = "settlements-playtest-v0.7";
 const routes = [
   "/",
+  "/testing",
+  "/login",
   "/rules",
   "/roster",
   "/roster/print",
@@ -14,7 +16,7 @@ const routes = [
 
 function isAsset(path) {
   return (
-    path.startsWith("/_next/static/") || path.startsWith("/fonts/") || /\.(png|woff2|ttf)$/.test(path)
+    path.startsWith("/_next/static/") || path.startsWith("/fonts/") || /\.(png|webp|woff2|ttf)$/.test(path)
   );
 }
 

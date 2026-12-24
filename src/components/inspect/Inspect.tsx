@@ -1,11 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { getCard, terms } from "../../lib/rules";
 import type { Card, GlossaryEntry } from "../../types/vault";
 import { FlagStrip, useFlags } from "../flags/Flags";
 import { annotateHtml, annotateText } from "./annotate";
+import { definition } from "./help";
 import styles from "./inspect.module.css";
 
 type Inspection = {
@@ -36,9 +45,11 @@ function cardEntry(card: Card): GlossaryEntry {
   return { id: card.id, name: card.name, kind, term: card.name, def: card.summary };
 }
 
-export function InspectChip(props: { entry: GlossaryEntry } | { card: Card; label?: string }) {
+export function InspectChip(
+  props: { entry: GlossaryEntry; label?: string } | { card: Card; label?: string },
+) {
   const entry = "entry" in props ? props.entry : cardEntry(props.card);
-  const label = "card" in props ? (props.label ?? entry.term) : entry.term;
+  const label = props.label ?? entry.term;
   const { inspection, show, id, suffix } = useContext(Inspect)!;
   const chipId = useId();
   const expanded = inspection?.trigger.id === chipId;
@@ -54,15 +65,17 @@ export function InspectChip(props: { entry: GlossaryEntry } | { card: Card; labe
     <>
       <button
         id={chipId}
+        aria-label={label === "?" ? "Inspect " + entry.term : undefined}
         type="button"
         className={styles.chip}
         data-inspect-id={entry.id}
+        data-hint={definition(entry)}
         data-inspect-term={entry.term}
         aria-expanded={expanded}
-        aria-controls={expanded ? id : undefined}
+        aria-controls={id}
         onClick={({ currentTarget: trigger }) => {
           if (nested && inspection) return show({ ...inspection, nested: entry });
-          show({ entry, trigger });
+          show(expanded ? null : { entry, trigger });
         }}
       >
         {label}
@@ -111,9 +124,27 @@ export function InlineInspector() {
         show(null);
       }
     }
+    function outside(e: MouseEvent) {
+      if (
+        e.target instanceof Element &&
+        !panel.current?.contains(e.target) &&
+        !e.target.closest("dialog") &&
+        !trigger
+          ?.closest(".tui-pane")
+          ?.contains(e.target.closest("[data-inspect-id],[data-section-flag]"))
+      ) {
+        show(null);
+        // React restores the previously focused element after layout cleanup.
+        // Leave deliberate focus changes to other controls alone.
+        if (!e.target.closest("a,button,input,select,textarea,summary"))
+          requestAnimationFrame(() => trigger?.focus({ preventScroll: true }));
+      }
+    }
+    window.addEventListener("click", outside, true);
     window.addEventListener("keydown", escape);
     return () => {
       window.removeEventListener("keydown", escape);
+      window.removeEventListener("click", outside, true);
       if (trigger.isConnected) {
         trigger.focus({ preventScroll: true });
         window.scrollTo({ top });
@@ -130,7 +161,7 @@ export function InlineInspector() {
     if (matchMedia("(max-width: 1023px)").matches)
       panel.current?.closest(".tui-pane")?.scrollIntoView({ block: "nearest" });
   }, [inspection]);
-  if (!inspection) return null;
+  if (!inspection) return <span hidden id={id} />;
   const entry = inspection.nested ?? inspection.entry;
   const card = getCard(entry.id)!;
   const queued = queue.some((flag) => flag.cardId === card.id);
@@ -157,12 +188,16 @@ export function InlineInspector() {
           </button>
           <button onClick={() => show(null)}>[esc] close</button>
         </div>
-        <p>{annotateText(entry.def, chip, new Set(), entry.id)}</p>
+        <p>
+          {entry.term === "Stat" || entry.term === "Stats"
+            ? definition(entry)
+            : annotateText(definition(entry), chip, new Set(), entry.id)}
+        </p>
         {inspection.nested && (
           <button onClick={() => show({ ...inspection, nested: undefined })}>[←] back </button>
         )}
         <Link data-open-card="" href={`/rules/${entry.id}${suffix}`}>
-          [↵] open {entry.name}
+          [↵ open {entry.id}] {entry.name}
         </Link>
       </aside>
     </Inside.Provider>

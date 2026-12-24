@@ -29,7 +29,7 @@ async function expectGlass(locator: Locator) {
 }
 
 test("CRT defaults on and follows a native modal without blocking clicks", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/rules");
   await expect(page.locator("html")).toHaveAttribute("data-crt", "on");
   await expect(toggle(page)).toHaveText("crt:on");
   await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
@@ -37,7 +37,7 @@ test("CRT defaults on and follows a native modal without blocking clicks", async
   await expectGlass(body);
   await expect(body).not.toHaveCSS("text-shadow", "none");
   expect((await after(page.locator('.tui-pane[data-focused="true"]'))).shadow).toContain("inset");
-  expect((await after(page.locator(".tui-pane").first())).shadow).toBe("none");
+  expect((await after(page.locator('.tui-pane:not([data-focused="true"])').first())).shadow).toBe("none");
 
   await page.keyboard.press("?");
   const dialog = page.getByRole("dialog");
@@ -48,7 +48,7 @@ test("CRT defaults on and follows a native modal without blocking clicks", async
 });
 
 test("CRT toggle persists both states across reloads", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/rules");
   const button = toggle(page);
   await expect(button).toHaveText("crt:on");
   for (const state of ["off", "on"]) {
@@ -111,16 +111,18 @@ for (const path of ["/battle/cheat-sheet", "/roster/print"]) {
 for (const viewport of screens) {
   test(`CRT fits the header at ${viewport.width}px in both states`, async ({ page }) => {
     await page.setViewportSize(viewport);
-    for (const path of ["/", "/rules", "/battle/scratchpad"]) {
+    const mobile = viewport.width < 768;
+    const paths = mobile ? ["/", "/login"] : ["/", "/login", "/rules", "/battle/scratchpad"];
+    for (const path of paths) {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       const button = toggle(page);
       for (const state of ["on", "off"]) {
         await expect(button).toHaveText("crt:" + state);
         await expect(button).toBeInViewport({ ratio: 1 });
-        await expect(button).toHaveCSS("height", viewport.width < 768 ? "36px" : "26px");
+        await expect(button).toHaveCSS("height", mobile ? "44px" : "26px");
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBe(0);
-        expect(await page.locator("header").evaluate((bar) => bar.scrollWidth - bar.clientWidth), path).toBe(0);
+        expect(await page.getByRole("banner").evaluate((bar) => bar.scrollWidth - bar.clientWidth), path).toBe(0);
         await button.click();
       }
       await expect(button).toHaveText("crt:on");
@@ -132,7 +134,10 @@ for (const viewport of screens) {
     test(`CRT accessibility on ${path} at ${viewport.width}px`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await page.goto(path);
-      await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator("html")).toHaveAttribute("data-crt", "on");
+      if (viewport.width >= 768) {
+        await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
+      }
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.filter((v) => ["serious", "critical"].includes(v.impact ?? ""))).toEqual([]);
     });

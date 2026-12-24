@@ -5,8 +5,7 @@
 }
 .battle :is(button, a):hover { color: var(--st-text-bright); }
 .battle button:focus-visible { outline-offset: -2px; }
-.battle :is(.tui-pane-title, .tui-pane-top) { height: auto; white-space: normal; line-height: var(--st-leading-ui); }
-.battle .tui-pane-top { min-height: 18px; }
+.battle :is(.tui-pane-title, .tui-pane-top) { white-space: normal; line-height: var(--st-leading-ui); }
 .battle .tui-pane-top > div:has(.modes) { flex: none; }
 .battle .tui-pane-ctrl [data-inspect-id], .battle [data-section-flag] { color: var(--st-accent-steel); }
 .battle :is(.setup, .pad, .topics), .battle .topics > div { display: grid; gap: var(--gap); grid-template-columns: minmax(0, 1fr); }
@@ -98,15 +97,13 @@
   .battle .topic > .tui-pane-body { overflow: visible; }
   .battle .crew .tui-table { table-layout: fixed; }
   .battle .tracks { gap: 0 .5ch; }
-  .battle .crew th:nth-child(1) { width: 9ch; }
+  .battle .crew th:nth-child(1) { width: 11ch; }
   .battle .crew th:nth-child(2) { width: 10ch; }
   .battle .crew th:nth-child(3) { width: 16ch; }
   .battle .crew th:nth-child(4) { width: 6ch; }
   .battle .crew th:nth-child(5) { width: 8ch; }
-}
-@media screen and (min-width: 1024px) and (max-width: 1160px) {
-  .battle .checklist .modes { padding-inline: 2px; gap: 3px; }
-  .battle .checklist .tui-meter { grid-template-columns: 0 3ch auto; gap: 3px; }
+  .battle .checklist .modes { padding-inline: 0; gap: 2px; }
+  .battle .checklist .tui-meter { grid-template-columns: 0 3ch auto; gap: 2px; }
 }
 @media screen and (max-width: 1023px) {
   .battle .board, .battle .sheet {
@@ -136,9 +133,7 @@
   .battle .step :is(p, .references) { padding-left: 3ch; }
 }
 @media screen and (max-width: 530px) {
-  .battle .battle-pane > .tui-pane-top { flex-wrap: wrap; }
-  .battle .battle-pane > .tui-pane-top .tui-pane-ctrl { flex: 1 0 90%; justify-content: flex-end; }
-  .battle .battle-pane > .tui-pane-top .tui-pane-ctrl::before { content: ""; height: 1px; flex: 1; background: var(--st-border-pane); }
+  .battle .battle-pane > .tui-pane-top .tui-pane-ctrl { padding-inline: 1px; }
   .battle .modes { gap: 4px; padding-inline: 2px; }
   .battle .crew :is(td, thead th) { padding: 0; }
   .battle [data-fighter] span { width: 1ch; }
@@ -149,13 +144,12 @@
 }
 @media screen and (min-width: 390px) and (max-width: 530px) {
   .battle .round .modes { gap: 2px; padding-inline: 0; }
-  .battle .battle-pane.round > .tui-pane-top .tui-pane-ctrl { flex: none; padding-inline: 1px; }
-  .battle .battle-pane.round > .tui-pane-top .tui-pane-ctrl::before { display: none; }
 }
 @media print {
   .battle { font-size: 9pt; line-height: 1.25; }
   .battle :is(.setup, .sheet, .topic, .board, .checklist, .on-paper, .board img) { display: block; }
   .battle :is(.sheet, .board, .checklist) { border: 0; padding: 0; }
+  .battle :is(.battle-pane, .board, .checklist, .topic)::before,
   .battle .battle-pane > .tui-pane-top { display: none; }
   .battle .board { break-before: page; }
   .battle .board img { width: 112mm; margin: auto; filter: grayscale(1); }
@@ -168,4 +162,135 @@
   .battle .topic .tui-pane-top::before, .battle .topic .tui-pane-rule { display: none; }
   .battle .topic .tui-pane-title { padding: 0; }
   .battle .sheet .on-paper { margin-bottom: 3mm; }
+}
+#battle-view{display:contents}
+.prompt{color:var(--st-accent-amber)}
+@media screen and (max-width:767px){
+ /* Reserve a second row for tabs without moving the title rule. */
+ .battle .battle-pane > .tui-pane-body { margin-top: var(--st-touch-min); }
+ .battle .battle-pane > .tui-pane-top > div:has(.modes) { position: absolute; inset: 100% var(--pane-x) auto; }
+ .battle .modes a{min-height:var(--st-touch-min);justify-content:center;flex:1}
+ .battle .crew .tui-pip-btn,.battle .tracks span button,.battle .group button{min-width:36px}
+ .battle .crew .tui-pip-btn{min-height:44px}
+ .battle .crew tr:first-child,.battle .crew thead tr{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center}
+ .battle .crew :is(td,th):nth-child(2){grid-area:2/1}
+ .battle .crew :is(td,th):nth-child(3){grid-area:2/2/3/4}
+ .battle .crew :is(td,th){text-align:center}
+ .battle .crew thead{position:absolute;clip-path:inset(50%)}
+ .battle .crew :is(table,tbody,.mobile-tracks,.mobile-tracks td){display:block}
+ .battle .crew tr:first-child{border-top:1px solid var(--st-border-rule)}
+ .battle .crew td:nth-child(2)::before,.battle .crew td:nth-child(3)::before{content:"wnd";display:block;color:var(--st-text-muted)}
+ .battle .crew td:nth-child(3)::before{content:"stress"}
+}
+@media screen and (max-width:767px){.battle .crew tbody tr{height:auto}}
+
+@media screen {
+  .battle { --gap: var(--pane-gap); }
+  .battle .step { margin-bottom: var(--st-space-group); }
+  .battle .step p { margin-top: 4px; }
+  .battle :is(.step, .briefing) p { max-width: var(--st-measure-read); }
+  .battle .board .tui-pane-body > :not(table, img) {
+    padding-inline: var(--pane-x);
+  }
+}
+@media screen and (max-width: 767px) {
+  .battle h2 [data-section-flag] { min-height: var(--st-touch-min); }
+  .battle .crew tbody + tbody { margin-top: var(--gap); }
+  .battle .tracks { row-gap: 4px; }
+  .battle .markers tbody th { white-space: normal; }
+  .battle .crew tr:first-child td:nth-child(5),
+  .battle .markers tr > :nth-child(4) { --cell-end: var(--pane-x); }
+}
+
+@media screen {
+  .battle .mobile-label { display: none; }
+  .battle .prompt { border-bottom: 1px solid var(--st-border-rule); padding-bottom: 8px; margin-bottom: 8px; }
+  .battle .checklist .tui-meter { grid-template-columns: 0 1fr auto; margin-bottom: 8px; }
+  .battle .checklist .modes { gap: 2px; letter-spacing: -.035em; }
+  .battle .checklist .primary { line-height: 1.4; padding: 10px; }
+  .battle .round details[open] { max-height: 21dvh; overflow: auto; }
+  .battle .round summary { color: var(--st-accent-steel); }
+  .battle .tracks > span:not([class]) { display: inline-flex; align-items: center; }
+  .battle .crew .tracks button[data-inspect-id] { color: var(--st-text-secondary); }
+  .battle .tracks button[aria-pressed=true] + button { color: var(--st-accent-amber); }
+  .battle .crew .tui-table tr > :is(td,th):not(:first-child,:last-child) { padding-inline: 3px; }
+  .battle .sheet .topics { height: calc(100% - 36px); }
+}
+@media screen and (min-width:1024px) {
+  .battle .round { max-height: 50dvh; }
+  .battle .crew th:nth-child(4) { width: 7ch; }
+  .battle .crew th:nth-child(5) { width: 9ch; }
+}
+@media screen and (max-width:1023px) {
+  .battle .crew { max-height: calc(100dvh - var(--bottom, 26px) - 12px); scroll-margin-bottom: var(--bottom, 26px); }
+  .battle .crew .tracks .mobile-label { display: inline-flex; }
+}
+@media screen and (max-width:767px) {
+  .battle .crew thead, .battle .crew td:nth-child(2)::before, .battle .crew td:nth-child(3)::before { display:none; }
+  .battle .crew .mobile-label { display:block; }
+  .battle .crew .tracks .mobile-label { display:inline-flex; }
+  .battle .crew .tui-table tr > td { padding: 0; }
+  .battle .crew .tui-table tr > td:nth-child(3) { padding-inline: 0; }
+  .battle .crew .tui-table tr > td:first-child { padding-left: 12px; text-align: left; }
+  .battle .crew .tui-table tr > td:nth-child(5) { padding-right: 12px; }
+  .battle .crew .tracks { padding-right: 8px; }
+  .battle .prompt a { min-height:44px; }
+  .battle .modes { gap: 1px; padding: 0; white-space: nowrap; }
+  .battle .crew .tracks span > button { min-height:44px; }
+}
+@media screen {
+  .battle .checklist h3:not(.on-paper) { display:flex; align-items:center; justify-content:space-between; }
+  .battle .checklist h3 button { color:var(--st-accent-steel); }
+  .battle .tracks span.mobile-label { display:none; }
+  .battle .tracks span button[data-inspect-id] { min-width: 1.5ch; }
+}
+@media screen and (max-width:767px) {
+  .battle .crew .tracks span button[data-inspect-id] { min-width:44px; }
+  .battle .crew .tracks { gap: 0; }
+  .battle .crew .tracks > span { min-width: 50%; }
+  .battle .crew .tracks > .mobile-label { min-width:100%; }
+}
+
+@media screen and (max-width:359px) {
+  .battle .modes a { flex: 1 0 auto; letter-spacing: -.04em; }
+}
+
+.battle .crew-select {border-bottom:1px solid var(--st-border-rule);padding-bottom:10px;margin-bottom:12px}
+.battle .crew-select > div[data-crew] {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1ch;margin-block:5px;color:var(--crew)}
+.battle .crew-select select {min-width:0;width:100%;color:var(--st-text-primary);height:var(--st-row-h)}
+.battle .crew-select button {padding:4px}
+.battle .side-switch {display:none}
+.battle .battle-profile {flex-basis:100%;color:var(--st-text-secondary);white-space:normal;overflow-wrap:anywhere}
+.battle .battle-profile summary {color:var(--st-accent-steel)}
+.battle [data-fighter] {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.battle .tracks > span {max-width:100%;flex-wrap:wrap}
+@media screen and (max-width:767px){
+ .battle .side-switch {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .battle .side-switch button {overflow-wrap:anywhere;border:1px solid var(--st-border-control)}
+ .battle .side-switch button[aria-pressed=true] {color:var(--crew);border-color:currentColor}
+ .battle .crew[data-inactive=true]{display:none}
+ .battle .crew-select :is(a,button,select),.battle .side-switch button,.battle .battle-profile summary {display:flex;align-items:center;min-height:44px;min-width:44px}
+ .battle .crew-select select {display:block;grid-area:2/1/3/4}
+ .battle .crew-select a {grid-column:3}
+ .battle .crew tr:first-child {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .battle .crew td {min-width:0}
+}
+.battle .crew .tui-pane-title {white-space:nowrap}
+@media screen and (min-width:768px) {
+ .battle .crew .tui-pip-btn,.battle .crew .tracks span button {min-width:24px;min-height:24px}
+ .battle .crew .tui-num {display:none}
+ .battle .crew th:nth-child(3) {width:130px}
+}
+@media screen and (max-width:767px) {
+ .battle .pad:has(.side-switch) .crew tr:first-child {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .battle .pad:has(.side-switch) .crew tr:first-child td:nth-child(2) {grid-area:2/1/3/4}
+ .battle .pad:has(.side-switch) .crew tr:first-child td:nth-child(3) {grid-area:3/1/4/4}
+ .battle .pad:has(.side-switch) .crew button {min-height:44px;min-width:44px}
+ .battle .pad:has(.side-switch) .crew td .mobile-label {display:inline-flex;vertical-align:middle}
+ .battle .pad:has(.side-switch) .crew .tui-pips {vertical-align:middle}
+}
+.battle .crew-summary {display:none}
+@media screen and (max-width:767px) {
+ .battle .crew-select .crew-summary {display:block;color:var(--st-text-secondary);text-align:center}
+ .battle .crew-summary strong {color:var(--st-accent-amber);white-space:nowrap}
 }

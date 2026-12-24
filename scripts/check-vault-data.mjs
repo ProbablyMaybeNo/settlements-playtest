@@ -10,7 +10,7 @@ const meta = read("meta");
 const rules = cards.filter((c) => c.kind === "rule").length;
 const items = cards.filter((c) => c.kind === "item").length;
 const total = cards.length;
-assert.deepEqual([rules, items, total], [81, 200, 281]);
+assert.deepEqual([rules, items, total], [80, 224, 304]);
 assert.deepEqual([meta.ruleCount, meta.itemCount, meta.totalCount], [rules, items, total]);
 console.log(`rules: ${rules} | items: ${items} | total: ${total}`);
 

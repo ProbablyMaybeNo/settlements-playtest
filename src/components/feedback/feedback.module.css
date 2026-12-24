@@ -78,3 +78,41 @@ dialog.dialog { max-width: 680px; overflow-wrap: anywhere; font-size: var(--st-f
   .categories button { text-align: left; }
   .categories span { display: none; }
 }
+
+@media screen {
+  dialog.dialog { max-width: var(--st-modal-max-feedback); }
+  .body { padding: 0; }
+  .body, .body fieldset, .pair { gap: var(--st-space-group); }
+  .body label { gap: 4px; }
+  .footer { padding-top: var(--st-space-group); }
+  .categories, .rating { row-gap: var(--st-space-item); }
+}
+@media screen and (max-width: 767px) {
+  .footer button { min-height: var(--st-touch-min); }
+}
+
+.tabs {
+  color: var(--st-text-muted);
+  display: flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5ch;
+  border-bottom: 1px solid var(--st-border-rule);
+  padding-bottom: 6px;
+  margin-bottom: var(--st-space-group);
+}
+.tabs span { display: flex; align-items: center; gap: 0.5ch; }
+.dialog .tabs [role=tab] { text-transform: lowercase; color: var(--st-accent-steel); }
+.dialog .tabs [aria-selected=true] {
+  color: var(--st-text-bright);
+  text-decoration: underline var(--st-accent-coral);
+  text-underline-offset: 3px;
+}
+@media screen and (max-width: 767px) {
+  .dialog .tabs button { min-height: var(--st-touch-min); }
+}
+@media screen and (max-width: 410px) {
+  .tabs, .tabs span { gap: 2px; }
+  .tabs button { text-wrap: balance; }
+}

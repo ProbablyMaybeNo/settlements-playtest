@@ -1,0 +1,234 @@
+.centered {
+  display: grid;
+  place-items: safe center;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+  overflow: auto;
+  padding: 12px 4px;
+}
+.home,
+.login {
+  width: 100%;
+  max-width: 640px;
+}
+.home nav {
+  width: 100%;
+  max-width: none;
+  border: 1px solid var(--st-border-pane);
+  background: var(--st-surface-pane);
+  padding: var(--st-space-item);
+}
+.home ul {
+  list-style: none;
+  padding: 0;
+}
+.home a {
+  display: flex;
+  align-items: center;
+  gap: 2ch;
+  padding-inline: 10px;
+  color: inherit;
+  height: 34px;
+}
+.home a[data-selected="true"] {
+  background: var(--st-surface-select-coral);
+  color: white;
+  font-weight: bold;
+}
+.home a span {
+  white-space: pre;
+  color: var(--st-text-muted);
+}
+.home a[data-selected="true"] span {
+  color: var(--st-accent-coral);
+}
+.home small {
+  margin-left: auto;
+  color: var(--st-text-muted);
+  font-weight: 400;
+}
+.login button:not(.primary) {
+  color: var(--st-accent-steel);
+}
+.login {
+  max-width: 460px;
+}
+.emblem {
+  display: grid;
+  place-items: center;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 420px;
+}
+.login-wordmark {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+.login > p,
+.login > a {
+  text-align: center;
+  margin: 10px auto 20px;
+  color: var(--st-text-secondary);
+  display: block;
+  line-height: 2;
+}
+.login > a {
+  color: var(--st-accent-steel);
+  line-height: 44px;
+}
+.login fieldset {
+  padding: 0;
+  margin: 0;
+  border: none;
+  min-width: 0;
+}
+.login label {
+  display: block;
+  margin: 8px 0 4px;
+}
+.login input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  height: 34px;
+  padding: 0 8px;
+}
+.password {
+  position: relative;
+}
+.password input {
+  padding-right: 9ch;
+}
+.password button {
+  position: absolute;
+  right: 8px;
+  top: 0;
+  height: 100%;
+}
+.login fieldset > button:not(.primary) {
+  margin-block: 6px;
+}
+.login [role="alert"] {
+  border: 1px solid currentColor;
+  padding: 4px;
+}
+.primary {
+  display: block;
+  width: fit-content;
+  text-align: center;
+  margin: 14px auto 4px;
+  padding: 0 2ch;
+  line-height: 42px;
+  min-height: var(--st-touch-min);
+  border: 1px solid var(--st-border-accent);
+  background: var(--st-surface-select-steel);
+  color: white;
+  font-weight: bold;
+}
+.spin {
+  display: inline-block;
+  white-space: nowrap;
+  vertical-align: bottom;
+  width: 1ch;
+  overflow: hidden;
+  animation: spin 1s steps(10) infinite;
+}
+@keyframes spin {
+  to {
+    text-indent: -10ch;
+  }
+}
+@media (max-width: 767px) {
+  .emblem {
+    max-width: 340px;
+  }
+  .login :is(input, button),
+  .home a {
+    min-height: var(--st-touch-min);
+  }
+  .login fieldset > button:not(.primary) {
+    margin: 0;
+  }
+}
+.home [data-hint]::before {
+  content: attr(data-hint);
+}
+
+@media screen {
+  /* The shell supplies the entry gutters, including safe areas. */
+  .centered { padding: 0; }
+  .home, .login { max-width: none; }
+  .home p { max-width: var(--st-measure-read); }
+  .home a { padding-inline: var(--st-space-group); }
+  .login > p { margin-top: var(--st-space-item); }
+  .login label { margin: var(--st-space-group) 0 4px; }
+  .login label:first-child { margin-top: 0; }
+  .login .primary { margin-bottom: 0; }
+  .login .primary, .login > a { margin-top: var(--st-space-section); }
+  .login fieldset > button:not(.primary) { min-height: var(--st-touch-min); }
+}
+@media screen and (min-width: 1024px) {
+  .login { max-width: var(--st-container-login); }
+  .home { max-width: var(--st-container-menu); }
+}
+
+@media screen {
+  .home { display: flex; flex-direction: column; align-items: stretch; }
+  .home-header { display: grid; justify-items: center; margin: 0; }
+  .home-wordmark {
+    display: block;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+  }
+  .home-sub {
+    margin: 8px 0 0;
+    padding-left: 0.3em;            /* balances the trailing letter-space */
+    font-size: var(--st-font-size-dense);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--st-text-muted);
+  }
+  .home > .tui-pane { margin-top: 24px; }   /* header → notice */
+  .home nav { margin: 28px auto 0; }        /* notice → menu (was var(--pane-gap) = 12px) */
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+}
+@media screen and (min-width: 768px) {
+  .home > .tui-pane { margin-top: 32px; }
+  .home nav { margin-top: 40px; }
+}
+@media screen {
+  .centered:has(.home) { padding-block: 13px; }
+  .home-sub { line-height: var(--st-leading-ui); }
+}
+@media screen and (min-width: 768px) {
+  .centered:has(.home) { padding-block: 20px; }
+}
+
+@media print {
+  .emblem,
+  .home-header {
+    background: #080808;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .home-header .sr-only {
+    display: none;
+  }
+  .login-wordmark,
+  .home-wordmark {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    margin: 0 auto;
+  }
+}

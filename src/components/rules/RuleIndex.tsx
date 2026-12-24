@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Fragment, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Learn, RuleTabs } from "./Learn";
+import { useGuide } from "../terminal/useGuide";
 import meta from "@/data/generated/meta.json";
 import { getCard, queryCards } from "@/lib/rules";
 import type { Card } from "@/types/vault";
@@ -18,7 +20,53 @@ function groupName(card: Card) {
   return card.kind === "rule" ? (card.bookSection ?? card.category) : card.category;
 }
 
+const modeKey = "settlements.rules.mode";
+
 export function RuleIndex() {
+  const path = usePathname();
+  const params = useSearchParams();
+  const [learn, setLearn] = useState(true);
+  const lookup =
+    path !== "/rules" || ["q", "type", "card", "stat", "cat"].some((key) => params.has(key));
+  useLayoutEffect(() => {
+    let preferred = true;
+    try {
+      preferred = localStorage.getItem(modeKey) !== "browse";
+    } catch {
+      /* memory only */
+    }
+    const mode = params.get("mode");
+    if (mode === "learn" || mode === "browse") {
+      try {
+        localStorage.setItem(modeKey, mode);
+      } catch {
+        /* memory only */
+      }
+    }
+    const next = !lookup && location.hash !== "#search-rules" && (mode ? mode === "learn" : preferred);
+    queueMicrotask(() => setLearn(next));
+  }, [lookup, params]);
+
+  function choose(next: boolean, search = false) {
+    try {
+      localStorage.setItem(modeKey, next ? "learn" : "browse");
+    } catch {
+      /* memory only */
+    }
+    if (location.pathname + location.search + location.hash !== "/rules")
+      history.pushState(null, "", "/rules");
+    setLearn(next);
+    if (search) requestAnimationFrame(() => document.getElementById("search-rules")?.focus());
+  }
+
+  return !lookup && learn ? <Learn choose={choose} /> : <Browse choose={choose} />;
+}
+
+function Browse({ choose }: { choose: (learn: boolean) => void }) {
+  const guide = useGuide(
+    "rules",
+    "Filter by name, keyword or V2 number. Select a result to read its full card.",
+  );
   const path = usePathname();
   const params = useSearchParams();
   const type = types.find((t) => t === params.get("type")) ?? "all";
@@ -26,7 +74,29 @@ export function RuleIndex() {
   const cat = params.get("cat") ?? "";
   const stat = params.get("stat") ?? "";
   const direct = getCard(path.split("/")[2] ?? "");
-  const [reader, focusReader] = useState(!!direct);
+  const [reader, focusReader] = useState(!!direct || !!params.get("card"));
+  useLayoutEffect(() => {
+    function restore() {
+      focusReader(location.pathname.startsWith("/rules/"));
+    }
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+  const savedOffset = useRef<number | null>(null);
+  const [last, setLast] = useState("");
+  function back(searching = false) {
+    history.pushState(null, "", "/rules" + suffix);
+    focusReader(false);
+    requestAnimationFrame(() => {
+      const pane = list.current;
+      if (!pane) return;
+      if (savedOffset.current !== null) pane.scrollTop = savedOffset.current;
+      savedOffset.current = null;
+      (searching ? search.current : pane.querySelector<HTMLElement>('[aria-current="true"]'))?.focus({
+        preventScroll: true,
+      });
+    });
+  }
   const [collapsed, collapse] = useState<string[]>([]);
   const list = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
@@ -41,7 +111,7 @@ export function RuleIndex() {
     return [...groups];
   }, [q, type, cat, stat]);
   const visible = groups.flatMap(([name, items]) => (collapsed.includes(name) ? [] : items));
-  const selected = direct?.id ?? params.get("card")?.toUpperCase();
+  const selected = direct?.id ?? params.get("card")?.toUpperCase() ?? last;
   const card =
     direct && !collapsed.includes(groupName(direct))
       ? direct
@@ -74,6 +144,11 @@ export function RuleIndex() {
   }, [card, collapsed]);
 
   function filter(text: string, scope: Scope, typing = false) {
+    try {
+      localStorage.setItem(modeKey, "browse");
+    } catch {
+      /* memory only */
+    }
     const next = new URLSearchParams();
     if (text) next.set("q", text);
     if (scope !== "all") next.set("type", scope);
@@ -102,11 +177,17 @@ export function RuleIndex() {
     filter(q, types[(types.indexOf(type) + step + types.length) % types.length]);
   }
   function open(item: Card) {
+    savedOffset.current = list.current?.scrollTop ?? 0;
+    setLast(item.id);
     const href = "/rules/" + item.id + suffix;
     if (location.pathname + location.search !== href) history.pushState(null, "", href);
     focusReader(true);
   }
   usePaneCommands({
+    "/": () => {
+      if (reader && matchMedia("(max-width:767px)").matches) back(true);
+      else search.current?.focus();
+    },
     arrowdown: () => move(1),
     j: () => move(1),
     arrowup: () => move(-1),
@@ -121,12 +202,15 @@ export function RuleIndex() {
       flag.current?.click();
     },
     escape: () => {
-      if (!document.querySelector('aside[aria-label="Keyword inspector"]') && q) filter("", type);
+      if (document.querySelector("aside")) return;
+      if (reader && matchMedia("(max-width:767px)").matches) back();
+      else if (q) filter("", type);
     },
   });
 
+  const detail = !!card && (!!direct || reader);
   return (
-    <div className={styles.split}>
+    <div className={styles.split} data-detail={detail}>
       <TuiPane
         page
         title="rules"
@@ -137,46 +221,50 @@ export function RuleIndex() {
         onFocus={() => focusReader(false)}
         onPointerDown={() => focusReader(false)}
         left={
-          <label className={styles.filter}>
-            /
-            <input
-              ref={search}
-              id="search-rules"
-              aria-label="Search rules and items"
-              type="search"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="filter"
-              defaultValue={q}
-              onChange={(event) => filter(event.target.value, type, true)}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") {
-                  event.preventDefault();
-                  if (event.currentTarget.value) filter("", type, true);
-                  else search.current?.blur();
-                } else if (event.key === "Enter" && card) open(card);
-                else if (event.key === "ArrowDown" && card) {
-                  event.preventDefault();
-                  list.current?.querySelector<HTMLElement>('[aria-current="true"]')?.focus();
-                }
-              }}
-            />
-          </label>
+          <>
+            <RuleTabs learn={false} choose={choose} />
+            <div className={styles.tools}>
+              <label className={styles.filter}>
+                /
+                <input
+                  ref={search}
+                  id="search-rules"
+                  aria-label="Search rules and items"
+                  type="search"
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="filter"
+                  defaultValue={q}
+                  onChange={(event) => filter(event.target.value, type, true)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") {
+                      event.preventDefault();
+                      if (event.currentTarget.value) filter("", type, true);
+                      else search.current?.blur();
+                    } else if (event.key === "Enter" && card) open(card);
+                    else if (event.key === "ArrowDown" && card) {
+                      event.preventDefault();
+                      list.current?.querySelector<HTMLElement>('[aria-current="true"]')?.focus();
+                    }
+                  }}
+                />
+              </label>
+              <div className={styles.scope} role="group" aria-label="Card type">
+                &lt;
+                {types.map((scope, i) => (
+                  <Fragment key={scope}>
+                    {i > 0 && "|"}
+                    <button aria-pressed={scope === type} onClick={() => filter(q, scope)}>
+                      {scope}
+                    </button>
+                  </Fragment>
+                ))}
+                &gt;
+              </div>
+            </div>
+          </>
         }
-        right={
-          <div className={styles.scope} role="group" aria-label="Card type">
-            &lt;
-            {types.map((scope, i) => (
-              <Fragment key={scope}>
-                {i > 0 && "|"}
-                <button aria-pressed={scope === type} onClick={() => filter(q, scope)}>
-                  {scope}
-                </button>
-              </Fragment>
-            ))}
-            &gt;
-          </div>
-        }
+        right={guide.button}
         footer={
           <div role="status" className="tui-num">
             {(cat || stat) && (
@@ -184,10 +272,11 @@ export function RuleIndex() {
                 [{cat} {stat} ×]{" "}
               </button>
             )}
-            {visible.length}/{meta.totalCount} shown
+            <Link href="/battle/cheat-sheet">[sheet]</Link> {visible.length}/{meta.totalCount} shown
           </div>
         }
       >
+        {guide.strip}
         <table className={`tui-table ${styles.table}`} aria-label="Rule and item index">
           <thead>
             <tr>
@@ -258,12 +347,14 @@ export function RuleIndex() {
           key={card.id}
           card={card}
           suffix={suffix}
+          detail={detail}
           focused={reader}
           onFocus={() => focusReader(true)}
+          back={() => back()}
           flagRef={flag}
         />
       ) : (
-        <TuiPane title="reader">No card selected.</TuiPane>
+        <div className={styles.empty}>No card selected.</div>
       )}
     </div>
   );

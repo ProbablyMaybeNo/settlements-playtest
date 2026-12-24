@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { getCard, neighbors } from "@/lib/rules";
 import type { Card, CardId } from "@/types/vault";
 import { FlagStrip, useFlags } from "../flags/Flags";
@@ -33,14 +33,30 @@ function CopyLink({ id }: { id: CardId }) {
 }
 
 type Props = {
+  back: () => void;
   card: Card;
   suffix: string;
+  detail?: boolean;
   focused: boolean;
   onFocus: () => void;
   flagRef: React.RefObject<HTMLButtonElement | null>;
 };
 
-export function CardView({ card, suffix, focused, onFocus, flagRef }: Props) {
+const singlePane = "(max-width: 767px)";
+
+function subscribeLayout(onChange: () => void) {
+  const media = matchMedia(singlePane);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+export function CardView({ back, card, suffix, focused, detail = focused, onFocus, flagRef }: Props) {
+  // On narrow screens the index and its page heading are hidden behind the reader.
+  const isSinglePane = useSyncExternalStore(
+    subscribeLayout,
+    () => matchMedia(singlePane).matches,
+    () => false,
+  );
   const { previous, next } = neighbors(card);
   const catalogue = card.catalogueId && getCard(card.catalogueId);
   const reader = useRef<HTMLElement>(null);
@@ -70,17 +86,24 @@ export function CardView({ card, suffix, focused, onFocus, flagRef }: Props) {
   return (
     <InspectProvider suffix={suffix}>
       <TuiPane
+        page={detail && isSinglePane}
         title={`${card.id} ${card.name}`}
-        className={styles.reader}
+        className={`tui-pane-wrap ${styles.reader}`}
         ref={reader}
         tabIndex={-1}
         focused={focused}
         onFocus={onFocus}
         onPointerDown={onFocus}
         right={
-          <button ref={flagRef} onClick={() => setFlagging(true)} aria-expanded={flagging}>
-            [g] flag{queued ? " ◌ queued" : count ? ` ● ${count}` : ""}
-          </button>
+          <>
+            {" "}
+            <button className={styles.back} onClick={back}>
+              [← list]
+            </button>
+            <button ref={flagRef} onClick={() => setFlagging(true)} aria-expanded={flagging}>
+              [g] flag{queued ? " ◌ queued" : count ? ` ● ${count}` : ""}
+            </button>
+          </>
         }
         footer={flagging ? <FlagStrip card={card} close={closeFlag} /> : <InlineInspector />}
       >
@@ -127,7 +150,15 @@ export function CardView({ card, suffix, focused, onFocus, flagRef }: Props) {
               </Link>
             )}
             <CopyLink id={card.id} />
-            <Link href={"/rules" + suffix}>[index]</Link>
+            <Link
+              href={"/rules" + suffix}
+              onNavigate={(e) => {
+                e.preventDefault();
+                back();
+              }}
+            >
+              [index]
+            </Link>
           </div>
         </article>
       </TuiPane>

@@ -5,3 +5,6 @@
 @media (max-width: 767px) {
   .strip button, .strip input { min-height: var(--st-row-h-mobile); }
 }
+@media screen and (max-width: 767px) {
+  .strip button { min-height: var(--st-touch-min); }
+}

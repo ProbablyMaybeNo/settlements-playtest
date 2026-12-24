@@ -35,3 +35,30 @@
 @media screen and (max-width: 767px) {
   .inline > div button, .inline > a { display: inline-flex; align-items: center; min-height: var(--st-row-h-mobile); }
 }
+
+@media screen {
+  .chip { text-decoration: underline dotted var(--st-border-muted, var(--st-text-muted)) 1px; }
+  .inline { border: 1px solid var(--st-border-pane); padding: 6px 8px; }
+}
+
+@media screen and (min-width:768px) and (hover:hover) {
+  .chip[aria-expanded=false]:hover::after {
+    content: attr(data-hint);
+    position: fixed;
+    bottom: calc(var(--st-bar-h) + 4px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: var(--st-z-bar);
+    width: max-content;
+    max-width: calc(100vw - 64px);
+    white-space: normal;
+    text-align: left;
+    pointer-events: none;
+    color: var(--st-text-primary);
+    background: var(--st-surface-raised);
+    border: 1px solid var(--st-border-pane);
+    padding: 4px 8px;
+    animation: hint 250ms step-end;
+  }
+  @keyframes hint { from { visibility: hidden; } to { visibility: visible; } }
+}

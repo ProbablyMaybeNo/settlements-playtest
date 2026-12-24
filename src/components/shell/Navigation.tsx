@@ -1,11 +1,10 @@
-import meta from "@/data/generated/meta.json";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { modules } from "./modules";
 import styles from "./shell.module.css";
-import { Telemetry } from "./StatusLine";
+import { Account, Telemetry } from "./StatusLine";
 
-type Props = { active: string; open: () => void };
+type Props = { user: string; active: string; open: () => void };
 
 function paneLink(item: (typeof modules)[number], active: string, close?: () => void) {
   return (
@@ -16,7 +15,7 @@ function paneLink(item: (typeof modules)[number], active: string, close?: () => 
       aria-current={active === item.label ? "page" : undefined}
       className={styles.item}
     >
-      <span>{item.number}</span>
+      <span aria-hidden="true">{item.number}</span>
       {item.label}
     </Link>
   );
@@ -60,42 +59,66 @@ function CrtToggle() {
   );
 }
 
-export function TopBar({ active, open }: Props) {
+export function TopBar({ active, open, user }: Props) {
+  const login = active === "login",
+    home = active === "menu",
+    inner = !login && !home;
   return (
-    <header className={styles.header} data-print="hide">
-      <div className={styles.identity}>
-        <Link href="/">settlements v0.7</Link>
-        <span>
-          rules <b>{meta.ruleCount}</b>　items <b>{meta.itemCount}</b>
-        </span>
-      </div>
-      <nav className={styles.nav} aria-label="Main modules">
-        {modules.map((item) => paneLink(item, active))}
-        <button
-          className={styles.more}
-          aria-haspopup="dialog"
-          aria-label="More panes"
-          data-selected={active === "setl" || active === "map"}
-          onClick={open}
-        >
-          ⋯
-        </button>
-      </nav>
-      <div className={styles.tools}>
-        <CrtToggle />
-        <Telemetry />
-      </div>
+    <header className={styles.header} data-print="hide" data-inner={inner}>
+      {inner && (
+        <>
+          <Link className={styles.mobile} href="/">
+            [← menu]
+          </Link>
+          <strong className={styles.mobile}>
+            {active === "testing"
+              ? "Settlements Terminal"
+              : (modules.find((m) => m.label === active)?.title ?? "404")}
+          </strong>
+          <button className={styles.more} aria-label="More panes" aria-haspopup="dialog" onClick={open}>
+            [⋯]
+          </button>
+        </>
+      )}
+      {inner ? (
+        <nav className={styles.nav} aria-label="Main modules">
+          {paneLink(modules[0], active)}
+          <strong>Settlements Terminal</strong>
+          {modules.slice(1).map((m) => paneLink(m, active))}
+        </nav>
+      ) : (
+        <strong>
+          {login ? (
+            "settlements v0.7"
+          ) : (
+            <>
+              Settlements Terminal<span className={styles.desktop}> · v0.7</span>
+            </>
+          )}
+        </strong>
+      )}
+      <CrtToggle />
+      {!login && (
+        <>
+          <Telemetry />
+          <Account user={user} />
+        </>
+      )}
     </header>
   );
 }
 
 export function PaneMenu({ active, close }: { active: string; close: () => void }) {
-  return <div className={styles.menu}>{modules.map((item) => paneLink(item, active, close))}</div>;
+  return (
+    <div className={styles.menu}>{modules.slice(1).map((item) => paneLink(item, active, close))}</div>
+  );
 }
 
 export function KeysHelp() {
   const entries = [
-    ["1–7", "switch pane"],
+    ["0 m", "main menu"],
+    ["1–6", "switch pane"],
+    ["s t", "setup / guide"],
     ["↑↓ j k", "select row"],
     ["↵", "open selection"],
     ["/", "filter rules"],

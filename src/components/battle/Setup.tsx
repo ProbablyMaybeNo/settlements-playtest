@@ -1,16 +1,111 @@
 "use client";
 
+import { useGuide } from "../terminal/useGuide";
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { scenario } from "@/data/scenario";
 import { getCard } from "@/lib/rules";
-import { setup } from "@/lib/battleStorage";
+import { useRouter } from "next/navigation";
+import { template, validate } from "@/lib/crew";
+import { battleStarted, initialGame } from "@/lib/scratchpad";
+import { setup, customCrews, scratchpad } from "@/lib/battleStorage";
 import { InlineInspector, InspectChip, InspectFlag, InspectProvider } from "../inspect/Inspect";
 import { TuiPane } from "../terminal/TuiPane";
 import { TuiMeter } from "../terminal/TuiMeter";
 import { BattlePane, References, StorageStatus } from "./Common";
 
+function useCrewSelection() {
+  const state = useSyncExternalStore(
+    customCrews.subscribe,
+    customCrews.getSnapshot,
+    customCrews.getServerSnapshot,
+  );
+  const { data: game } = useSyncExternalStore(
+    scratchpad.subscribe,
+    scratchpad.getSnapshot,
+    scratchpad.getServerSnapshot,
+  );
+  const options = [
+    template("red"),
+    template("blue"),
+    ...[...state.data.crews].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
+  ];
+  const summaries = options.map((crew) => validate(crew));
+  const [ids, setIds] = useState(["default:red", "default:blue"]);
+  const [confirm, setConfirm] = useState(false);
+  const router = useRouter();
+  function start(replace = false) {
+    const [a, b] = ids.map((id, i) => options.find((c) => c.id === id) ?? options[i]);
+    const next = initialGame(a, b);
+    if (battleStarted(game) && !replace) {
+      // A packet started before crew selection uses legacy red fighter IDs.
+      const samePacket =
+        game.crews.red.fighters[0]?.id === "R1" && a.id === "default:red" && b.id === "default:blue";
+      if (!samePacket && JSON.stringify(game.crews) !== JSON.stringify(next.crews)) {
+        setConfirm(true);
+        requestAnimationFrame(() =>
+          document.querySelector<HTMLButtonElement>(".crew-select .confirm button")?.focus(),
+        );
+        return;
+      }
+    } else scratchpad.update(() => next);
+    router.push("/battle/scratchpad");
+  }
+  const section = (
+    <section className="crew-select" data-print="hide">
+      <h3>Select crews for battle</h3>
+      {ids.map((id, i) => {
+        const selected = options.findIndex((c) => c.id === id);
+        const { spent, warnings } = summaries[selected];
+        return (
+          <div key={i} data-crew={i ? "blue" : "red"}>
+            <label htmlFor={"side" + i}>Crew {i ? "B" : "A"}</label>
+            <span className="crew-summary">
+              {options[selected].fighters.length} fighters · {spent}/{options[selected].creditLimit}cr{" "}
+              {warnings.length > 0 && <strong>⚠ {warnings.length}</strong>}
+            </span>
+            <select
+              id={"side" + i}
+              value={id}
+              onChange={(e) => {
+                setConfirm(false);
+                setIds(ids.map((v, j) => (i === j ? e.target.value : v)));
+              }}
+            >
+              {options.map((c, j) => {
+                const { spent, warnings } = summaries[j];
+                return (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                    {j < 2 ? " (default)" : ""} · {c.fighters.length} fighters · {spent}/{c.creditLimit}{" "}
+                    cr
+                    {warnings.length ? " · ⚠ " + warnings.length : ""}
+                  </option>
+                );
+              })}
+            </select>
+            <Link href={"/roster?crew=" + encodeURIComponent(id.replace("default:", ""))}>[edit]</Link>
+          </div>
+        );
+      })}
+      <p>Mirror matches allowed · Side A and B track separately.</p>
+      {confirm ? (
+        <div className="confirm">
+          Replace active Round {game.round} battle?{" "}
+          <button onClick={() => start(true)}>[confirm new battle]</button>
+          <button onClick={() => setConfirm(false)}>[cancel]</button>
+        </div>
+      ) : (
+        <button className="primary" onClick={() => start()}>
+          [start battle with selected crews &gt;]
+        </button>
+      )}
+      <StorageStatus {...state} crewStore dismiss={customCrews.dismiss} />
+    </section>
+  );
+  return { section, start, changed: ids[0] !== "default:red" || ids[1] !== "default:blue" };
+}
 function Board() {
   const [map, showMap] = useState(false);
   const [expanded, expand] = useState("");
@@ -87,7 +182,12 @@ function Board() {
 }
 
 export function Setup() {
+  const selection = useCrewSelection();
   const state = useSyncExternalStore(setup.subscribe, setup.getSnapshot, setup.getServerSnapshot);
+  const guide = useGuide(
+    "setup",
+    "Set up Lights at the Gate on a 48″ × 48″ board. Check each step together, then open the tracker.",
+  );
   const steps = state.data;
   const progress = steps.filter(Boolean).length;
   const [selected, select] = useState(0);
@@ -103,6 +203,7 @@ export function Setup() {
     <InspectProvider>
       <div className="setup">
         <BattlePane
+          mode="setup"
           className="checklist"
           commands={{
             j: () => move(1),
@@ -112,19 +213,14 @@ export function Setup() {
             enter: () => toggle(selected),
             g: () => document.querySelector<HTMLButtonElement>("[data-section-flag]")?.click(),
           }}
-          right={
-            <>
-              <TuiMeter
-                label=""
-                value={progress}
-                max={steps.length}
-                display={`${progress}/${steps.length} steps`}
-              />
-              <button onClick={setup.reset}>[reset]</button>
-            </>
-          }
+          right={guide.button}
         >
+          {guide.strip}
+          <div className="prompt" data-print="hide">
+            Already set up? <Link href="/battle/scratchpad">[→ jump to live tracker]</Link>
+          </div>
           <StorageStatus {...state} dismiss={setup.dismiss} />
+          {selection.section}
           <h2>
             {scenario.title} <InspectFlag card={getCard(scenario.rules[0])!} />
           </h2>
@@ -132,6 +228,18 @@ export function Setup() {
             {scenario.intro} {scenario.override}
           </p>
           <References ids={scenario.rules} />
+          <h3>
+            Setup checklist{" "}
+            <button data-print="hide" onClick={setup.reset}>
+              [reset]
+            </button>
+          </h3>
+          <TuiMeter
+            label=""
+            value={progress}
+            max={steps.length}
+            display={`${progress}/${steps.length} steps`}
+          />
           <div ref={list}>
             {scenario.steps.map(([title, detail], i) => (
               <div className="step" key={title}>
@@ -162,8 +270,18 @@ export function Setup() {
             ))}
           </div>
           <p className="fixture">! {scenario.fixture}</p>
-          <Link data-print="hide" href="/battle/scratchpad">
-            [4] start scratchpad
+          <Link
+            className="primary"
+            data-print="hide"
+            href="/battle/scratchpad"
+            onNavigate={(e) => {
+              if (selection.changed) {
+                e.preventDefault();
+                selection.start();
+              }
+            }}
+          >
+            &gt; BOARD READY: OPEN 2. LIVE TRACKER &gt;
           </Link>
         </BattlePane>
         <Board />
