@@ -255,6 +255,17 @@ test("offline core routes hydrate at 320px and leave APIs outside the cache", as
       return (await cache.keys()).some((request) => new URL(request.url).pathname.startsWith("/api/"));
     }),
   ).toBe(false);
+  expect(
+    await page.evaluate(async () => {
+      const cache = await caches.open("settlements-playtest-v0.7");
+      const cached = await Promise.all(
+        ["/settlements-terminal-menu.webp", "/settlements-terminal-login.webp"].map(async (path) =>
+          Boolean(await cache.match(path)),
+        ),
+      );
+      return cached;
+    }),
+  ).toEqual([true, true]);
 });
 
 test("pending and rejected requests keep the sheet, blocked storage never promises a saved copy", async ({

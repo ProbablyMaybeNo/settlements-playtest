@@ -16,7 +16,7 @@ const routes = [
 
 function isAsset(path) {
   return (
-    path.startsWith("/_next/static/") || path.startsWith("/fonts/") || /\.(png|woff2|ttf)$/.test(path)
+    path.startsWith("/_next/static/") || path.startsWith("/fonts/") || /\.(png|webp|woff2|ttf)$/.test(path)
   );
 }
 

@@ -72,7 +72,7 @@ async function checkMenu(page: Page) {
   const notice = await box(page.locator(".home .tui-pane"));
   const rule = await box(page.locator(".home .tui-pane-rule"));
   await expect(page.locator(".home-header h1.sr-only")).toHaveText("Settlements Terminal");
-  await expect(page.locator(".home-header .home-sub")).toHaveText("TERMINAL");
+  await expect(page.locator(".home-header img.home-wordmark")).toBeVisible();
   const text = await box(page.locator(".home .tui-pane p"));
   const top = text.y - rule.y - rule.height / 2;
   const bottom = notice.y + notice.height - text.y - text.height;
