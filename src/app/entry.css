@@ -56,15 +56,15 @@
 .emblem {
   display: grid;
   place-items: center;
-  margin: auto;
-  max-width: 360px;
-  height: 136px;
-  border: 1px solid var(--st-border-accent);
-  color: var(--st-accent-steel);
-  background: var(--st-surface-pane);
+  margin: 0 auto;
+  width: 100%;
+  max-width: 420px;
 }
-.emblem pre {
-  font: inherit;
+.login-wordmark {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
 }
 .login > p,
 .login > a {
@@ -142,9 +142,7 @@
 }
 @media (max-width: 767px) {
   .emblem {
-    max-width: 280px;
-    height: 112px;
-    font-size: 13px;
+    max-width: 340px;
   }
   .login :is(input, button),
   .home a {
@@ -180,14 +178,11 @@
   .home { display: flex; flex-direction: column; align-items: stretch; }
   .home-header { display: grid; justify-items: center; margin: 0; }
   .home-wordmark {
-    margin: 0;
-    font: inherit;
-    font-size: clamp(13px, 4vw, 20px);
-    line-height: 1;
-    letter-spacing: 0;
-    color: var(--st-accent-steel);
-    white-space: pre;
-    max-width: 100%;
+    display: block;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 520px;
+    height: auto;
   }
   .home-sub {
     margin: 8px 0 0;
@@ -209,9 +204,31 @@
   .home nav { margin-top: 40px; }
 }
 @media screen {
-  .centered:has(.home) { padding-block: 12px; }
+  .centered:has(.home) { padding-block: 13px; }
   .home-sub { line-height: var(--st-leading-ui); }
 }
 @media screen and (min-width: 768px) {
   .centered:has(.home) { padding-block: 20px; }
+}
+
+@media print {
+  .emblem,
+  .home-header {
+    background: #080808;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .home-header .sr-only {
+    display: none;
+  }
+  .login-wordmark,
+  .home-wordmark {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    margin: 0 auto;
+  }
 }

@@ -1,5 +1,5 @@
 "use client";
-import { wordmark } from "@/components/terminal/wordmark";
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { usePaneCommands } from "@/components/shell/commands";
@@ -28,12 +28,16 @@ export default function Menu() {
           <h1 className="sr-only" tabIndex={-1}>
             Settlements Terminal
           </h1>
-          <pre className="home-wordmark" aria-hidden="true">
-            {wordmark}
-          </pre>
-          <p className="home-sub" aria-hidden="true">
-            TERMINAL
-          </p>
+          <Image
+            className="home-wordmark"
+            src="/settlements-terminal-menu.webp"
+            alt=""
+            aria-hidden="true"
+            width={838}
+            height={334}
+            priority
+            unoptimized
+          />
         </header>
         <TuiPane title="Notice">
           <p>

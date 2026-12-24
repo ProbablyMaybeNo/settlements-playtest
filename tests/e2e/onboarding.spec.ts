@@ -12,9 +12,12 @@ for (const viewport of screens) {
   test.describe("Onboarding at " + viewport.width, () => {
     test.use({ viewport, serviceWorkers: "block" });
 
-    test("G1–G8, shared wordmark, menu order and tag styling", async ({ page }) => {
+    test("G1–G8, graphical wordmarks, menu order and tag styling", async ({ page }) => {
       await page.goto("/login");
-      const logo = await page.locator(".emblem pre").textContent();
+      const loginArt = page.locator(".emblem img.login-wordmark");
+      await expect(loginArt).toBeVisible();
+      await expect(loginArt).toHaveAttribute("alt", "Settlements Terminal");
+      expect(await loginArt.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
       await page.goto("/");
       await page.evaluate(() => document.fonts.ready);
       await expect(page.locator("dialog")).toHaveCount(0);
@@ -22,7 +25,7 @@ for (const viewport of screens) {
       const top = await box(page.getByRole("banner"));
       const notice = await box(page.locator(".home-header + .tui-pane"));
       const menu = await box(page.locator(".home .tui-pane + nav"));
-      const art = page.locator("pre.home-wordmark");
+      const art = page.locator("img.home-wordmark");
       const mark = await box(art);
       const g1 = header.y - top.y - top.height;
       const g2 = notice.y - header.y - header.height;
@@ -52,16 +55,7 @@ for (const viewport of screens) {
       expect(Math.max(heading.width, heading.height)).toBeLessThanOrEqual(1);
       await expect(page.getByRole("heading", { name: "Notice", level: 2 })).toBeVisible();
       await expect(art).toHaveAttribute("aria-hidden", "true");
-      await expect(page.locator(".home-sub[aria-hidden=true]")).toHaveText("TERMINAL");
-      expect(await art.textContent()).toBe(logo);
-      expect(
-        await art.evaluate(
-          (el) =>
-            el.clientWidth >= el.scrollWidth &&
-            getComputedStyle(el).lineHeight === getComputedStyle(el).fontSize &&
-            getComputedStyle(el).overflowX !== "hidden",
-        ),
-      ).toBe(true);
+      expect(await art.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
       expect(mark.width).toBeLessThanOrEqual(notice.width);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
       expect(Math.abs(mark.x + mark.width / 2 - notice.x - notice.width / 2)).toBeLessThanOrEqual(2);

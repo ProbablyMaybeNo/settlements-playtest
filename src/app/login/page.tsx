@@ -1,5 +1,5 @@
 "use client";
-import { wordmark } from "@/components/terminal/wordmark";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -46,8 +46,16 @@ export default function Login() {
   return (
     <div className="centered">
       <div className="login">
-        <div className="emblem" aria-label="Settlements" role="img">
-          <pre aria-hidden="true">{wordmark}</pre>
+        <div className="emblem">
+          <Image
+            className="login-wordmark"
+            src="/settlements-terminal-login.webp"
+            alt="Settlements Terminal"
+            width={1400}
+            height={662}
+            priority
+            unoptimized
+          />
         </div>
         <p>The Companion App</p>
         <TuiPane title={signup ? "Sign Up" : "Login"} page>
