@@ -208,8 +208,9 @@ function Browse({ choose }: { choose: (learn: boolean) => void }) {
     },
   });
 
+  const detail = !!card && (!!direct || reader);
   return (
-    <div className={styles.split} data-detail={!!card && (!!direct || reader)}>
+    <div className={styles.split} data-detail={detail}>
       <TuiPane
         page
         title="rules"
@@ -346,6 +347,7 @@ function Browse({ choose }: { choose: (learn: boolean) => void }) {
           key={card.id}
           card={card}
           suffix={suffix}
+          detail={detail}
           focused={reader}
           onFocus={() => focusReader(true)}
           back={() => back()}
