@@ -227,7 +227,7 @@ html:has(dialog[open]) { overflow: hidden; }
 }
 .tui-meter-fill {
   height: 100%;
-  background: var(--st-accent-sage);
+  background: currentColor;
 }
 .tui-pips {
   display: inline-flex;
@@ -261,8 +261,58 @@ html:has(dialog[open]) { overflow: hidden; }
   .tui-pip-btn { min-width: 36px; }
   .tui-pips { gap: 4px; }
 }
+@media screen {
+  html[data-crt="on"] {
+    --crt-accent-glow:
+      0 0 4px color-mix(in srgb, currentColor 55%, transparent),
+      0 0 10px color-mix(in srgb, currentColor 25%, transparent);
+  }
+
+  /* Native modals occupy the top layer. Move the glass there while one is open. */
+  html[data-crt="on"]:not(:has(dialog:modal)) body::after,
+  html[data-crt="on"] dialog:modal::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(to bottom, rgb(0 0 0 / 28%) 0 1px, rgb(195 225 255 / 3.5%) 1px 2px, transparent 2px 3px),
+      radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 42%) 100%);
+  }
+
+  html[data-crt="on"] body {
+    text-shadow: 0 0 1px rgb(240 240 240 / 35%), 0 0 3px rgb(240 240 240 / 14%);
+  }
+
+  html[data-crt="on"] :is(
+    main a, dialog a, [data-inspect-id], [data-jump] > span:first-child,
+    .tui-pane-sup, .tui-pane-ctrl button[aria-pressed="true"], .tui-pane-ctrl button[data-active="true"],
+    .tui-table tbody tr[data-selected="true"], .tui-pip-btn[data-filled="true"],
+    .crew button[data-state], dialog:modal .tui-pane-title
+  ),
+  html[data-crt="on"] .tui-pane:is([data-focused="true"], :focus-within) > .tui-pane-top > .tui-pane-title {
+    text-shadow: var(--crt-accent-glow);
+  }
+
+  html[data-crt="on"] .tui-meter-fill {
+    filter: drop-shadow(0 0 3px color-mix(in srgb, currentColor 60%, transparent));
+  }
+
+  html[data-crt="on"] .tui-pane:is([data-focused="true"], :focus-within)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 8px rgb(228 104 118 / 28%);
+  }
+}
+
 @media print {
   @page { size: portrait; margin: 10mm; }
+  body::after, dialog::after, .tui-pane::after { content: none !important; display: none !important; }
+  *, *::before, *::after { text-shadow: none !important; box-shadow: none !important; }
+  .tui-meter-fill { filter: none !important; }
   [data-print="hide"], button, dialog, .tui-pane-ctrl { display: none !important; }
   html { font-size: 10pt; }
   html, body { background: #fff; color: #000; }

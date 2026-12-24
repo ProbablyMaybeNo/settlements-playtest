@@ -22,6 +22,19 @@
   color: var(--st-text-muted);
 }
 .header { justify-content: space-between; }
+.crt { height: 100%; min-width: 7ch; text-align: left; }
+.crt span { color: var(--st-accent-steel); }
+/* Show the pre-paint preference while React hydrates the button. */
+:global(html[data-crt="on"]) .crt span:empty::before { content: "on"; }
+:global(html[data-crt="off"]) .crt span:empty::before { content: "off"; }
+@media screen {
+  :global(html[data-crt="on"]) :is(
+    .identity a, .item[aria-current], .item span, .status button span, .help dt, .crt span,
+    .telemetry .saved, .telemetry .warning
+  ) {
+    text-shadow: var(--crt-accent-glow);
+  }
+}
 .identity a, .item[aria-current], .status button:hover, .status button:hover span, .item:hover {
   color: var(--st-text-bright);
 }
@@ -55,12 +68,8 @@
 }
 .mobile {display:none}
 .header strong {color:var(--st-text-bright)}
-.crt {margin-left:auto;color:var(--st-accent-steel)}
+.crt {margin-left:auto}
 .account {flex-shrink:0;max-width:18ch;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:var(--st-text-secondary)}
-.shell:has(.crt[aria-pressed=true])::after {
- content:"";pointer-events:none;position:fixed;inset:0;z-index:700;
- background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.14) 2px 3px);
-}
 @media(max-width:1120px){.nav strong{display:none}}
 @media(max-width:1023px){.telemetry{display:none}}
 @media(max-width:767px){
@@ -120,6 +129,10 @@
   }
   .content > * { width: 100%; max-width: var(--container); margin-inline: auto; min-width: 0; }
   .header, .nav, .status { gap: 1ch; }
+}
+@media (max-width: 355px) {
+  .header { gap: 0; }
+  .nav .item { letter-spacing: -.075em; }
 }
 @media print {
   .content, .content > * { max-width: none !important; margin: 0 !important; }

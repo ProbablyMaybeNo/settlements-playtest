@@ -19,7 +19,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={mono.variable}>
+    <html lang="en" className={mono.variable} data-crt="on" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try {
+              if (localStorage.getItem("settlements.crt.v1") === "off") document.documentElement.dataset.crt = "off";
+            } catch {}`,
+          }}
+        />
+      </head>
       <body>
         <Shell>{children}</Shell>
       </body>

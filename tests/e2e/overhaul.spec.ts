@@ -30,15 +30,15 @@ test("login, signup, offline notice, guest and CRT", async ({ page }) => {
     await page.getByRole("button", { name: "> LOGIN >" }).click();
     await expect(page.locator("form").getByRole("alert")).toContainText("Supabase not configured");
   }
-  await page.getByText("crt:off").click();
-  await page.reload();
-  await expect(page.getByText("crt:on")).toBeVisible();
-  await page.getByText(/continue as guest →/).click();
-  await expect(page).toHaveURL("/");
-  expect(await page.evaluate(() => localStorage.getItem("settlements.authMode"))).toBe("guest");
   await page.getByText("crt:on").click();
   await page.reload();
   await expect(page.getByText("crt:off")).toBeVisible();
+  await page.getByText(/continue as guest →/).click();
+  await expect(page).toHaveURL("/");
+  expect(await page.evaluate(() => localStorage.getItem("settlements.authMode"))).toBe("guest");
+  await page.getByText("crt:off").click();
+  await page.reload();
+  await expect(page.getByText("crt:on")).toBeVisible();
 });
 test("menu wraps, opens and exposes decorative numbers only visually", async ({ page, request }) => {
   const redirect = await request.get("/intro", { maxRedirects: 0 });

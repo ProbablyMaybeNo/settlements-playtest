@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
-
 import Link from "next/link";
+import { useSyncExternalStore } from "react";
 import { modules } from "./modules";
 import styles from "./shell.module.css";
 import { Account, Telemetry } from "./StatusLine";
@@ -22,32 +21,44 @@ function paneLink(item: (typeof modules)[number], active: string, close?: () => 
   );
 }
 
-function Crt() {
-  const [crt, set] = useState(false);
-  useEffect(() => {
+function subscribeCrt(update: () => void) {
+  const observer = new MutationObserver(update);
+  observer.observe(document.documentElement, { attributeFilter: ["data-crt"] });
+  return () => observer.disconnect();
+}
+
+function CrtToggle() {
+  const state = useSyncExternalStore(
+    subscribeCrt,
+    () => document.documentElement.dataset.crt,
+    () => undefined,
+  );
+
+  function toggle() {
+    const root = document.documentElement;
+    const next = root.dataset.crt === "on" ? "off" : "on";
+    root.dataset.crt = next;
     try {
-      if (localStorage.getItem("settlements.crt.v1") === "on") requestAnimationFrame(() => set(true));
+      localStorage.setItem("settlements.crt.v1", next);
     } catch {
-      /* optional */
+      // The preference still works for this page when storage is blocked.
     }
-  }, []);
+  }
+
   return (
     <button
+      type="button"
       className={styles.crt}
-      aria-pressed={crt}
-      onClick={() => {
-        set(!crt);
-        try {
-          localStorage.setItem("settlements.crt.v1", crt ? "off" : "on");
-        } catch {
-          /* memory only */
-        }
-      }}
+      data-print="hide"
+      title="CRT effects"
+      aria-pressed={state === undefined ? undefined : state === "on"}
+      onClick={toggle}
     >
-      crt:{crt ? "on" : "off"}
+      crt:<span>{state}</span>
     </button>
   );
 }
+
 export function TopBar({ active, open, user }: Props) {
   const login = active === "login",
     home = active === "menu",
@@ -86,7 +97,7 @@ export function TopBar({ active, open, user }: Props) {
           )}
         </strong>
       )}
-      <Crt />
+      <CrtToggle />
       {!login && (
         <>
           <Telemetry />
@@ -96,6 +107,7 @@ export function TopBar({ active, open, user }: Props) {
     </header>
   );
 }
+
 export function PaneMenu({ active, close }: { active: string; close: () => void }) {
   return (
     <div className={styles.menu}>{modules.slice(1).map((item) => paneLink(item, active, close))}</div>
