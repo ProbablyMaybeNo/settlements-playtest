@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import meta from "../../src/data/generated/meta.json";
 import { checkTui, screens } from "./tui";
 
 const paths = ["/", "/battle", "/rules", "/roster", "/settlement", "/map", "/testing"];
@@ -26,7 +27,7 @@ for (const viewport of screens) {
       await expect(bar).toHaveCSS("height", desktop ? "26px" : "44px");
       if (desktop) {
         await expect(page.getByRole("banner")).toContainText(/Settlements Terminal.*v0.7/);
-        await expect(bar).toContainText("281 cards");
+        await expect(bar).toContainText(`${meta.totalCount} cards`);
         expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(viewport.height);
       }
       await checkTui(page);

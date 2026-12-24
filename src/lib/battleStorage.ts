@@ -37,7 +37,12 @@ export function battleStore<T>(
       if (raw !== null) {
         let data: unknown;
         try {
-          data = JSON.parse(raw);
+          // Retired AIM markers would otherwise invalidate the entire saved battle.
+          data = JSON.parse(raw, (field, value) =>
+            name === "scratchpad" && field === "conditions" && Array.isArray(value)
+              ? value.filter((condition) => condition !== "AIM")
+              : value,
+          );
         } catch {
           /* Invalid JSON follows the same recovery path. */
         }

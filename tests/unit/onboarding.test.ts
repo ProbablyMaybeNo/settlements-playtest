@@ -83,8 +83,8 @@ it("keeps optional quick ratings and topics separate from the full packet", () =
   }
 });
 
-it("keeps unspent ALERT and Aim on standing fighters and clears Reacted", () => {
+it("keeps unspent ALERT and Marked on standing fighters and clears Reacted", () => {
   const game = initialGame();
-  game.fighters.R1.conditions = ["ALERT", "AIM", "REACTED"];
-  expect(reduceGame(game, { type: "nextRound" }).fighters.R1.conditions).toEqual(["ALERT", "AIM"]);
+  game.fighters.R1.conditions = ["ALERT", "MARKED", "REACTED"];
+  expect(reduceGame(game, { type: "nextRound" }).fighters.R1.conditions).toEqual(["ALERT", "MARKED"]);
 });
