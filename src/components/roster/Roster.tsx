@@ -245,7 +245,7 @@ function Anatomy({ fighter: f }: { fighter: Fighter }) {
           starting skills · {f.stats.ORD} ORD
           {f.role === "LEADER" && " (1 Veteran + 1 Leader)"}
         </p>
-        <Link href={"/battle/scratchpad?crew=" + f.crew}>[1] track {f.crew} crew</Link>
+        <Link href={"/battle/scratchpad?crew=" + f.crew}>[2] track {f.crew} crew</Link>
       </div>
       <div>
         {groups.map((group, i) => (
