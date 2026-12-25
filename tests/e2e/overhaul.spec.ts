@@ -53,6 +53,8 @@ test("menu wraps, opens and exposes decorative numbers only visually", async ({ 
       { timeout: 500 },
     );
   }).toPass({ timeout: 5000 });
+  await expect(page.getByRole("link", { name: "Map" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("link", { name: "Testing" })).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("link", { name: "Battle" })).toBeFocused();
@@ -248,7 +250,7 @@ test("rules and round changes advance the path, and battle tabs retain keyboard 
   await page.goto("/rules");
   await page.getByRole("tab", { name: /browse/ }).click();
   await expect(page.getByRole("searchbox")).toBeVisible();
-  await page.keyboard.press("1");
+  await page.keyboard.press("2");
   const setup = page.getByRole("tab", { name: "1. setup" });
   await expect(setup).toHaveAttribute("aria-selected", "true");
   const tab = page.getByRole("tab", { name: /2\. tracker/ });
@@ -259,9 +261,9 @@ test("rules and round changes advance the path, and battle tabs retain keyboard 
   await page.keyboard.press("ArrowRight");
   await expect(tab).toBeFocused();
   await page.getByRole("button", { name: "Increase round" }).click();
-  await page.keyboard.press("6");
-  await expect(page.locator(".path button")).toHaveText([/✓ 1/, /✓ 2/, /▸ 3/]);
   await page.keyboard.press("1");
+  await expect(page.locator(".path button")).toHaveText([/✓ 1/, /✓ 2/, /▸ 3/]);
+  await page.keyboard.press("2");
   await expect(page.locator(".round .tui-meter").first()).toHaveText("rnd 02/06");
   await expect(page.locator(".prompt")).toHaveCount(0);
 });

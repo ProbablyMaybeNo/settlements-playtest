@@ -12,12 +12,12 @@ afterEach(() => {
 it("indexes the menu and modules in keyboard order", () => {
   expect(modules.map((m) => m.path)).toEqual([
     "/",
+    "/testing",
     "/battle",
     "/rules",
     "/roster",
     "/settlement",
     "/map",
-    "/testing",
   ]);
   expect(modules.map((m) => m.number).join("")).toBe("⁰¹²³⁴⁵⁶");
 });

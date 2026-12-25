@@ -40,7 +40,7 @@ export function BattlePane({
   return (
     <TuiPane
       page
-      number="¹"
+      number="²"
       title="battle"
       className={"battle-pane " + className}
       left={

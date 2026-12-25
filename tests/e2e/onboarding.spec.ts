@@ -64,12 +64,12 @@ for (const viewport of screens) {
       expect(menu.width).toBe(notice.width);
       expect(menu.x).toBe(viewport.width === 320 ? 12 : mobile ? 16 : 320);
       await expect(page.locator(".home li")).toHaveText([
+        "Testing",
         "Battle",
         "Rules",
         "Roster",
         "Settlement",
         "Map",
-        "Testing",
       ]);
       await expect(page.getByRole("link", { name: "Testing, start here" })).toHaveCount(1);
       const tags = await page
@@ -81,8 +81,17 @@ for (const viewport of screens) {
             getComputedStyle(el).fontSize,
           ]),
         );
-      expect(tags.map((t) => t[0])).toEqual(["offline", "offline", "● start here"]);
-      expect(new Set(tags.map((t) => t.slice(1).join())).size).toBe(1);
+      const muted = await page.evaluate(() => {
+        const probe = document.createElement("span");
+        probe.style.color = "var(--st-text-muted)";
+        document.body.append(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+      });
+      expect(tags.map((t) => t[0])).toEqual(["● start here", "offline", "offline"]);
+      expect(tags.map((t) => t[1])).toEqual(["rgb(90, 247, 142)", muted, muted]);
+      expect(new Set(tags.map((t) => t[2])).size).toBe(1);
     });
 
     test("guide disclosure, persistence and no unsolicited dialogs", async ({ page }) => {

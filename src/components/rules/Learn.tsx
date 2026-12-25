@@ -69,7 +69,7 @@ export function Learn({ choose }: { choose: (learn: boolean, search?: boolean) =
         <TuiPane
           title="rules"
           page
-          number="²"
+          number="³"
           className={styles.index}
           focused={!reader}
           left={<RuleTabs learn choose={choose} />}

@@ -89,13 +89,43 @@ export const steps = [
     ],
   },
 ];
-export const equipment = [
+export type EquipmentText = (string | { href: `/${string}` })[];
+type EquipmentBlock = { label: [string, ...EquipmentText]; text: EquipmentText };
+
+export const equipment: [string, string | EquipmentBlock[]][] = [
   ["Miniatures", "2 players, 6 models or proxies each. Mark the front 180° on 28 mm bases."],
-  ["Dice", "d20s, a d6 and a d10."],
+  ["Dice", "d20s and a d6."],
   ["Measuring tool", "Tape measure in inches."],
   ["Templates", "3″ and 5″ circles and an 8″ teardrop."],
   ["Table & terrain", "48″ × 48″ with cover and clear routes. Boxes and books work."],
-  ["Rosters & tokens", "Take one crew sheet each. Use tokens or the live tracker for status markers."],
+  [
+    "Rosters & tokens",
+    [
+      {
+        label: ["Crews:"],
+        text: [
+          "Open ",
+          { href: "/roster" },
+          " to pick a pre-built 750cr crew (Red: MARA, JUNO, PIKE, REED, ASH, TAM; Blue: SOL, KIT, VALE, INES, BRAM, DEE) or click [duplicate to customize] to build a 750 / 1,000 / 1,250cr custom crew. Print sheets at ",
+          { href: "/roster/print" },
+          ", then choose crews at ",
+          { href: "/battle/setup" },
+          ".",
+        ],
+      },
+      {
+        label: ["Tokens (physical or ", { href: "/battle/scratchpad" }, "):"],
+        text: [
+          "Round counter (1–6), first-player marker, and VP tracker. ",
+          "Per fighter: Activated, ALERT, Reacted, Stress (0–5), Pinned, Down (mark round), and Unconscious. ",
+          "Also keep Broken, Bolting, Bugging Out, Hidden, Marked (1 per crew), and Carrying (Supply Crate). ",
+          "Track Orders, Smoke grenades, and Medkit/revival on the roster sheet. ",
+          "Optional only if fielded: On Fire/Burning, Poisoned, Stunned, Grappled, face-down device/mine, turret/beacon Ready, Retrieve, and 3″/5″ Smoke. ",
+          "No Aim tokens (retired).",
+        ],
+      },
+    ],
+  ],
 ];
 export const fallback = {
   battles: 0,

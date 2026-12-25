@@ -139,7 +139,7 @@ function PrintRoster({ crew }: { crew: Crew }) {
       className={styles.preview}
       bodyTabIndex={0}
       page
-      number="³"
+      number="⁴"
       title="roster"
       focused
       right={
@@ -347,7 +347,7 @@ function LiveRoster({ crew, onNew }: { crew: Crew; onNew: (id: string) => void }
     <div className={styles.roster} data-crew={crew}>
       <TuiPane
         page
-        number="³"
+        number="⁴"
         title="roster"
         focused={!inspecting}
         bodyRef={list}
@@ -479,7 +479,7 @@ function CustomPrint({ crew }: { crew: CustomCrew }) {
     <TuiPane
       className={styles.preview}
       page
-      number="³"
+      number="⁴"
       title="roster"
       right={
         <>

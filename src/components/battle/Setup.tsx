@@ -262,7 +262,7 @@ export function Setup() {
                 <p>{detail}</p>
                 {i === 3 && (
                   <div className="references" data-print="hide">
-                    <Link href="/roster">[3] roster</Link>
+                    <Link href="/roster">[4] roster</Link>
                     <Link href="/roster/print">print crew sheets</Link>
                   </div>
                 )}

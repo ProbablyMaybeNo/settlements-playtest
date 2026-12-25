@@ -8,7 +8,7 @@ export function Offline({ map = false }: { map?: boolean }) {
       <TuiPane
         page
         focused
-        number={map ? "⁵" : "⁴"}
+        number={map ? "⁶" : "⁵"}
         title={map ? "map" : "settlement"}
         right={<span className={styles.warning}>OFFLINE / COMING SOON</span>}
       >
@@ -29,10 +29,10 @@ export function Offline({ map = false }: { map?: boolean }) {
         </p>
         <div className={styles.links}>
           <Link href="/">[0] menu</Link>
-          <Link href="/battle">[1] battle</Link>
-          <Link href="/rules">[2] rules</Link>
-          <Link href="/roster">[3] roster</Link>
-          <Link href="/testing">[6] testing</Link>
+          <Link href="/testing">[1] testing</Link>
+          <Link href="/battle">[2] battle</Link>
+          <Link href="/rules">[3] rules</Link>
+          <Link href="/roster">[4] roster</Link>
         </div>
       </TuiPane>
     </div>

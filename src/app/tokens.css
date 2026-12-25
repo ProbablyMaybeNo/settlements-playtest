@@ -29,6 +29,10 @@
   --st-text-disabled: #5E6472;        /* disabled / offline controls only (WCAG exempt) */
 
   /* ---- Accents (Kanagawa-Wave / Night-Owl restrained phosphor — zero neon) ---- */
+  /* Intentional exception to zero neon, limited to the / Testing row. */
+  --st-accent-neon: #5AF78E;
+  --st-surface-select-neon: #0D2417;
+
   --st-accent-sage: #87C38F;          /* OK, ready, saved, positive stat bar */
   --st-accent-amber: #DCA561;         /* Stress, ALERT, warnings, provisional, mid stat bar */
   --st-accent-steel: #7FB4CA;         /* interactive keywords, filter prompt, keybind keys, focus ring */
@@ -119,6 +123,8 @@
     --st-surface-select-coral: #FFFFFF;
     --st-surface-select-slate: #FFFFFF;
     --st-surface-select-steel: #FFFFFF;
+    --st-accent-neon: #000000;
+    --st-surface-select-neon: #FFFFFF;
     --st-surface-bar-track: #E5E5E5;
     --st-surface-inverse: #000000;
     --st-surface-scrim: transparent;

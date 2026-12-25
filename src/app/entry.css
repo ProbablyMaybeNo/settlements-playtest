@@ -47,6 +47,28 @@
   color: var(--st-text-muted);
   font-weight: 400;
 }
+.home a[href="/testing"],
+.home a[href="/testing"] > small {
+  color: var(--st-accent-neon);
+}
+.home a[href="/testing"]:is([data-selected="true"], :hover) {
+  background: var(--st-surface-select-neon);
+  color: var(--st-accent-neon);
+  font-weight: bold;
+}
+.home a[href="/testing"]:is([data-selected="true"], :hover) > :is(span, small) {
+  color: var(--st-accent-neon);
+}
+.home a[href="/testing"]:active,
+.home a[href="/testing"][data-selected="true"]:active {
+  background: var(--st-surface-inverse);
+  color: var(--st-text-inverse);
+  text-shadow: none;
+}
+.home a[href="/testing"]:active :is(span, small) {
+  color: inherit;
+  text-shadow: none;
+}
 .login button:not(.primary) {
   color: var(--st-accent-steel);
 }

@@ -4,7 +4,7 @@ export const lessons = [
   {
     title: "The core roll",
     formula: "1d20 + Stat + mods − Stress ≥ 13",
-    text: "Add modifiers and aim for 13 or higher. A natural 1 fails and a natural 20 succeeds. In an opposed test both roll. Higher wins, ties favour the defender and there’s no 13+ target.",
+    text: "Add modifiers and target 13 or higher. A natural 1 fails and a natural 20 succeeds. In an opposed test both roll. Higher wins, ties favour the defender and there’s no 13+ target.",
     cards: ["017 Tests", "023 Opposed", "007 Measuring"],
   },
   {
