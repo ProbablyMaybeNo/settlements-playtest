@@ -23,9 +23,9 @@ export async function GET() {
       count("playtest_feedback", "&details=not.like.*Quick%20Note*"),
       count("rule_flags"),
     ]);
-    // The write contract has no review status. Use the configured review snapshot.
+    // The write contract has no review status. Keep both review counts at zero.
     return Response.json(
-      { ...fallback, battles, flags, resolved: Math.min(flags, fallback.resolved), live: true },
+      { ...fallback, battles, flags, resolved: fallback.resolved, live: true },
       { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } },
     );
   } catch {

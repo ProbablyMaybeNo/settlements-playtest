@@ -1,0 +1,134 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+const tracker = "/battle/scratchpad";
+const intro = "This is the Battle Scratchpad";
+
+async function checkWidth(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => {
+    const root = document.documentElement;
+    return root.scrollWidth - root.clientWidth;
+  })).toBeLessThanOrEqual(0);
+}
+
+async function checkAccessibility(page: Page) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(violations.filter(({ impact }) => impact === "serious" || impact === "critical")).toEqual([]);
+}
+
+for (const width of [320, 390, 768, 1280]) {
+  test.describe(width + "px", () => {
+    test.use({ viewport: { width, height: width === 1280 ? 800 : 844 } });
+
+    test("tracker guide, saved disclosure and fighter labels", async ({ page }) => {
+      await page.goto(tracker);
+      const guide = page.getByRole("region", { name: "how this tracker works" });
+      const hide = guide.getByRole("button", { name: "[hide guide]" });
+      const show = page.locator(".round").getByRole("button", { name: "[show guide]" });
+      await expect(guide.getByText(intro, { exact: false })).toBeVisible();
+      if (width < 768) await guide.getByRole("button", { name: "[how to use ▾]" }).click();
+      await expect(guide.locator("ol li:visible")).toHaveCount(5);
+      await expect(guide.getByRole("link")).toHaveAttribute("href", "/battle/cheat-sheet");
+      await expect(hide).toHaveAttribute("aria-expanded", "true");
+      await checkWidth(page);
+      if (width < 768) expect((await hide.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await hide.click();
+      expect(await page.evaluate(() => localStorage.getItem("settlements.scratchpad.guide.v1"))).toBe("hidden");
+      await page.reload();
+      await expect(guide).toHaveCount(0);
+      await expect(show).toHaveAttribute("aria-expanded", "false");
+      if (width < 768) expect((await show.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await checkWidth(page);
+      await show.click();
+      expect(await page.evaluate(() => localStorage.getItem("settlements.scratchpad.guide.v1"))).toBe("shown");
+      await page.reload();
+      await expect(guide).toContainText(intro);
+      await guide.getByRole("button", { name: "[full legend ▾]" }).click();
+      const terms = guide.locator("dt");
+      await expect(terms.first()).toBeInViewport();
+      const labels = await terms.allInnerTexts();
+      for (const term of [
+        "wnd", "str", "act", "state", "cond", "INIT", "ACT", "END",
+        "ALERT", "REACTED", "HIDDEN", "MARKED", "BROKEN", "BOLTING", "BUGGING (BUGGING OUT)",
+        "CARRYING", "ORD", "SMOKE", "MEDKIT", "! BREAK TEST", "✗ OUT", "down R",
+      ]) {
+        expect(labels.some((label) => label.startsWith(term)), term).toBe(true);
+      }
+      await expect(guide).not.toContainText(/\bAIM\b/i);
+      await checkWidth(page);
+      if (width === 390) {
+        const fighters = page.locator(".crew tbody tr[data-selected]");
+        await expect(fighters).toHaveCount(12);
+        for (const fighter of await fighters.all()) {
+          await expect(fighter.locator(".mobile-label button:visible")).toHaveText([
+            "wnd", "stress", "act", "state",
+          ]);
+        }
+      }
+      if (width === 1280) {
+        await expect(page.locator(".crew th")).toHaveCount(12);
+        for (const header of await page.locator(".crew th").all()) {
+          await expect(header.locator("abbr")).toHaveAttribute("title", /\S/);
+        }
+      }
+      if (width === 1280 || width === 390) {
+        await checkAccessibility(page);
+        await guide.getByRole("button", { name: "ALERT", exact: true }).click();
+        await expect(guide.locator("[data-open-card]")).toHaveAttribute("href", "/rules/V2-061");
+      }
+    });
+
+    test("release windows and live counts", async ({ page }) => {
+      await page.route("**/api/testing-progress", (route) => route.fulfill({
+        json: { live: true, battles: 3, flags: 5, target: 20, resolved: 0, reviewed: 0, rules: 80 },
+      }));
+      await page.goto("/testing");
+      await checkWidth(page);
+      if (width < 768) {
+        await expect(page.locator(".project")).toBeHidden();
+        return;
+      }
+      const stages = page.getByRole("region", { name: "Release milestones" }).getByRole("listitem");
+      await expect(stages.locator("b")).toHaveText([
+        "ALPHA · CLOSED PLAYTESTING", "RULES LOCK", "OPEN BETA", "FULL RELEASE v1.0",
+      ]);
+      await expect(stages.first()).toContainText("◉ CURRENT");
+      await expect(stages.first()).toContainText("Now · goal 20 test battles");
+      for (const stage of (await stages.all()).slice(1)) {
+        await expect(stage).toContainText("○ UPCOMING");
+        await expect(stage).toContainText("TBD");
+      }
+      expect((await stages.allInnerTexts()).join(" ")).not.toMatch(/\b(?:20\d\d|Q[1-4])\b/i);
+      const flags = page.locator(".tui-meter").filter({ hasText: "flags raised" });
+      await expect(flags.locator(".tui-num")).toHaveText("5");
+      await expect(page.locator("main")).not.toContainText(/resolved|9 \/ 18|65 \/ 81|12 \/ 20/i);
+      await checkAccessibility(page);
+    });
+  });
+}
+
+test("cheat sheet print excludes the tracker guide", async ({ page }) => {
+  await page.emulateMedia({ media: "print" });
+  await page.goto("/battle/cheat-sheet");
+  await expect(page.locator(".sheet")).toBeAttached();
+  await expect(page.locator("body")).not.toContainText(/how this tracker works|This is the Battle Scratchpad/i);
+});
+
+test("guide preference survives client navigation when storage is denied", async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new Error("Denied");
+      },
+    }),
+  );
+  await page.goto(tracker);
+  await page.getByRole("button", { name: "[hide guide]" }).click();
+  await page.getByRole("tab", { name: /quick ref/ }).click();
+  await expect(page.locator(".sheet")).toBeVisible();
+  await page.getByRole("tab", { name: /tracker/ }).click();
+  await expect(page.getByRole("button", { name: "[show guide]" })).toBeVisible();
+});

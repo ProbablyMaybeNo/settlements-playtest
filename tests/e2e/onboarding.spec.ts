@@ -95,7 +95,7 @@ for (const viewport of screens) {
     });
 
     test("guide disclosure, persistence and no unsolicited dialogs", async ({ page }) => {
-      for (const url of ["/rules", "/roster", "/battle", "/battle/scratchpad"]) {
+      for (const url of ["/rules", "/roster", "/battle"]) {
         await page.goto(url);
         const button = page.locator(".tui-pane-top .guide-toggle");
         const strip = page.locator(".orientation");
@@ -289,7 +289,8 @@ test("tablet guides and desktop-only testing data begin at 768px", async ({ page
     route.fulfill({ json: { live: true, battles: 7, flags: 13, target: 20 } }),
   );
   await page.goto("/testing");
-  await expect(page.locator(".project")).toContainText("Alpha → Rules Lock → Open Beta → Full Release");
+  await expect(page.locator(".project")).toContainText("ALPHA · CLOSED PLAYTESTING");
+  await expect(page.locator(".project")).toContainText("◉ CURRENT");
   await expect(page.locator(".progress")).toContainText("7 / 20");
   await expect(page.locator(".progress")).toContainText("13");
   await page.setViewportSize({ width: 767, height: 900 });

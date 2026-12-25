@@ -83,11 +83,11 @@ it("reads only counts and never returns credentials", async () => {
   const fetch = vi.fn(
     async (url: URL) =>
       new Response(null, {
-        headers: { "content-range": "*/" + (url.pathname.endsWith("flags") ? 23 : 7) },
+        headers: { "content-range": "*/" + (url.pathname.endsWith("flags") ? 5 : 7) },
       }),
   );
   vi.stubGlobal("fetch", fetch);
   const result = await (await GET()).json();
-  expect(result).toEqual({ ...fallback, battles: 7, flags: 23, live: true });
+  expect(result).toEqual({ ...fallback, battles: 7, flags: 5, resolved: 0, reviewed: 0, live: true });
   expect(fetch).toHaveBeenCalledWith(expect.any(URL), expect.objectContaining({ method: "HEAD" }));
 });

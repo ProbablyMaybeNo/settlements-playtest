@@ -305,3 +305,32 @@ dialog.guide {
   .testing .project { display:none; }
   .testing .overview a, .testing dl + a { min-height:44px; }
 }
+
+.testing .roadmap {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--st-space-item);
+  list-style: none;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.testing .roadmap li {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  row-gap: 0;
+  color: var(--st-text-muted);
+}
+.testing .roadmap b { align-self: start; justify-self: start; }
+.testing .roadmap [data-status="done"] { color: var(--st-accent-sage); }
+.testing .roadmap [data-status="current"] { color: var(--st-accent-amber); }
+.testing .roadmap [data-status="current"] b {
+  background: var(--st-accent-amber);
+  color: var(--st-text-inverse);
+}
+@media screen and (min-width: 1024px) {
+  .testing .roadmap { grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)); }
+}
+@media screen and (max-width: 767px) {
+  .testing .roadmap { grid-template-columns: minmax(0, 1fr); }
+}
