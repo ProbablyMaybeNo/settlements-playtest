@@ -35,6 +35,10 @@
 .played {
   color: var(--st-accent-steel);
 }
+.testing dd a {
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
 .testing dt:before {
   content: "▪ ";
 }

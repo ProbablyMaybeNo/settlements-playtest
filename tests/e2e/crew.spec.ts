@@ -326,6 +326,6 @@ test("quota failure keeps crew edits in this tab through navigation", async ({ p
   await p.goto("/roster");
   await button(p, "[duplicate to customize]").click();
   await expect(p.getByText(/changes stay in this tab only/)).toBeVisible();
-  await p.keyboard.press("1");
+  await p.keyboard.press("2");
   await expect(p.locator("#side0 option").filter({ hasText: "RED CREW COPY" })).toHaveCount(1);
 });

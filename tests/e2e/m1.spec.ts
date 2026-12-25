@@ -3,6 +3,7 @@ import meta from "../../src/data/generated/meta.json";
 import { checkTui, screens } from "./tui";
 
 const paths = ["/", "/battle", "/rules", "/roster", "/settlement", "/map", "/testing"];
+const menuPaths = ["/", "/testing", ...paths.slice(1, 6)];
 
 for (const viewport of screens) {
   test.describe(`${viewport.width}px shell`, () => {
@@ -22,7 +23,7 @@ for (const viewport of screens) {
       await expect(nav.locator("a:visible")).toHaveCount(6);
       expect(
         await nav.locator("a").evaluateAll((links) => links.map((a) => a.getAttribute("href"))),
-      ).toEqual(paths.slice(1));
+      ).toEqual(menuPaths.slice(1));
       await expect(page.getByRole("banner")).toHaveCSS("height", desktop ? "26px" : "44px");
       await expect(bar).toHaveCSS("height", desktop ? "26px" : "44px");
       if (desktop) {
@@ -60,9 +61,9 @@ test("all seven keys, modal focus and suppressed typing", async ({ page }) => {
   await expect(trigger).toBeFocused();
   for (const n of [1, 2, 3, 4, 5, 6, 0]) {
     await page.keyboard.press(String(n));
-    await expect(page).toHaveURL(paths[n]);
+    await expect(page).toHaveURL(menuPaths[n]);
     if (!n) await expect(page.getByRole("navigation", { name: "Main Menu" })).toBeVisible();
-    else await expect(page.locator("nav [aria-current]")).toHaveAttribute("href", paths[n]);
+    else await expect(page.locator("nav [aria-current]")).toHaveAttribute("href", menuPaths[n]);
   }
   for (const tag of ["input", "textarea", "select", "div"]) {
     await page.evaluate((tag) => {
@@ -89,7 +90,7 @@ test("skip link, quick-jump selection, crew links and clickable hints", async ({
   await expect(page.locator('[data-jump="2"]')).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await bar.getByRole("button", { name: /open/ }).click();
-  await expect(page).toHaveURL("/roster");
+  await expect(page).toHaveURL("/rules");
   await bar.getByRole("button", { name: /pane/ }).click();
   await page
     .getByRole("dialog")

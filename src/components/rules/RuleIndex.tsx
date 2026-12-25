@@ -214,7 +214,7 @@ function Browse({ choose }: { choose: (learn: boolean) => void }) {
       <TuiPane
         page
         title="rules"
-        number="²"
+        number="³"
         focused={!reader}
         bodyRef={list}
         className={styles.index}

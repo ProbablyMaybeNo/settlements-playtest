@@ -295,6 +295,17 @@ html:has(dialog[open]) { overflow: hidden; }
     text-shadow: var(--crt-accent-glow);
   }
 
+  html[data-crt="on"] .home a[href="/testing"][data-jump],
+  html[data-crt="on"] .home a[href="/testing"][data-jump] > span:first-child {
+    text-shadow:
+      0 0 3px color-mix(in srgb, currentColor 32%, transparent),
+      0 0 7px color-mix(in srgb, currentColor 14%, transparent);
+  }
+  html[data-crt="on"] .home a[href="/testing"][data-jump]:active,
+  html[data-crt="on"] .home a[href="/testing"][data-jump]:active > span:first-child {
+    text-shadow: none;
+  }
+
   html[data-crt="on"] .tui-meter-fill {
     filter: drop-shadow(0 0 3px color-mix(in srgb, currentColor 60%, transparent));
   }

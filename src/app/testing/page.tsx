@@ -6,7 +6,7 @@ import { TuiPane } from "@/components/terminal/TuiPane";
 import { TuiMeter } from "@/components/terminal/TuiMeter";
 import { OpenFeedback, usePaneCommands } from "@/components/shell/commands";
 import { complete, useMilestones } from "@/lib/milestones";
-import { steps, equipment, fallback } from "@/data/testing";
+import { steps, equipment, fallback, type EquipmentText } from "@/data/testing";
 import meta from "@/data/generated/meta.json";
 import { changelog } from "@/data/changelog";
 import "./testing.css";
@@ -161,6 +161,16 @@ function Log() {
     </TuiPane>
   );
 }
+function renderEquipment(parts: EquipmentText) {
+  return parts.map((part) =>
+    typeof part === "string" ? part : (
+      <Link key={part.href} href={part.href}>
+        {part.href}
+      </Link>
+    ),
+  );
+}
+
 export default function Testing() {
   const [guide, set] = useState(false);
   const done = useMilestones();
@@ -182,7 +192,7 @@ export default function Testing() {
   return (
     <div className="testing">
       <div>
-        <TuiPane page title="Testing" number="⁶" className="overview" right="overview">
+        <TuiPane page title="Testing" number="¹" className="overview" right="overview">
           <p>
             Welcome to the Settlements playtest! Learn the rules, play a two-player game and send us
             notes.
@@ -214,7 +224,15 @@ export default function Testing() {
             {equipment.map(([title, body]) => (
               <div key={title}>
                 <dt>{title}</dt>
-                <dd>{body}</dd>
+                <dd>
+                  {typeof body === "string"
+                    ? body
+                    : body.map(({ label, text }) => (
+                        <p key={label[0]}>
+                          <b>{renderEquipment(label)}</b> {renderEquipment(text)}
+                        </p>
+                      ))}
+                </dd>
               </div>
             ))}
           </dl>
