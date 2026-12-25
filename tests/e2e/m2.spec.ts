@@ -277,7 +277,7 @@ for (const viewport of screens) {
         if (!detail) await page.getByRole("tab", { name: /browse/ }).click();
         const mobile = viewport.width < 768;
         await expect(page.locator("article")).toBeVisible({ visible: !mobile || detail });
-        await expect(page.locator(".tui-pane-title").first()).toHaveText("²rules");
+        await expect(page.locator(".tui-pane-title").first()).toHaveText("³rules");
         const index = page.getByRole("table", { name: "Rule and item index", includeHidden: true });
         await expect(index.locator(mobile ? "thead th:nth-child(-n+3)" : "thead th")).toHaveText(
           viewport.width < 768 ? ["id", "title", "kind"] : ["id", "title", "kind", "cat"],
