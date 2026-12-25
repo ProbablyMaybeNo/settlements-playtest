@@ -232,3 +232,30 @@
     margin: 0 auto;
   }
 }
+
+.login .oauth {
+  margin-top: var(--st-space-section);
+  text-align: center;
+}
+.login .oauth p {
+  color: var(--st-text-muted);
+  white-space: pre;
+}
+.login .oauth .google {
+  display: block;
+  width: fit-content;
+  margin: var(--st-space-item) auto 0;
+  padding: 0 2ch;
+  line-height: 42px;
+  min-height: var(--st-touch-min);
+  border: 1px solid var(--st-border-control);
+  background: var(--st-surface-raised);
+  color: var(--st-accent-steel);
+}
+.login .oauth .google:disabled {
+  border-color: var(--st-border-disabled);
+  color: var(--st-text-disabled);
+}
+.login .callback-back {
+  margin-top: var(--st-space-group);
+}
