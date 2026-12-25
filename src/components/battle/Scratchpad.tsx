@@ -1,11 +1,12 @@
 "use client";
 
 import { useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { InspectChip, InspectProvider, InlineInspector } from "../inspect/Inspect";
 import { helpEntry } from "../inspect/help";
-import { useGuide } from "../terminal/useGuide";
-
-import { useSearchParams } from "next/navigation";
+import { scratchpadLegend } from "@/data/scratchpadLegend";
+import { getCard } from "@/lib/rules";
 import { grade, type BattleFighterSnapshot as Fighter, type BattleCrewSnapshot } from "@/lib/crew";
 import { crews, type Crew } from "@/data/rosters";
 import { conditions, phases, reduceGame, type Game, type RecordSheet } from "@/lib/scratchpad";
@@ -23,10 +24,133 @@ const stateLabels = { OK: "●OK", PINNED: "●PIN", DOWN: "✗DOWN", UNCONSCIOU
 const phaseLabels = ["INIT", "ACT", "END"];
 const digits = (n: number) => String(n).padStart(2, "0");
 
+const guideKey = "settlements.scratchpad.guide.v1";
+const guideListeners = new Set<() => void>();
+let guideShown: boolean | undefined;
+
+function subscribeGuide(listener: () => void) {
+  if (guideShown === undefined) {
+    try {
+      guideShown = localStorage.getItem(guideKey) !== "hidden";
+    } catch {
+      guideShown = true;
+    }
+  }
+  guideListeners.add(listener);
+  return () => guideListeners.delete(listener);
+}
+
+function setGuide(shown: boolean) {
+  guideShown = shown;
+  try {
+    localStorage.setItem(guideKey, shown ? "shown" : "hidden");
+  } catch {
+    // Keep the preference in memory across client-side navigation.
+  }
+  guideListeners.forEach((listener) => listener());
+}
+
+function GuideButton({ shown }: { shown: boolean }) {
+  return (
+    <button
+      className="tracker-toggle"
+      aria-expanded={shown}
+      aria-controls="tracker-guide"
+      onClick={() => setGuide(!shown)}
+    >
+      {shown ? "[hide guide]" : "[show guide]"}
+    </button>
+  );
+}
+
+function GuidePane() {
+  const [stepsOpen, setStepsOpen] = useState(false);
+  const [expanded, expand] = useState(false);
+
+  return (
+    <TuiPane
+      id="tracker-guide"
+      className={"tracker-guide tui-pane-wrap" + (expanded ? " tracker-guide-expanded" : "")}
+      title="how this tracker works"
+      right={<GuideButton shown />}
+      data-print="hide"
+      bodyTabIndex={0}
+    >
+      <div className="tracker-copy">
+        <p>
+          This is the Battle Scratchpad: a digital notepad for a real tabletop game.
+          Use it instead of pen and paper to keep track of the round, the phase,
+          each crew&apos;s Victory Points, and every fighter&apos;s wounds, stress, turn and
+          conditions. Everything is saved automatically in this browser, so a
+          refresh or a closed tab won&apos;t lose your game.
+        </p>
+        <button
+          className="tracker-steps-toggle"
+          aria-expanded={stepsOpen}
+          aria-controls="tracker-steps"
+          onClick={() => setStepsOpen(!stepsOpen)}
+        >
+          {stepsOpen ? "[how to use ▴]" : "[how to use ▾]"}
+        </button>
+        <div id="tracker-steps">
+          <b>During a round:</b>
+          <ol>
+            <li>Tap a fighter&apos;s name (▸) to select them. Their condition tags appear below their crew&apos;s table.</li>
+            <li>Tap wound or stress pips when a fighter loses a Wound or gains Stress.</li>
+            <li>Tap ◌ACT when a fighter finishes their activation (it becomes ●ACT).</li>
+            <li>Tap a condition tag (·ALERT, ·BROKEN …) to turn it on (*) or off (·).</li>
+            <li>Tap a fighter&apos;s state (●OK) to cycle OK → Pinned → Down → Unconscious.</li>
+          </ol>
+          <p>When both crews have finished activating, resolve the End Phase, then press next &gt; to start the next round.</p>
+        </div>
+        <div className="references">
+          <button
+            aria-expanded={expanded}
+            aria-controls="tracker-legend"
+            onClick={() => expand(!expanded)}
+          >
+            {expanded ? "[full legend ▴]" : "[full legend ▾]"}
+          </button>
+          <Link href="/battle/cheat-sheet">[open 1-page cheat sheet →]</Link>
+        </div>
+      </div>
+      <div id="tracker-legend" hidden={!expanded}>
+        {expanded && (
+          <InspectProvider>
+            <p>Filled pips show Wounds remaining or Stress taken. Uses show ● available or ◌ spent.</p>
+            <dl>
+              {scratchpadLegend.map(({ term, meaning, cardId }) => {
+                const card = cardId && getCard(cardId);
+                return (
+                  <div key={term}>
+                    <dt>{card ? <InspectChip card={card} label={term} /> : term}</dt>
+                    <dd>{meaning}</dd>
+                  </div>
+                );
+              })}
+            </dl>
+            <InlineInspector />
+          </InspectProvider>
+        )}
+      </div>
+    </TuiPane>
+  );
+}
+
+const columns = {
+  fighter: "Fighter name; ▸ marks the selected fighter",
+  wnd: "Wounds remaining",
+  str: "Stress (0–5)",
+  act: "Activated this round",
+  state: "State: OK, Pinned, Down, Unconscious",
+  cond: "Conditions",
+};
+
 function Tracks({ fighter, record }: { fighter: Fighter; record: RecordSheet }) {
   const { id, name, tracks } = fighter;
   return (
     <div className="tracks" role="group" aria-label={name + " conditions and tracks"}>
+      <span className="tracks-name">▸ {name}:</span>
       <span className="mobile-label">
         <InspectChip entry={helpEntry("cond")} />
       </span>
@@ -123,8 +247,10 @@ function CrewPane({
       <table className="tui-table" aria-label={crew + " fighters"}>
         <thead>
           <tr>
-            {["fighter", "wnd", "str", "act", "state", "cond"].map((s) => (
-              <th key={s}>{s === "fighter" ? s : <InspectChip entry={helpEntry(s)} />}</th>
+            {Object.entries(columns).map(([s, title]) => (
+              <th key={s}>
+                <abbr title={title}>{s === "fighter" ? s : <InspectChip entry={helpEntry(s)} />}</abbr>
+              </th>
             ))}
           </tr>
         </thead>
@@ -153,7 +279,7 @@ function CrewPane({
                 </td>
                 <td>
                   <span className="mobile-label">
-                    <InspectChip entry={helpEntry("str")} />
+                    <InspectChip entry={helpEntry("str")} label="stress" />
                   </span>
                   <TuiPips
                     label={name + " stress"}
@@ -203,33 +329,7 @@ export function Scratchpad() {
     scratchpad.getServerSnapshot,
   );
   const { round, phase, firstPlayer, vp, crateScored, fighters } = state.data;
-  const guide = useGuide(
-    "tracker",
-    <>
-      <b>How this tracker works</b> · Track rounds, phases and victory points (VP). Select a fighter. Tap
-      ? for rules.
-      <details>
-        <summary>Column &amp; status legend</summary>
-        {[
-          "wnd",
-          "str",
-          "act",
-          "state",
-          "cond",
-          ...conditions,
-          "PINNED",
-          "DOWN",
-          "UNCONSCIOUS",
-          "ORD",
-          "! BREAK TEST",
-        ].map((term) => (
-          <p key={term}>
-            <b>{term}</b> · {helpEntry(term).def}
-          </p>
-        ))}
-      </details>
-    </>,
-  );
+  const shown = useSyncExternalStore(subscribeGuide, () => guideShown ?? true, () => true);
   const blueFirst = useSearchParams().get("crew") === "blue";
   const order: readonly Crew[] = blueFirst ? ["blue", "red"] : crews;
   const [selected, select] = useState({ red: 0, blue: 0 });
@@ -257,6 +357,7 @@ export function Scratchpad() {
   }
   return (
     <div className="pad">
+      {shown ? <GuidePane /> : <span id="tracker-guide" hidden />}
       <BattlePane
         mode="scratchpad"
         className="round"
@@ -270,14 +371,13 @@ export function Scratchpad() {
         }}
         right={
           <>
-            {guide.button}
+            {!shown && <GuideButton shown={false} />}
             <button ref={resetButton} aria-expanded={reset} onClick={() => confirm(!reset)}>
               [r] reset
             </button>
           </>
         }
       >
-        {guide.strip}
         <div className="line">
           <div className="group">
             <TuiMeter label={"rnd " + digits(round) + "/06"} max={6} value={round} display="" />

@@ -244,7 +244,8 @@ dialog.guide {
   .overview p + p { margin-top: var(--st-space-item); }
   .testing > div > .primary { margin: 4px auto; }
   .testing dl > div { padding-block: var(--st-space-item); }
-  .testing dl > div:first-child, .testing p:first-child:has(time) { padding-top: 0; }
+  .testing dl > div:first-child { padding-top: 4px; }
+  .testing p:first-child:has(time) { padding-top: 0; }
   .testing dl + a { display: inline-block; margin-top: var(--st-space-group); }
   .progress {
     grid-template-columns: var(--st-ring-size) minmax(0, 1fr);
@@ -266,7 +267,9 @@ dialog.guide {
   .launch + .stepper { padding: var(--st-space-group) 0 0; }
 }
 @media screen and (min-width: 1024px) {
-  .testing dl > div { padding-block: 10px; }
+  .testing { overflow-y: auto; }
+  .testing dl > div:first-child { padding-top: 0; }
+  .testing dl > div:last-child { padding-top: var(--st-space-group); }
   .progress .tui-meter-track { max-width: var(--st-bar-track-max); }
   .path { margin-block: 20px; }
 }
@@ -294,7 +297,10 @@ dialog.guide {
 .testing .overview small { font-weight:normal; }
 @media screen and (min-width:768px) {
   .testing { grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); }
-  .testing > div:first-child { grid-template-rows: auto minmax(0,1fr); }
+  .testing > div:first-child {
+    min-height: auto;
+    grid-template-rows: min-content minmax(min-content, 1fr);
+  }
   .testing .project { grid-template-rows: auto auto auto minmax(0,1fr); }
 }
 @media screen and (max-width: 900px) {
@@ -304,4 +310,33 @@ dialog.guide {
 @media screen and (max-width:767px) {
   .testing .project { display:none; }
   .testing .overview a, .testing dl + a { min-height:44px; }
+}
+
+.testing .roadmap {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--st-space-item);
+  list-style: none;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.testing .roadmap li {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  row-gap: 0;
+  color: var(--st-text-muted);
+}
+.testing .roadmap b { align-self: start; justify-self: start; }
+.testing .roadmap [data-status="done"] { color: var(--st-accent-sage); }
+.testing .roadmap [data-status="current"] { color: var(--st-accent-amber); }
+.testing .roadmap [data-status="current"] b {
+  background: var(--st-accent-amber);
+  color: var(--st-text-inverse);
+}
+@media screen and (min-width: 1024px) {
+  .testing .roadmap { grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)); }
+}
+@media screen and (max-width: 767px) {
+  .testing .roadmap { grid-template-columns: minmax(0, 1fr); }
 }

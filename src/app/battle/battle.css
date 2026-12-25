@@ -294,3 +294,49 @@
  .battle .crew-select .crew-summary {display:block;color:var(--st-text-secondary);text-align:center}
  .battle .crew-summary strong {color:var(--st-accent-amber);white-space:nowrap}
 }
+
+@media screen {
+  .battle .tracks .tracks-name {
+    color: var(--st-text-muted);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: var(--st-font-size-dense);
+  }
+  .battle .tracker-copy {
+    display: grid;
+    gap: var(--st-space-item) var(--pane-gap);
+  }
+  .battle .tracker-copy > *, .battle #tracker-legend :is(p, dd) {
+    max-width: var(--st-measure-read);
+  }
+  .battle .tracker-copy ol { padding-left: 3ch; margin-block: var(--st-space-item); }
+  .battle .tracker-steps-toggle { display: none; }
+  .battle #tracker-legend { margin-top: var(--st-space-item); }
+  .battle .tracker-guide .references > * { color: var(--st-accent-steel); }
+  .battle #tracker-legend dl > div {
+    display: grid;
+    grid-template-columns: 22ch minmax(0, 1fr);
+    gap: var(--st-space-item);
+    border-top: 1px solid var(--st-border-rule);
+    padding-block: var(--st-space-item);
+  }
+  .battle #tracker-legend aside { position: sticky; bottom: 0; }
+  .battle .tracker-guide { max-height: calc(100dvh - var(--bottom, var(--st-bar-h)) - 12px); }
+}
+@media screen and (min-width: 1024px) {
+  .battle .pad:has(.tracker-guide) { grid-template-rows: auto auto minmax(0, 1fr); }
+  .battle .tracker-guide { grid-column: 1 / -1; max-height: 37dvh; }
+  .battle .tracker-guide-expanded { max-height: 70dvh; }
+  .battle .tracker-copy { grid-template-columns: 2fr 3fr; grid-template-rows: auto 1fr; }
+  .battle #tracker-steps { grid-area: 1 / 2 / 3 / 3; }
+  .battle .tracker-copy .references { align-self: start; }
+}
+@media screen and (max-width: 767px) {
+  .battle .tracker-copy { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--st-space-item); }
+  .battle .tracker-copy > p, .battle #tracker-steps, .battle .tracker-copy a { grid-column: 1 / -1; }
+  .battle .tracker-copy .references { display: contents; }
+  .battle .tracker-steps-toggle { display: block; justify-self: start; color: var(--st-accent-steel); }
+  .battle .tracker-steps-toggle[aria-expanded="false"] + #tracker-steps { display: none; }
+  .battle .tracker-guide :is(button, a), .battle .tracker-toggle { min-height: var(--st-touch-min); }
+  .battle #tracker-legend dl > div { grid-template-columns: minmax(0, 1fr); }
+}

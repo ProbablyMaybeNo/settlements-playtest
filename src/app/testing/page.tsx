@@ -10,7 +10,10 @@ import { complete, useMilestones } from "@/lib/milestones";
 import { steps, equipment, fallback, type EquipmentText } from "@/data/testing";
 import meta from "@/data/generated/meta.json";
 import { changelog } from "@/data/changelog";
+import { roadmap } from "@/data/roadmap";
 import "./testing.css";
+
+const stageStatus = { done: "● DONE", current: "◉ CURRENT", upcoming: "○ UPCOMING" };
 
 function Guide({ close, setup }: { close: () => void; setup: () => void }) {
   const [index, go] = useState(0);
@@ -152,7 +155,7 @@ function Progress() {
 function Log() {
   const [all, show] = useState(false);
   return (
-    <TuiPane title="Change Log" right={changelog.length + " entries"}>
+    <TuiPane title="Change Log" bodyTabIndex={0} right={changelog.length + " entries"}>
       {changelog.slice(0, all ? undefined : 5).map(([version, date, note]) => (
         <p key={version}>
           <b>{version}</b> · <time>{date}</time>　{note}
@@ -250,8 +253,19 @@ export default function Testing() {
         </TuiPane>
       </div>
       <div className="project">
-        <TuiPane title="Release milestones">
-          <p>Alpha → Rules Lock → Open Beta → Full Release</p>
+        <TuiPane title="Release milestones" right={roadmap.length + " stages"}>
+          <ol className="roadmap">
+            {roadmap.map((stage) => (
+              <li key={stage.id} data-status={stage.status}>
+                <b>{stage.label}</b>
+                <span>{stageStatus[stage.status]}</span>
+                <span>
+                  {stage.window}
+                  {"goal" in stage && " · goal " + stage.goal}
+                </span>
+              </li>
+            ))}
+          </ol>
         </TuiPane>
         <Progress />
         <TuiPane title="Your Playtest Path">
