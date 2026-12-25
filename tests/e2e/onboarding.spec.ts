@@ -1,7 +1,7 @@
 import { expect, test, type Locator } from "@playwright/test";
 import meta from "../../src/data/generated/meta.json";
 import { screens } from "./tui";
-import { lessons } from "../../src/data/learn";
+import { setupSteps } from "../../src/data/setupSteps";
 
 async function box(locator: Locator) {
   await expect(locator).toBeVisible();
@@ -140,7 +140,7 @@ for (const viewport of screens) {
       await expect(page.getByRole("tab", { name: /learn/ })).toHaveAttribute("aria-selected", "true");
       const steps = page.locator("main details");
       await expect(steps).toHaveCount(6);
-      for (const [i, lesson] of lessons.entries()) {
+      for (const [i, lesson] of setupSteps.entries()) {
         const step = steps.nth(i);
         if (!(await step.evaluate((el) => el.hasAttribute("open"))))
           await step.locator("summary").click();
@@ -148,7 +148,12 @@ for (const viewport of screens) {
           const link = step.locator('a[href="/rules/' + card.id + '"]');
           await link.click();
           await expect(page.getByRole("heading", { name: card.id + " " + card.name })).toBeVisible();
-          if (mobile) await page.getByText("[← list]").click();
+          const reader = page.getByRole("dialog");
+          await expect(reader).toHaveAccessibleName(card.id + " " + card.name);
+          await expect(reader.getByText("[↗ open full card]")).toHaveAttribute("href", "/rules/" + card.id);
+          await page.keyboard.press("Escape");
+          await expect(reader).toHaveCount(0);
+          await expect(link).toBeFocused();
         }
       }
       await page.getByRole("tab", { name: /browse/ }).click();
@@ -245,6 +250,11 @@ for (const viewport of screens) {
       await page.goto("/testing");
       await expect(page.locator("dialog")).toHaveCount(0);
       await expect(page.locator(".overview h2")).toHaveCount(3);
+      const setup = page.getByRole("button", { name: "> SETUP TEST BATTLE >" });
+      await setup.click();
+      await expect(page.getByRole("dialog")).toHaveAccessibleName("SETUP TEST BATTLE");
+      await page.keyboard.press("Escape");
+      await expect(setup).toBeFocused();
       await expect(page.locator(".project")).toBeVisible({ visible: !mobile });
       for (const url of ["/rules?mode=learn", "/roster", "/battle/setup", "/battle/scratchpad"])
         await expect(page.locator('.overview a[href="' + url + '"]')).toBeVisible();

@@ -1,19 +1,21 @@
 import { expect, it } from "vitest";
-import { lessons } from "../../src/data/learn";
+import { setupSteps } from "../../src/data/setupSteps";
 import { crews, crewCost, receipt, rosters } from "../../src/data/rosters";
 import { battleStarted, initialGame, reduceGame } from "../../src/lib/scratchpad";
 import { makeSubmission, submissionAnswers } from "../../src/components/feedback/model";
 import { getCard } from "../../src/lib/rules";
 
 it("grounds the play order, formulas and limits in the live cards", () => {
-  expect(lessons.map((step) => step.cards.map(({ card }) => card.id.slice(3)).join(" "))).toEqual([
-    "017 023 007",
-    "015 025 029 034 037",
-    "002 044 046",
-    "052 055 061 485 073",
-    "049 097 106 114 117 122",
-    "139 150 153 354",
+  expect(setupSteps.map((step) => step.cards.map(({ card }) => card.id.slice(3)).join(" "))).toEqual([
+    "002 007 025",
+    "044 046 049",
+    "015 017 023 029 034 037",
+    "044 002",
+    "052 055 061 097 106 114 139 073",
+    "150 153 354",
   ]);
+  for (const step of setupSteps)
+    for (const { card } of step.cards) expect(getCard(card.id)).toBe(card);
   for (const [id, rule] of Object.entries({
     "017": "1d20 + Stat + modifiers − Stress",
     "023": "Ties favour the defender",

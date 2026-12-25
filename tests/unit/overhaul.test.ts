@@ -21,10 +21,10 @@ it("indexes the menu and modules in keyboard order", () => {
   ]);
   expect(modules.map((m) => m.number).join("")).toBe("⁰¹²³⁴⁵⁶");
 });
-it("keeps all five steps, six equipment groups and newest release first", () => {
-  expect(steps).toHaveLength(5);
+it("keeps three play steps, six equipment groups and newest release first", () => {
+  expect(steps).toHaveLength(3);
   expect(equipment).toHaveLength(6);
-  expect(steps[3].items[1]).toHaveLength(7);
+  expect(steps[1].items[1]).toHaveLength(7);
   expect(changelog.length).toBeGreaterThan(0);
   expect(changelog.map((c) => c[1])).toEqual(
     changelog

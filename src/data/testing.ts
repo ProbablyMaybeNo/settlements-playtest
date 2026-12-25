@@ -2,41 +2,7 @@ import meta from "./generated/meta.json";
 
 export const steps = [
   {
-    title: "Step 1 of 5 — Prepare the Table & Crews",
-    items: [
-      [
-        "Choose the scenario & Crew Rating: Default playtest scenario is Lights at the Gate using two matched 750-Credit starting crews (note: standard battles use 1,000–1,250 Credits per V2-025; 750 Credits is the starting-crew playtest limit). Each crew has 1 Veteran (nominated as Leader before battle per V2-034), 1 Specialist, 2 Fighters, and 2 Recruits.",
-      ],
-      [
-        'Set up the board: Use a 48" × 48" board with opposite 6" deployment zones and a 6-round limit (V2-044).',
-      ],
-      [
-        "Place terrain & agree properties: Build dense, varied terrain with cover, line-of-sight blockers, firing lanes, and flanking routes (V2-046). Before deployment, agree every piece's cover, LoS, movement, climbing, and hazard properties, plus interactive features (in Lights at the Gate: Roller Gate G, Floodlights L, Terminals T1/T2, Objectives O1/O2, and Supply Crate X).",
-      ],
-    ],
-  },
-  {
-    title: "Step 2 of 5 — Reveal Crews & Deploy",
-    items: [
-      [
-        "Mark front arcs: Mark each 28 mm base's forward 180-degree arc and agree any proxies before deployment (V2-002).",
-      ],
-      [
-        "Reveal crews: Both players reveal all fighters, weapons, equipment, skills, devices, and any permitted reserves (V2-044 step 7).",
-      ],
-      [
-        "Roll for deployment: Each player rolls 1d20 (reroll ties). Higher roller picks a deployment zone; the other player deploys first (V2-044 step 8).",
-      ],
-      [
-        "Alternate deployment: Take turns placing one fighter wholly inside your deployment zone and setting its facing (V2-044 step 9).",
-      ],
-      [
-        "Start state: Every fighter starts at full Wounds, 0 Stress, with Move and Core available (V2-044 step 10).",
-      ],
-    ],
-  },
-  {
-    title: "Step 3 of 5 — Play Each Round (Initiative & Activations)",
+    title: "Step 1 of 3 — Play Each Round (Initiative & Activations)",
     items: [
       [
         "Roll Initiative: Each player rolls 1d20 − number of Broken units in their crew. Higher roller chooses who goes first. Ties in Round 1 reroll; in later rounds, the player who did not go first last round chooses (V2-052).",
@@ -55,7 +21,7 @@ export const steps = [
     ],
   },
   {
-    title: "Step 4 of 5 — Core Rolls & End Phase",
+    title: "Step 2 of 3 — Core Rolls & End Phase",
     items: [
       [
         "Ordinary tests: Roll 1d20 + Stat + modifiers − Stress. 13+ succeeds; natural 1 always fails, natural 20 always succeeds. Skill and equipment modifier categories each cap at ±4, but different categories stack; Injury, Initiative, and distance rolls ignore Stress (V2-017).",
@@ -75,7 +41,7 @@ export const steps = [
     ],
   },
   {
-    title: "Step 5 of 5 — Ending the Battle & Submitting Feedback",
+    title: "Step 3 of 3 — Ending the Battle & Submitting Feedback",
     items: [
       [
         "Victory & ending: Standard battles end after Round 6, when the scenario completes, or on withdrawal (V2-153). Every mission provides non-killing primary and secondary scoring routes (V2-354). (Playtest fixture note: in Lights at the Gate, Primary = 1 VP per uncontested objective per End Phase; Secondary = +3 VP for carrying the Supply Crate to your deployment edge; losing all conscious fighters ends the game immediately.)",

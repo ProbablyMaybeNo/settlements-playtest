@@ -34,6 +34,7 @@ for (const viewport of screens.slice(0, 2)) {
 
     test("opens the fighter profile definition in learn mode and on the test card", async ({ page }) => {
       await page.goto("/rules?mode=learn");
+      await page.getByRole("link", { name: "[3 Crews]" }).click();
       await page.getByRole("link", { name: /V2-023 Opposed/ }).click();
       await expect(page.getByRole("heading", { name: "V2-023 Single opposed tests" })).toBeVisible();
       const { chip, panel } = await inspectStat(page);

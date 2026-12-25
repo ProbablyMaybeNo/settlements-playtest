@@ -62,7 +62,7 @@
   .index .table tr > :nth-child(3) { --cell-end: var(--pane-x); width: 7ch; }
 }
 
-.tabs, .tools, .lessons > div, .lessons details div {
+.tabs, .tools {
   display: flex;
   align-items: center;
   gap: 0 1ch;
@@ -72,32 +72,30 @@
   .tabs { gap: 4px; }
   .tabs button:first-child span { display: none; }
 }
-.tabs [aria-selected=true], .lessons [aria-current] { color: var(--st-text-bright); font-weight: bold; }
+.tabs [aria-selected=true] { color: var(--st-text-bright); font-weight: bold; }
 .tabs [aria-selected=true]::before { content: "*"; color: var(--st-accent-coral); }
 .tools { position: absolute; inset: 100% var(--pane-x) auto; height: 36px; }
 .filter { min-width: 0; flex: 1; }
 .index:has(.tools) > :global(.tui-pane-body) { margin-top: 36px; }
-.lessons { font-size: var(--st-font-size-dense); }
-.lessons h2, .lessons summary { text-transform: uppercase; font-weight: bold; }
-.lessons h2 { color: var(--st-text-muted); margin-bottom: 8px; }
-.lessons details { padding-block: 6px; border-bottom: 1px solid var(--st-border-rule); }
-.lessons summary { line-height: 28px; }
-.lessons summary::marker { color: var(--st-accent-steel); }
-.lessons strong { color: var(--st-accent-amber); }
-.lessons p { margin-block: 4px; color: var(--st-text-secondary); }
-.lessons > div, .lessons details div { flex-wrap: wrap; }
-.lessons > div { margin-top: 12px; }
-.lessons a, .lessons button { display: inline-flex; align-items: center; min-height: 26px; }
-@media screen and (min-width:1024px) {
-  .split[data-learn] { grid-template-columns: minmax(0,52fr) minmax(0,48fr); }
+.learnSingle.index { max-width: 760px; margin-inline: auto; width: 100%; max-height: none; }
+.reader article { overflow: auto; padding: 4px; }
+.reader article > a { display: inline-flex; align-items: center; margin-top: var(--st-space-group); }
+.reader :global(.tui-pane-title) { white-space: normal; overflow-wrap: anywhere; }
+.reader :global(.tui-pane-top) { height: auto; min-height: var(--pane-top-h); }
+@media screen and (min-width: 1024px) {
+  .learn, .learnSingle { height: 100%; }
+}
+@media print {
+  .learnSingle.index { display: block; }
 }
 @media screen and (max-width: 767px) {
   .tools { height: 44px; }
   .scope { width: auto; }
   .index:has(.tools) > :global(.tui-pane-body) { margin-top: 44px; }
   .tabs span { display: none; }
-  .tabs button, .lessons a, .lessons summary { min-height: 44px; }
-  .lessons summary { line-height: 44px; }
+  .tabs button { min-height: 44px; }
+  .reader a { display: inline-flex; align-items: center; max-width: 100%; }
+  .reader :is(a, button), .learnSingle aside :is(a, button) { min-height: var(--st-touch-min); }
   .tabs { gap: 3px; }
 }
 @media screen and (max-width:359px) {
