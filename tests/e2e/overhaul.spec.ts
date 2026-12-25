@@ -64,7 +64,7 @@ test("menu wraps, opens and exposes decorative numbers only visually", async ({ 
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("battle");
   await expect(page.locator(".prompt")).toBeVisible();
   await page.keyboard.press("t");
-  await expect(page.getByRole("dialog")).toContainText("Step 1 of 5");
+  await expect(page.getByRole("dialog")).toContainText("Step 1 of 3");
   await page.keyboard.press("Escape");
   await page.keyboard.press("m");
   await expect(page).toHaveURL("/");
@@ -127,11 +127,11 @@ for (const viewport of screens) {
       const modal = page.getByRole("dialog");
       await trap(page);
       await checkTui(page);
-      for (let n = 1; n <= 5; n++) {
-        await expect(modal.getByRole("heading", { level: 3 })).toContainText("Step " + n + " of 5");
+      for (let n = 1; n <= 3; n++) {
+        await expect(modal.getByRole("heading", { level: 3 })).toContainText("Step " + n + " of 3");
         for (const route of ["/roster", "/battle/setup", "/battle/scratchpad", "/battle/cheat-sheet"])
           await expect(modal.locator('a[href="' + route + '"]')).toBeVisible();
-        if (n < 5) await modal.getByText(/next →/).click();
+        if (n < 3) await modal.getByText(/next →/).click();
       }
       await modal.getByText(/← prev/).click();
       await expect(modal).toContainText("End Phase");

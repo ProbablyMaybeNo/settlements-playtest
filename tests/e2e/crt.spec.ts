@@ -29,7 +29,8 @@ async function expectGlass(locator: Locator) {
 }
 
 test("CRT defaults on and follows a native modal without blocking clicks", async ({ page }) => {
-  await page.goto("/rules");
+  await page.goto("/rules?mode=browse");
+  await expect(page.locator("main .tui-pane")).toHaveCount(2);
   await expect(page.locator("html")).toHaveAttribute("data-crt", "on");
   await expect(toggle(page)).toHaveText("crt:on");
   await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");

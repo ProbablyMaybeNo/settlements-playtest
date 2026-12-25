@@ -275,9 +275,10 @@ dialog.guide {
   .stepper span { display: block; overflow-wrap: anywhere; max-width: 100%; }
   .stepper button { align-self: stretch; }
 }
-@media screen and (max-width: 365px) {
-  .stepper span { letter-spacing: -.4px; }
-  .stepper button:last-child span { letter-spacing: -1.25px; }
+.setup-link {
+  flex: none;
+  color: var(--st-accent-steel);
+  min-height: var(--st-touch-min);
 }
 
 .testing .overview h2 {

@@ -1,6 +1,7 @@
 "use client";
 import { useContext, useEffect, useState, Fragment } from "react";
 import Link from "next/link";
+import { SetupGuide } from "@/components/guide/SetupGuide";
 import { Dialog } from "@/components/terminal/Dialog";
 import { TuiPane } from "@/components/terminal/TuiPane";
 import { TuiMeter } from "@/components/terminal/TuiMeter";
@@ -11,15 +12,17 @@ import meta from "@/data/generated/meta.json";
 import { changelog } from "@/data/changelog";
 import "./testing.css";
 
-function Guide({ close }: { close: () => void }) {
+function Guide({ close, setup }: { close: () => void; setup: () => void }) {
   const [index, go] = useState(0);
   const step = steps[index];
+  const last = index === steps.length - 1;
   return (
     <Dialog title="START TEST BATTLE" className="guide" onDismiss={close}>
+      <button className="setup-link" onClick={setup}>[← need table setup? open Setup Guide]</button>
       <div className="stepper">
-        {["Setup", "Deploy", "Round", "Combat", "Endgame"].map((title, i) => (
+        {["Round", "Rolls", "Endgame"].map((title, i) => (
           <button key={title} aria-current={index === i ? "step" : undefined} onClick={() => go(i)}>
-            {i + 1}/5 <span>{title}</span>
+            {i + 1}/{steps.length} <span>{title}</span>
           </button>
         ))}
       </div>
@@ -28,7 +31,7 @@ function Guide({ close }: { close: () => void }) {
         <ol>
           {step.items.map(([text, ...sub]) => {
             const colon = text.indexOf(":") + 1;
-            const List = index === 3 ? "ol" : "ul";
+            const List = index === 1 ? "ol" : "ul";
             return (
               <li key={text}>
                 <b>{text.slice(0, colon)}</b>
@@ -49,18 +52,18 @@ function Guide({ close }: { close: () => void }) {
         <Link href="/roster">[open roster →]</Link>
         <Link href="/roster/print">[print crew sheets]</Link>
         <Link href="/battle/cheat-sheet">[open 1-page cheat sheet →]</Link>
-        <Link className={index === 4 ? "primary" : ""} href="/battle/setup">
-          {index === 4 ? "> LAUNCH BATTLE SETUP >" : "[open battle setup checklist →]"}
+        <Link className={last ? "primary" : ""} href="/battle/setup">
+          {last ? "> LAUNCH BATTLE SETUP >" : "[open battle setup checklist →]"}
         </Link>
-        <Link className={index === 4 ? "primary" : ""} href="/battle/scratchpad">
-          {index === 4 ? "> OPEN LIVE SCRATCHPAD >" : "[open live scratchpad →]"}
+        <Link className={last ? "primary" : ""} href="/battle/scratchpad">
+          {last ? "> OPEN LIVE SCRATCHPAD >" : "[open live scratchpad →]"}
         </Link>
       </div>
       <div className="stepper">
         <button disabled={!index} onClick={() => go(index - 1)}>
           [← prev]
         </button>
-        <button disabled={index === 4} onClick={() => go(index + 1)}>
+        <button disabled={last} onClick={() => go(index + 1)}>
           [next →]
         </button>
       </div>
@@ -172,19 +175,23 @@ function renderEquipment(parts: EquipmentText) {
 }
 
 export default function Testing() {
-  const [guide, set] = useState(false);
+  const [guide, setGuide] = useState<"start" | "setup" | null>(null);
+  const setup = () => setGuide("setup");
+  const close = () => setGuide(null);
   const done = useMilestones();
   const report = useContext(OpenFeedback);
   function start() {
     complete(1);
-    set(true);
+    setGuide("start");
   }
   usePaneCommands({ enter: start });
   useEffect(() => {
-    if (location.search === "?guide=1") {
+    const query = location.search;
+    if (query === "?guide=1" || query === "?setup=1") {
       const timer = setTimeout(() => {
         history.replaceState(null, "", "/testing");
-        start();
+        if (query === "?setup=1") setGuide("setup");
+        else start();
       }, 0);
       return () => clearTimeout(timer);
     }
@@ -200,7 +207,10 @@ export default function Testing() {
           <h2>
             1. Learn the basics <small>5 min</small>
           </h2>
-          <Link href="/rules?mode=learn">[→ 6-step Play-Order Rules Guide]</Link>
+          <button className="primary" onClick={setup}>
+            &gt; SETUP TEST BATTLE &gt;
+          </button>
+          <Link href="/rules?mode=learn">[→ full single-column guide]</Link>
           <Link href="/roster">[→ Inspect 2 pre-built 750cr crews]</Link>
           <h2>
             2. Play a test battle <small>60–90 min</small>
@@ -278,7 +288,8 @@ export default function Testing() {
         </TuiPane>
         <Log />
       </div>
-      {guide && <Guide close={() => set(false)} />}
+      {guide === "start" && <Guide close={close} setup={setup} />}
+      {guide === "setup" && <SetupGuide variant="modal" onDismiss={close} />}
     </div>
   );
 }
