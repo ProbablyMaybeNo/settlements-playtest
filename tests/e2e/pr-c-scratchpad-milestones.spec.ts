@@ -132,3 +132,61 @@ test("guide preference survives client navigation when storage is denied", async
   await page.getByRole("tab", { name: /tracker/ }).click();
   await expect(page.getByRole("button", { name: "[show guide]" })).toBeVisible();
 });
+
+test("equipment pane shows complete lines and the full roster row and cheat sheet", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/testing");
+  await checkWidth(page);
+
+  const pane = page.getByRole("region", { name: "What you need to play" });
+  const body = pane.locator(".tui-pane-body");
+  const row = body.locator("dl > div").filter({ hasText: "Rosters & tokens" });
+  const link = body.getByRole("link", { name: "[open 1-page cheat sheet →]" });
+  await expect(pane).toBeVisible();
+  await expect(row).toContainText("No Aim tokens (retired).");
+  await expect(link).toBeVisible();
+
+  // Measure before any scrolling can hide a split line at the pane edge.
+  const atRest = await body.evaluate((el) => {
+    const bottom = el.getBoundingClientRect().bottom - parseFloat(getComputedStyle(el).borderBottomWidth);
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    const splitLines = [];
+    while (walker.nextNode()) {
+      range.selectNodeContents(walker.currentNode);
+      for (const rect of range.getClientRects()) {
+        if (rect.top < bottom && rect.bottom > bottom) {
+          splitLines.push({ top: rect.top, bottom: rect.bottom, edge: bottom });
+        }
+      }
+    }
+    return { splitLines, overflow: el.scrollHeight - el.clientHeight };
+  });
+  expect(atRest).toEqual({ splitLines: [], overflow: 0 });
+
+  await link.scrollIntoViewIfNeeded();
+  for (const target of [row, link]) {
+    await expect(target).toBeInViewport({ ratio: 1 });
+    const clippedBy = await target.evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const boxes = [el.getBoundingClientRect(), ...range.getClientRects()];
+      const clips = [];
+      for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+        const style = getComputedStyle(parent);
+        const body = parent.matches(".tui-pane-body");
+        const rect = parent.getBoundingClientRect();
+        const top = rect.top + parseFloat(style.borderTopWidth);
+        const bottom = rect.bottom - parseFloat(style.borderBottomWidth);
+        const left = rect.left + parseFloat(style.borderLeftWidth);
+        const right = rect.right - parseFloat(style.borderRightWidth);
+        if (boxes.some((box) =>
+          ((body || style.overflowY !== "visible") && (box.top < top || box.bottom > bottom)) ||
+          ((body || style.overflowX !== "visible") && (box.left < left || box.right > right))
+        )) clips.push(parent.className || parent.tagName);
+      }
+      return clips;
+    });
+    expect(clippedBy).toEqual([]);
+  }
+});
