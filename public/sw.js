@@ -80,6 +80,8 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.pathname.startsWith("/api/") || url.origin !== self.location.origin) return;
+  // OAuth / email-confirmation redirects must always reach the network, never a cached page.
+  if (url.pathname === "/auth" || url.pathname.startsWith("/auth/")) return;
   const navigation = request.mode === "navigate";
   if (navigation || isAsset(url.pathname)) event.respondWith(load(request, navigation));
 });

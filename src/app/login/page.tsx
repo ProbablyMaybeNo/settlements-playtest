@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { TuiPane } from "@/components/terminal/TuiPane";
-import { authenticate, guest } from "@/lib/auth";
+import { authenticate, guest, startGoogle } from "@/lib/auth";
 
 export default function Login() {
   const router = useRouter();
@@ -144,6 +144,26 @@ export default function Login() {
               </button>
             </fieldset>
           </form>
+          <div className="oauth">
+            <p aria-hidden="true">──── or ────</p>
+            <button
+              type="button"
+              className="google"
+              disabled={busy}
+              onClick={async () => {
+                lock(true);
+                notify("");
+                try {
+                  await startGoogle();
+                } catch (error) {
+                  notify("! " + (error as Error).message);
+                  lock(false);
+                }
+              }}
+            >
+              [ CONTINUE WITH GOOGLE ]
+            </button>
+          </div>
         </TuiPane>
         {!busy && (
           <Link href="/" onNavigate={guest}>
