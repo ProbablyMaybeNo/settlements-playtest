@@ -147,7 +147,7 @@ for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(learn);
     await accessible(page);
-    await page.getByText("[3 Crews]").click();
+    await page.getByText("[5 Round 1]").click();
     const chip = page.getByRole("link", { name: "[V2-017 Tests]" });
     await expect(chip).toHaveAttribute("href", "/rules/V2-017");
     await chip.click();

@@ -143,7 +143,8 @@ test("equipment pane shows complete lines and the full roster row and cheat shee
   const row = body.locator("dl > div").filter({ hasText: "Rosters & tokens" });
   const link = body.getByRole("link", { name: "[open 1-page cheat sheet →]" });
   await expect(pane).toBeVisible();
-  await expect(row).toContainText("No Aim tokens (retired).");
+  await expect(row).toContainText("Only if fielded: Burning, Poisoned, Stunned, Grappled.");
+  await expect(row).not.toContainText(/Aim tokens/i);
   await expect(link).toBeVisible();
 
   // Measure before any scrolling can hide a split line at the pane edge.

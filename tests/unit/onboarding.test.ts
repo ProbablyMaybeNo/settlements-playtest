@@ -7,12 +7,12 @@ import { getCard } from "../../src/lib/rules";
 
 it("grounds the play order, formulas and limits in the live cards", () => {
   expect(setupSteps.map((step) => step.cards.map(({ card }) => card.id.slice(3)).join(" "))).toEqual([
-    "002 007 025",
+    "002 007",
     "044 046 049",
-    "015 017 023 029 034 037",
+    "015 025 034",
     "044 002",
-    "052 055 061 097 106 114 139 073",
-    "150 153 354",
+    "052 055 017 073",
+    "153 354",
   ]);
   for (const step of setupSteps)
     for (const { card } of step.cards) expect(getCard(card.id)).toBe(card);

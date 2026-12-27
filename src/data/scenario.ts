@@ -70,7 +70,7 @@ export const scenario = {
       title: "Operating G and L",
       ids: ["V2-162", "V2-165", "V2-261"],
       lines: [
-        "At the physical control (in contact), Interact automatically, unless closing the gate onto someone (then test first, see OI-4).",
+        "At the physical control (in contact), Interact automatically, unless closing the gate onto someone (then test first).",
         "From T1 or T2, Hack with an INT test. Reed and Ines can do it from 12″ with their hacking kits.",
         "Closing the gate on a fighter Displaces it up to 2″. The gate does not Crush.",
       ],
