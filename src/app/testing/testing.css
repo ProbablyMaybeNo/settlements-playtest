@@ -42,7 +42,9 @@
 .testing dt:before {
   content: "▪ ";
 }
-.testing dd,
+.testing dd {
+  color: var(--st-text-bright);
+}
 .instructions {
   color: var(--st-text-secondary);
 }
@@ -76,7 +78,7 @@
   justify-items: center;
   align-items: start;
   gap: 6px;
-  color: var(--st-text-muted);
+  color: var(--st-text-bright);
 }
 .path b {
   padding: 6px;
@@ -325,7 +327,7 @@ dialog.guide {
   grid-template-rows: subgrid;
   grid-row: span 3;
   row-gap: 0;
-  color: var(--st-text-muted);
+  color: var(--st-text-bright);
 }
 .testing .roadmap b { align-self: start; justify-self: start; }
 .testing .roadmap [data-status="done"] { color: var(--st-accent-sage); }
@@ -339,4 +341,12 @@ dialog.guide {
 }
 @media screen and (max-width: 767px) {
   .testing .roadmap { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* /testing body copy in white (GVMCuE3ybNDE); print maps --st-text-bright to black. */
+.testing .overview p,
+.testing .overview h2,
+.testing .project p,
+.testing .progress .tui-meter > :first-child {
+  color: var(--st-text-bright);
 }
