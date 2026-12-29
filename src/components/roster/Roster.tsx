@@ -30,15 +30,6 @@ import styles from "./roster.module.css";
 
 const columns = ["MOV", "STR", "DEX", "AGI", "NRV", "ARM", "WND", "ORD"] as const;
 const stats = [...columns.slice(0, 3), "INT", ...columns.slice(3)] as const;
-const shortRole: Record<string, string> = {
-  LEADER: "LDR",
-  VANGUARD: "VNG",
-  RIFLEMAN: "RFL",
-  TECH: "TCH",
-  BRUISER: "BRS",
-  SCOUT: "SCT",
-};
-
 function display(stat: keyof Fighter["stats"], value: number) {
   if (stat === "MOV") return value + "″";
   return value && ["STR", "DEX", "AGI", "INT", "NRV"].includes(stat) ? "+" + value : String(value);
