@@ -353,8 +353,8 @@ dialog.guide {
 
 /* UX 5/5 Batch B: F-04 single primary emphasis, F-02 outlined step 2/3, I-06 collapsible guide items */
 .testing .overview .primary-cta {
-  border-color: var(--st-accent-testing, #5af78e);
-  color: var(--st-accent-testing, #5af78e);
+  border-color: var(--st-accent-neon);
+  color: var(--st-accent-neon);
 }
 .testing .overview .outline-cta {
   display: flex;

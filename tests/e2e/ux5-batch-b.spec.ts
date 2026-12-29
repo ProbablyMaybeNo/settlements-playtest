@@ -85,6 +85,74 @@ test.describe("UX 5/5 Batch B — Testing hub, navigation, orientation strips & 
     await expect(page).toHaveURL(/\/testing$/);
   });
 
+  test("F-22-1: repeated Back stays on /testing while edited feedback remains open", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await page.goto("/testing");
+    await page.getByRole("contentinfo").getByRole("button", { name: /feedback/ }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("tab", { name: "Full Battle Report" }).click();
+    await dialog.getByLabel("Summary").fill("Keep this draft");
+
+    for (let i = 0; i < 3; i++) {
+      await page.goBack();
+      await expect(dialog.getByText("DISCARD DRAFT?")).toBeVisible();
+      await expect(page).toHaveURL(/\/testing$/);
+      if (i === 1) {
+        // A second Back also keeps editing and must preserve the guard.
+        await page.goBack();
+      } else {
+        await dialog.getByRole("button", { name: "[ KEEP EDITING ]" }).click();
+      }
+      await expect(dialog.getByLabel("Summary")).toHaveValue("Keep this draft");
+      await expect(page).toHaveURL(/\/testing$/);
+    }
+
+    await page.goBack();
+    await dialog.getByRole("button", { name: "[ DISCARD ]", exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page).toHaveURL(/\/testing$/);
+  });
+
+  test("F-22-1: repeated Back keeps a busy feedback submission open", async ({ page }) => {
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route("**/api/feedback", async (route) => {
+      await pending;
+      await route.fulfill({ status: 201, json: { id: "receipt", status: "saved" } });
+    });
+    await page.goto("/");
+    await page.goto("/testing");
+    await page.getByRole("contentinfo").getByRole("button", { name: /feedback/ }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("tab", { name: "Full Battle Report" }).click();
+    await dialog.getByLabel("Session code").fill("GATE-9");
+    await dialog.getByLabel("Crew / scenario").fill("RED");
+    await dialog.getByLabel("Summary").fill("Crate decided the last round");
+    await dialog.getByLabel("Result and how it ended").selectOption("DRAW");
+    try {
+      await dialog.getByRole("button", { name: /submit/ }).click();
+      await expect(dialog.getByRole("button", { name: /SENDING/ })).toBeDisabled();
+      for (let i = 0; i < 3; i++) {
+        await page.goBack();
+        await expect(dialog).toBeVisible();
+        await expect(dialog.getByRole("button", { name: /SENDING/ })).toBeDisabled();
+        await expect(page).toHaveURL(/\/testing$/);
+      }
+    } finally {
+      release();
+    }
+  });
+
+  test("F-22-4: step 1 uses the neon accent token", async ({ page }) => {
+    await page.goto("/testing");
+    const primary = page.locator(".overview .primary-cta");
+    await expect(primary).toHaveCSS("color", "rgb(90, 247, 142)");
+    await expect(primary).toHaveCSS("border-top-color", "rgb(90, 247, 142)");
+  });
+
   test("I-01, I-06 & I-07: Notice explains Settlements, mobile HOW A ROUND WORKS collapses items, Learn keeps steps 02-06 collapsed", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("region", { name: "Notice" })).toContainText(/two-player tabletop skirmish game/i);
