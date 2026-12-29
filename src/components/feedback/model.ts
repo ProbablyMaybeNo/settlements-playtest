@@ -1,3 +1,5 @@
+import { crewEliminated, type Game } from "../../lib/scratchpad";
+
 export const categories = [
   "Balance",
   "Rules Clarity",
@@ -71,7 +73,16 @@ export function newDraft(): Draft {
     if (Number.isInteger(game?.round) && game.round >= 0 && game.round <= 6) round = game.round;
     const red = Number(game?.vp?.red);
     const blue = Number(game?.vp?.blue);
-    if (Number.isInteger(red) && Number.isInteger(blue) && (round === 6 || red > 0 || blue > 0)) {
+    const redOut = !!game && crewEliminated(game as Game, "red");
+    const blueOut = !!game && crewEliminated(game as Game, "blue");
+    if (redOut && blueOut) {
+      // Neither crew wins; let the playtester choose the result.
+      result = "";
+    } else if (redOut) {
+      result = "BLUE";
+    } else if (blueOut) {
+      result = "RED";
+    } else if (Number.isInteger(red) && Number.isInteger(blue) && (round === 6 || red > 0 || blue > 0)) {
       result = red > blue ? "RED" : blue > red ? "BLUE" : "DRAW";
     }
   } catch {

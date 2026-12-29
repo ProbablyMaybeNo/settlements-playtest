@@ -30,7 +30,7 @@ test.describe("UX 5/5 Batch A — Battle tracker & feedback", () => {
     }
 
     // Must fit on one line at 390px and 320px
-    for (const width of [390, 320]) {
+    for (const width of [390, 340, 336, 332, 331, 320]) {
       await page.setViewportSize({ width, height: 844 });
       await page.evaluate(() => document.fonts.ready);
       await expect(banner.locator(".battle-over-wide")).toBeHidden();
@@ -95,6 +95,53 @@ test.describe("UX 5/5 Batch A — Battle tracker & feedback", () => {
     await expect(dialog).toBeVisible();
     await expect(dialog.getByLabel("Result and how it ended")).toHaveValue("RED");
     await expect(dialog.getByLabel("Rounds played")).toHaveValue("6");
+  });
+
+  test("F-21-1 / F-21-2: a Down wipe-out ends the battle and the other crew wins", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/battle/scratchpad");
+    const banner = page.locator(".battle-over");
+    for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Increase red VP" }).click();
+    await page.getByRole("button", { name: "Increase blue VP" }).click();
+
+    const red = page.locator('.crew[data-crew="red"] tbody > tr[data-selected]');
+    await expect(red).toHaveCount(6);
+    const states = red.locator("button[data-state]");
+    for (const state of await states.all()) {
+      await state.click();
+      await expect(state).toHaveAttribute("data-state", "PINNED");
+    }
+    await expect(banner).toHaveCount(0);
+    for (let i = 0; i < 5; i++) {
+      await states.nth(i).click();
+      await expect(states.nth(i)).toHaveAttribute("data-state", "DOWN");
+    }
+    await expect(banner).toHaveCount(0);
+    await states.nth(5).click();
+    await expect(page.locator('.crew[data-crew="red"]')).toContainText("(0/6 active)");
+    await expect(banner).toBeVisible();
+    await expect(banner).toContainText("BATTLE OVER");
+    await expect(banner).toContainText("R03–B01");
+
+    const wounds = await page.evaluate(() => {
+      const game = JSON.parse(localStorage.getItem("settlements.scratchpad.v1")!);
+      return game.crews.red.fighters.map(({ id }: { id: string }) => game.fighters[id].wounds as number);
+    });
+    expect(wounds.every((woundsLeft: number) => woundsLeft > 0)).toBe(true);
+
+    await banner.getByRole("button", { name: "[log result]" }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByLabel("Result and how it ended")).toHaveValue("BLUE");
+    await expect(dialog.getByLabel("Rounds played")).toHaveValue("1");
+    await dialog.getByRole("button", { name: "[esc] close" }).click();
+    if (await dialog.getByRole("button", { name: "[ DISCARD ]" }).count())
+      await dialog.getByRole("button", { name: "[ DISCARD ]" }).click();
+    await expect(dialog).toHaveCount(0);
+
+    // Restoring one fighter to a conscious state returns the battle to active.
+    for (let i = 0; i < 2; i++) await states.nth(5).click();
+    await expect(states.nth(5)).toHaveAttribute("data-state", "OK");
+    await expect(banner).toHaveCount(0);
   });
 
   test("I-04: quick note defaults to neutral General topic", async ({ page }) => {

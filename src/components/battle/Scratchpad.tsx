@@ -10,7 +10,7 @@ import { scratchpadLegend } from "@/data/scratchpadLegend";
 import { getCard } from "@/lib/rules";
 import { grade, type BattleFighterSnapshot as Fighter, type BattleCrewSnapshot } from "@/lib/crew";
 import { crews, type Crew } from "@/data/rosters";
-import { conditions, phases, reduceGame, type Game, type RecordSheet } from "@/lib/scratchpad";
+import { conditions, crewEliminated, phases, reduceGame, type Game, type RecordSheet } from "@/lib/scratchpad";
 import { scratchpad, setup } from "@/lib/battleStorage";
 import { TuiMeter } from "../terminal/TuiMeter";
 import { TuiPane } from "../terminal/TuiPane";
@@ -453,15 +453,10 @@ export function Scratchpad() {
 
   const openFeedback = useContext(OpenFeedback);
   const teams = state.data.crews;
-  const hasConscious = (crew: Crew) =>
-    teams[crew].fighters.some(({ id }) => {
-      const f = fighters[id];
-      return f && f.wounds > 0 && f.casualty !== "UNCONSCIOUS";
-    });
   const battleOver =
     (round === 6 && phase === "END PHASE") ||
-    (teams.red.fighters.length > 0 && !hasConscious("red")) ||
-    (teams.blue.fighters.length > 0 && !hasConscious("blue"));
+    crewEliminated(state.data, "red") ||
+    crewEliminated(state.data, "blue");
   const packet = teams.red.fighters[0]?.id === "R1";
   function move(step: number) {
     const team = teams[current].fighters;

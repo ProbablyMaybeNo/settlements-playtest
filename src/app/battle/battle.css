@@ -409,11 +409,11 @@
   .battle .crew td:nth-child(4) .mobile-label,
   .battle .crew td:nth-child(5) .mobile-label { display: block; }
 }
-@media screen and (max-width: 389px) {
-  .battle .battle-over {
-    letter-spacing: -0.04em;
-    gap: 4px;
-  }
+@media screen and (max-width: 339px) and (min-width: 332px) {
+  .battle .battle-over { gap: 0; }
+}
+@media screen and (max-width: 339px) {
+  .battle .battle-over > * { flex: none; }
 }
 
 /* UX review: F-01 narrow score; F-03 compact phone fighter rows */
@@ -425,13 +425,13 @@
   .battle .battle-over-narrow { display: inline; }
   .battle .battle-over [data-crew] { color: var(--crew); }
 }
-@media screen and (max-width: 359px) {
+/* F-21-3: only the narrowest phones need tighter tracking to keep the approved F-01 text on one line. */
+@media screen and (max-width: 331px) {
   .battle .battle-over,
   .battle .battle-over button {
     letter-spacing: -0.05em;
   }
   .battle .battle-over { gap: 4px; }
-  .battle .battle-over > * { flex: none; }
 }
 @media screen and (max-width: 1023px) {
   .battle .crew .mobile-tracks[data-tablet="false"] { display: none; }
