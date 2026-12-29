@@ -1,0 +1,41 @@
+/* R3-01: enlarge phone and tablet hit areas without changing the visible controls. */
+@media screen and (max-width: 767px), screen and (min-width: 768px) and (max-width: 1023px) {
+  html body :is(button, a[href], summary):not([href="#content"], [data-result], [class*="password"] *) {
+    position: relative;
+  }
+
+  html body :is(button:not([data-inspect-id]), a[href]:not([data-result]), summary):not([href="#content"], .guide-item > summary)::after,
+  html body button[data-inspect-id]::before,
+  html body .guide-item > summary::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    height: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    z-index: 0;
+    background: transparent;
+  }
+
+  /* Rule links retain their existing link target over the whole row. */
+  html body a[data-result]::after {
+    top: 50%;
+    bottom: auto;
+    height: 100%;
+    min-height: 44px;
+    transform: translateY(-50%);
+  }
+
+  html body .tui-table td:has(> :is(button, a[href], summary), > * > :is(button, a[href])) {
+    overflow: visible;
+  }
+  html body [data-fighter],
+  html body a[data-result] {
+    overflow: visible;
+  }
+}

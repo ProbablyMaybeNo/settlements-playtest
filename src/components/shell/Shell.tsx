@@ -12,6 +12,7 @@ import { modules, type Panel } from "./modules";
 import { KeysHelp, PaneMenu, TopBar } from "./Navigation";
 import { StatusLine } from "./StatusLine";
 import styles from "./shell.module.css";
+import { TouchTargets } from "./TouchTargets";
 
 export function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -145,6 +146,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <FlagProvider>
       <FeedbackProvider>
         <div className={styles.shell}>
+          <TouchTargets />
           <a href="#content" className={styles.skip} data-print="hide">
             Skip to main content
           </a>

@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import "./tokens.css";
 import "./globals.css";
 import "./entry.css";
+import "./touch-targets.css";
 
 const mono = localFont({
   src: "../../public/fonts/JetBrainsMono-VariableFont_wght.ttf",
