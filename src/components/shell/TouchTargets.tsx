@@ -60,13 +60,14 @@ export function TouchTargets() {
 
       // Preserve actions on larger row targets and text selection within other labels.
       if (hit) return null;
+      if (target.closest("label")?.control || window.getSelection()?.toString()) return null;
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return null;
 
       let best: HTMLElement | null = null;
       let bestDistance = Infinity;
       for (const candidate of candidates) {
-        if (!(candidate instanceof HTMLInputElement || candidate instanceof HTMLSelectElement ||
-              candidate instanceof HTMLTextAreaElement)) continue;
-        if (candidate.disabled || !candidate.checkVisibility()) continue;
+        if (candidate.matches(':disabled, [href="#content"]') || !candidate.checkVisibility()) continue;
+        if (candidate.getBoundingClientRect().width >= 44 && candidate.getBoundingClientRect().height >= 44) continue;
         const rect = candidate.getBoundingClientRect();
         if (!rect.width || !rect.height) continue;
         const area = expanded(rect);

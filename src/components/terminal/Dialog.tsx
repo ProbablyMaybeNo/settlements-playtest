@@ -22,6 +22,7 @@ export function Dialog({ title, children, onDismiss, form, className, titleActio
   const ref = useRef<HTMLDialogElement>(null);
   const dismissRef = useRef(onDismiss);
   const alive = useRef(true);
+  const leaving = useRef(false);
   useEffect(() => {
     dismissRef.current = onDismiss;
   }, [onDismiss]);
@@ -72,6 +73,8 @@ export function Dialog({ title, children, onDismiss, form, className, titleActio
       afterTraversal = afterTraversal.filter((fn) => fn !== start);
       window.removeEventListener("popstate", onPop);
       if (!owns()) return;
+      // A link closes some dialogs before the router commits the destination.
+      if (leaving.current) return;
       const entry = { id, href };
       closing = entry;
       // Let a replacement dialog, or a following navigation, settle first.
@@ -143,6 +146,17 @@ export function Dialog({ title, children, onDismiss, form, className, titleActio
       aria-modal="true"
       aria-labelledby="dialog-title"
       className={`${styles.dialog} ${className ?? ""}`}
+      onClickCapture={(event) => {
+        leaving.current = false;
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = (event.target as Element).closest<HTMLAnchorElement>("a[href]");
+        if (!link || (link.target && link.target !== "_self") || link.hasAttribute("download")) return;
+        const destination = new URL(link.href, window.location.href);
+        if (destination.href !== window.location.href) leaving.current = true;
+      }}
+      onKeyDownCapture={() => {
+        leaving.current = false;
+      }}
       onCancel={(event) => {
         event.preventDefault();
         onDismiss();

@@ -31,11 +31,4 @@
     transform: translateY(-50%);
   }
 
-  html body .tui-table td:has(> :is(button, a[href], summary), > * > :is(button, a[href])) {
-    overflow: visible;
-  }
-  html body [data-fighter],
-  html body a[data-result] {
-    overflow: visible;
-  }
 }

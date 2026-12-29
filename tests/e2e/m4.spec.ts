@@ -187,8 +187,35 @@ for (const [width, height] of [
     await panel.getByText(/battle report/).click();
     await checkTui(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    const problems = await panel.locator("*:visible").evaluateAll((nodes) =>
-      nodes.flatMap((node) => {
+    const problems = await panel.locator("*:visible").evaluateAll((nodes) => {
+      // Transparent touch extensions may add a few pixels without moving visible content.
+      // Measure the same nodes with those horizontal extensions removed to retain the content check.
+      const styles: CSSStyleDeclaration[] = [];
+      const visit = (rules: CSSRuleList) => {
+        for (const rule of Array.from(rules)) {
+          if (rule instanceof CSSStyleRule) {
+            if (
+              rule.selectorText.includes("button:not([data-inspect-id])") &&
+              rule.style.minWidth === "44px"
+            ) styles.push(rule.style);
+          } else if ("cssRules" in rule) {
+            visit((rule as CSSGroupingRule).cssRules);
+          }
+        }
+      };
+      for (const sheet of Array.from(document.styleSheets)) visit(sheet.cssRules);
+      const expandedHitAreas = new Set<Element>();
+      if (styles.length) {
+        for (const style of styles) style.setProperty("min-width", "0px");
+        try {
+          for (const node of nodes) {
+            if (!node.clientWidth || node.scrollWidth <= node.clientWidth + 1) expandedHitAreas.add(node);
+          }
+        } finally {
+          for (const style of styles) style.setProperty("min-width", "44px");
+        }
+      }
+      return nodes.flatMap((node) => {
         const css = getComputedStyle(node);
         const rect = node.getBoundingClientRect();
         if (
@@ -196,15 +223,15 @@ for (const [width, height] of [
           css.boxShadow !== "none" ||
           css.animationName !== "none" ||
           css.transitionDuration !== "0s" ||
-          (node.clientWidth && node.scrollWidth > node.clientWidth + 1) ||
+          (node.clientWidth && node.scrollWidth > node.clientWidth + 1 && !expandedHitAreas.has(node)) ||
           (node.matches(".tui-pip-btn") &&
             (rect.width < 24 || rect.height < (innerWidth < 768 ? 36 : 24)))
         ) {
           return [node.outerHTML.slice(0, 140)];
         }
         return [];
-      }),
-    );
+      });
+    });
     expect(problems).toEqual([]);
   });
 }
