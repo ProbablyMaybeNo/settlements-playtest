@@ -273,7 +273,7 @@ for (const viewport of screens) {
         .getByRole("button", { name: /Decrease mirror-1 wounds/ })
         .first()
         .click();
-      if (mobile) await p.getByText(/Side B · MIRROR/).click();
+      if (mobile) await p.getByText(/BLUE · MIRROR/).click();
       await expect(p.locator('[data-crew="blue"] .battle-profile:visible')).toContainText("WND 2/2");
       const game = await p.evaluate(() =>
         JSON.parse(localStorage.getItem("settlements.scratchpad.v1")!),

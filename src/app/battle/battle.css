@@ -406,19 +406,12 @@
 }
 @media screen and (max-width: 767px) {
   .battle .battle-over-word { display: none; }
-  .battle .crew td:nth-child(4) .mobile-label button,
-  .battle .crew td:nth-child(5) .mobile-label button {
-    min-width: auto;
-    padding-inline: 2px;
-  }
+  .battle .crew td:nth-child(4) .mobile-label,
+  .battle .crew td:nth-child(5) .mobile-label { display: block; }
 }
 @media screen and (max-width: 389px) {
   .battle .battle-over {
     letter-spacing: -0.04em;
     gap: 4px;
   }
-  .battle .crew .tui-table tr > td:first-child { padding-left: 6px; }
-  .battle .crew .tui-table tr > td:nth-child(5) { padding-right: 6px; }
-  .battle .crew td:nth-child(4) .mobile-label,
-  .battle .crew td:nth-child(5) .mobile-label { display: block; }
 }

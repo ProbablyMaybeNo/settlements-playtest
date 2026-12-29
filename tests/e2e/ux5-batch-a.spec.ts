@@ -39,7 +39,7 @@ test.describe("UX 5/5 Batch A — Battle tracker & feedback", () => {
 
   test("I-04: quick note defaults to neutral General topic", async ({ page }) => {
     await page.goto("/testing");
-    await page.keyboard.press("f");
+    await page.getByRole("contentinfo").getByRole("button", { name: /feedback/ }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
     await expect(dialog.getByLabel("Topic")).toHaveValue("General");
