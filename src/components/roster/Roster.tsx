@@ -294,10 +294,7 @@ function LiveRoster({ crew, onNew }: { crew: Crew; onNew: (id: string) => void }
   const team = rosters[crew];
   const guide = useGuide(
     "roster",
-    <>
-      Two matched {crewCost(crew)}-Credit crews of six, ready to play. Cost = grade + weapons + armour +
-      gear. Tap any fighter, stat or item.
-    </>,
+    <>Two {crewCost(crew)}cr crews. Tap any fighter.</>,
   );
   const [index, select] = useState(0);
   const [inspecting, focus] = useState(false);

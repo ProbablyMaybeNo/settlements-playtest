@@ -422,3 +422,51 @@ html:has(dialog[open]) { overflow: hidden; }
   /* Also applies in compact tables, where row controls otherwise use 36px. */
   html body .tui-pane button[data-inspect-id] { min-height: 44px; min-width: 44px; }
 }
+
+@media screen and (max-width: 767px) {
+  .orientation {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+@media screen and (max-width: 389px) {
+  .orientation {
+    letter-spacing: -0.04em;
+  }
+  .guide-toggle {
+    letter-spacing: -0.07em;
+    padding-inline: 0;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .guide-toggle {
+    letter-spacing: -0.05em;
+    padding-inline: 0;
+  }
+  .tui-pane-top:has(.guide-toggle) .tui-pane-title {
+    flex-shrink: 0;
+  }
+}
+@media screen and (max-width: 359px) {
+  .tui-pane-top:has(.guide-toggle) .tui-pane-rule {
+    min-width: 0;
+  }
+  .tui-pane-top:has(.guide-toggle) .tui-pane-ctrl {
+    padding-inline: 0;
+    gap: 0;
+  }
+  .tui-pane-top:has(.guide-toggle) [role="tablist"] {
+    letter-spacing: -0.08em;
+    padding-inline: 0;
+  }
+  .tui-pane-top:has(.guide-toggle) .tui-pane-title {
+    padding-inline: 2px;
+    letter-spacing: -0.05em;
+  }
+  .guide-toggle {
+    letter-spacing: -0.08em;
+    padding-inline: 0;
+  }
+}

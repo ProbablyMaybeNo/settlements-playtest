@@ -134,7 +134,11 @@ export function Shell({ children }: { children: ReactNode }) {
       if (run(event.key.toLowerCase())) event.preventDefault();
     }
     window.addEventListener("keydown", shortcut);
-    return () => window.removeEventListener("keydown", shortcut);
+    document.documentElement.dataset.shortcutsReady = "true";
+    return () => {
+      window.removeEventListener("keydown", shortcut);
+      delete document.documentElement.dataset.shortcutsReady;
+    };
   });
 
   return (

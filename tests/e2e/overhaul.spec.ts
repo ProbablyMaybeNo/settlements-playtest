@@ -91,10 +91,9 @@ test("quick notes and full reports share the endpoint and update milestones", as
   await expect(panel).toContainText("saved ✓");
   await page.keyboard.press("Escape");
   await page.reload();
-  const report = page.locator(".path button").last();
-  await expect(report).toContainText("✓ 3");
-  await report.click();
-  await expect(panel.getByLabel("Rounds played")).toBeVisible();
+  await expect.poll(() =>
+    page.evaluate(() => Number(localStorage.getItem("settlements.milestones.v1") || "0") & 4),
+  ).toBe(4);
 });
 for (const viewport of screens) {
   test.describe(viewport.width + "px overhaul", () => {
@@ -122,7 +121,7 @@ for (const viewport of screens) {
       await expect(page.locator("time")).toHaveCount(3);
       if (mobile) await page.setViewportSize(viewport);
       await checkTui(page);
-      const start = page.getByRole("button", { name: "> START TEST BATTLE >" });
+      const start = page.getByRole("button", { name: "[→ how a round works]" });
       await start.click();
       const modal = page.getByRole("dialog");
       await trap(page);
@@ -137,14 +136,8 @@ for (const viewport of screens) {
       await expect(modal).toContainText("End Phase");
       await page.keyboard.press("Escape");
       await expect(start).toBeFocused();
-      if (mobile) await page.setViewportSize({ width: 1280, height: 800 });
-      await page.getByRole("checkbox").click();
-      await page.reload();
-      await expect(page.locator(".path button")).toHaveText([
-        /✓ 1.*done/,
-        /✓ 2.*done/,
-        /▸ 3.*in progress/,
-      ]);
+      await expect(page.locator(".overview .primary")).toHaveCount(1);
+      await expect(page.getByRole("region", { name: "Your Playtest Path" })).toHaveCount(0);
     });
     test("routes load without console or HTTP errors and meet touch geometry", async ({ page }) => {
       const errors: string[] = [];
@@ -262,7 +255,9 @@ test("rules and round changes advance the path, and battle tabs retain keyboard 
   await expect(tab).toBeFocused();
   await page.getByRole("button", { name: "Increase round" }).click();
   await page.keyboard.press("1");
-  await expect(page.locator(".path button")).toHaveText([/✓ 1/, /✓ 2/, /▸ 3/]);
+  await expect.poll(() =>
+    page.evaluate(() => Number(localStorage.getItem("settlements.milestones.v1") || "0")),
+  ).toBe(3);
   await page.keyboard.press("2");
   await expect(page.locator(".round .tui-meter").first()).toHaveText("rnd 02/06");
   await expect(page.locator(".prompt")).toHaveCount(0);

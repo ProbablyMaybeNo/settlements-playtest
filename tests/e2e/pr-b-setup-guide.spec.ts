@@ -160,9 +160,9 @@ for (const width of [390, 1280]) {
     await expect(chip).toBeFocused();
     await page.goto("/testing");
     await expect(page.locator("dialog")).toHaveCount(0);
-    await expect(page.locator(".overview h2 + button.primary")).toHaveText([
-      "> SETUP TEST BATTLE >",
-      "> START TEST BATTLE >",
+    await expect(page.locator(".overview .primary")).toHaveText(["> SETUP TEST BATTLE >"]);
+    await expect(page.locator(".overview .outline-cta")).toHaveText([
+      "> PICK CREWS & PLAY >",
       "> LOG TEST FEEDBACK >",
     ]);
     await accessible(page);
@@ -211,7 +211,7 @@ test("PRB-06/07 keyboard navigation, focus trap and inline excerpts", async ({ p
   await page.keyboard.press("Escape");
   await expect(setup(page)).toBeFocused();
   await page.goto("/testing?guide=1");
-  await expect(dialog).toHaveAccessibleName("START TEST BATTLE");
+  await expect(dialog).toHaveAccessibleName("HOW A ROUND WORKS");
   await dialog.getByText(/need table setup/).click();
   await expect(dialog).toHaveAccessibleName("SETUP TEST BATTLE");
   await expect(page.locator("dialog")).toHaveCount(1);

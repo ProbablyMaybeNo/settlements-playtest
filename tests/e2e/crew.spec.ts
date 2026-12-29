@@ -67,7 +67,7 @@ for (const viewport of screens) {
       page: p,
     }) => {
       await p.goto("/roster");
-      await expect(button(p, mobile ? "[? guide]" : "[hide guide]")).toBeVisible();
+      await expect(button(p, "[hide guide]")).toBeVisible();
       const select = p.getByLabel("Select crew");
       await expect(select.locator("option")).toHaveText([
         "RED CREW · 750cr default",
@@ -259,6 +259,9 @@ for (const viewport of screens) {
     });
     test("CB-15 CB-18 recovery, mirror isolation and replacement", async ({ page: p }) => {
       await p.goto("/");
+      // Wait for the status line to load the crew store. Otherwise hydration
+      // consumes the corrupt save and its warning disappears on the next navigation.
+      await p.waitForFunction((k) => localStorage.getItem(k) !== null, key);
       await p.evaluate((k) => localStorage.setItem(k, "{"), key);
       await p.goto("/roster");
       await expect(p.getByText(/corrupt save backed up/)).toBeVisible();

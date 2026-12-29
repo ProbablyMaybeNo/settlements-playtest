@@ -42,7 +42,7 @@ export function Learn({ choose }: { choose: (learn: boolean, search?: boolean) =
   const [card, setCard] = useState<Card | null>(null);
   const guide = useGuide(
     "rules",
-    <>New? Follow steps 1–6 in order to set up and start your first test battle.</>,
+    <>New? Follow steps 1–6 to set up.</>,
   );
   usePaneCommands({ "/": () => choose(false, true) });
   return (

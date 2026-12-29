@@ -101,7 +101,7 @@ export function Builder({
 }) {
   const guide = useGuide(
     "roster",
-    "Choose a grade, spend Stat points and equip each fighter. Changes save automatically. Warnings never prevent play.",
+    "Edit fighters & gear. Auto-saved.",
   );
   const [mode, setMode] = useState(rename ? "rename" : "");
   const [index, setIndex] = useState(0);

@@ -240,15 +240,7 @@ for (const viewport of screens) {
           for (const track of await tracks.all())
             expect((await box(track)).width, "Q13 track").toBeLessThanOrEqual(320);
           expect(await box(page.locator(".progress svg"))).toMatchObject({ width: 88, height: 88 });
-          const pathBox = await box(page.locator(".path"));
-          expect(pathBox.width, "Q13 path").toBeLessThanOrEqual(480);
-          const body = await box(page.locator(".tui-pane-body:has(> .path)"));
-          expect(pathBox.x + pathBox.width / 2).toBeCloseTo(body.x + body.width / 2, 1);
-          for (const connector of await page.locator(".path i").all()) {
-            const { width } = await box(connector);
-            expect(width).toBeGreaterThanOrEqual(24);
-            expect(width).toBeLessThanOrEqual(48);
-          }
+          await expect(page.locator('.path')).toHaveCount(0);
         }
       });
     }
@@ -283,7 +275,7 @@ for (const viewport of screens) {
           const list = dialog.locator(".instructions > ol");
           const indent = await list.evaluate((el) => parseFloat(getComputedStyle(el).paddingLeft));
           expect(indent).toBeGreaterThanOrEqual(24);
-          const items = await list.locator("li").all();
+          const items = await list.locator(":scope > li").all();
           expect(items.length).toBeGreaterThan(0);
           for (const item of items) expect((await box(item)).x).toBeGreaterThanOrEqual(body.x + 20);
         }
