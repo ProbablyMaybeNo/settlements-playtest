@@ -162,7 +162,7 @@ for (const width of [390, 1280]) {
     await expect(page.locator("dialog")).toHaveCount(0);
     await expect(page.locator(".overview .primary")).toHaveText(["> SETUP TEST BATTLE >"]);
     await expect(page.locator(".overview .outline-cta")).toHaveText([
-      "> OPEN BATTLE SETUP >",
+      "> PICK CREWS & PLAY >",
       "> LOG TEST FEEDBACK >",
     ]);
     await accessible(page);

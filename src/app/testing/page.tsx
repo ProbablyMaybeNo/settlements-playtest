@@ -230,7 +230,7 @@ export default function Testing() {
             2. Play a test battle <small>60–90 min</small>
           </h2>
           <Link className="outline-cta" href="/battle/setup">
-            &gt; OPEN BATTLE SETUP &gt;
+            &gt; PICK CREWS &amp; PLAY &gt;
           </Link>
           <div>
             <button type="button" className="guide-link" onClick={start}>

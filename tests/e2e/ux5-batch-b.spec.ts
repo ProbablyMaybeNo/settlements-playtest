@@ -10,10 +10,33 @@ test.describe("UX 5/5 Batch B — Testing hub, navigation, orientation strips & 
 
     const step2Link = page.locator(".overview a.outline-cta");
     await expect(step2Link).toHaveAttribute("href", "/battle/setup");
+    await expect(step2Link).toHaveText("> PICK CREWS & PLAY >");
+    await expect(page.locator(".overview .primary")).toHaveText("> SETUP TEST BATTLE >");
 
     await page.getByRole("button", { name: "[→ how a round works]" }).click();
     await expect(page.getByRole("dialog")).toHaveAccessibleName("HOW A ROUND WORKS");
     await page.keyboard.press("Escape");
+  });
+
+  test("F-02: testing hub CTAs do not share the word setup", async ({ page }) => {
+    for (const [width, height] of [[1280, 800], [390, 844], [320, 700]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/testing");
+      const overview = page.locator(".overview");
+      await expect(overview.locator(".primary, .outline-cta")).toHaveText([
+        "> SETUP TEST BATTLE >",
+        "> PICK CREWS & PLAY >",
+        "> LOG TEST FEEDBACK >",
+      ]);
+      const labels = await page.locator(".testing .primary:visible, .testing .outline-cta:visible, .testing .primary-cta:visible").allInnerTexts();
+      expect(labels.filter((label) => /\bsetup\b/i.test(label))).toEqual(["> SETUP TEST BATTLE >"]);
+      for (const cta of await overview.locator(".primary, .outline-cta").all()) {
+        await expect(cta).toBeVisible();
+        expect(await cta.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+      }
+    }
+    await page.getByRole("link", { name: "> PICK CREWS & PLAY >", exact: true }).click();
+    await expect(page).toHaveURL(/\/battle\/setup$/);
   });
 
   test("F-08 & F-10: phone orientation strips visible by default, single line at 390 and 320, toggle keeps focus", async ({ page }) => {
