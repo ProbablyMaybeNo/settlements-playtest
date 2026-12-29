@@ -419,7 +419,7 @@ function LiveRoster({ crew, onNew }: { crew: Crew; onNew: (id: string) => void }
                     }}
                   >
                     <span aria-hidden="true">{index === i ? "▸" : ""}</span>
-                    {f.id} {f.name}
+                    <span className={styles.fighterId}>{f.id} </span>{f.name}
                   </button>
                 </td>
                 <td>

@@ -263,3 +263,176 @@ test("N-04: roster crew picker shows the full label clear of the dropdown arrow"
     }
   }
 });
+
+test("R2: tracker header and crew switch labels stay on one line at 320", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await journey(page);
+  const scores = page.locator(".battle .scores .tui-meter > :first-child");
+  await expect(scores).toHaveCount(2);
+  expect(
+    (await scores.allInnerTexts()).map((x) => x.trim().toUpperCase()),
+  ).toEqual(["RED", "BLUE"]);
+  await expect(page.locator(".side-switch button")).toHaveCount(2);
+  expect(
+    (await page.locator(".side-switch .side-switch-short").allInnerTexts()).map(
+      (x) => x.trim().toUpperCase(),
+    ),
+  ).toEqual(["RED (6)", "BLUE (6)"]);
+
+  const labels = page.locator(
+    ".battle .scores .tui-meter > :first-child, .battle .scores .tui-meter > .tui-num, .side-switch button",
+  );
+  for (const label of await labels.all()) {
+    await expect(label).toBeVisible();
+    const m = await label.evaluate((el) => {
+      const rects: DOMRect[] = [];
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const n = walker.currentNode;
+        if (!n.textContent?.trim() || !n.parentElement?.checkVisibility())
+          continue;
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        rects.push(...[...range.getClientRects()].filter((r) => r.width > 0));
+      }
+      const box = (el.closest(".scores .group") ?? el).getBoundingClientRect();
+      const centers = rects.map((r) => (r.top + r.bottom) / 2);
+      return {
+        text: (el as HTMLElement).innerText,
+        count: rects.length,
+        spread: Math.max(...centers) - Math.min(...centers),
+        left: Math.min(...rects.map((r) => r.left)),
+        right: Math.max(...rects.map((r) => r.right)),
+        boxLeft: box.left,
+        boxRight: box.right,
+      };
+    });
+    expect(m.count, m.text).toBeGreaterThan(0);
+    expect(m.spread, m.text).toBeLessThan(4);
+    expect(m.left, m.text).toBeGreaterThanOrEqual(Math.max(0, m.boxLeft) - 0.5);
+    expect(m.right, m.text).toBeLessThanOrEqual(
+      Math.min(320, m.boxRight) + 0.5,
+    );
+  }
+
+  const overlaps = await page
+    .locator(".battle .scores .group")
+    .evaluateAll((groups) =>
+      groups.map((group) => {
+        const items = [...group.children]
+          .filter((e) => e.checkVisibility())
+          .map((e) => e.getBoundingClientRect());
+        const meter = group.querySelector(".tui-meter")!;
+        const parts = [...meter.children]
+          .filter((e) => e.checkVisibility())
+          .map((e) => e.getBoundingClientRect());
+        return (
+          items.some((r, i, a) => i > 0 && r.left < a[i - 1].right - 0.5) ||
+          parts.some((r, i, a) => i > 0 && r.left < a[i - 1].right - 0.5)
+        );
+      }),
+    );
+  expect(overlaps).toEqual([false, false]);
+
+  const redTab = (await page
+    .locator('.side-switch button[data-crew="red"]')
+    .boundingBox())!;
+  const blueTab = (await page
+    .locator('.side-switch button[data-crew="blue"]')
+    .boundingBox())!;
+  expect(Math.abs(redTab.y - blueTab.y)).toBeLessThan(1);
+  expect(redTab.height).toBe(blueTab.height);
+  await page.locator('.side-switch button[data-crew="blue"]').click();
+  await expect(page.locator('.crew[data-crew="blue"]')).toBeVisible();
+  await expect(
+    page.locator('.side-switch button[data-crew="blue"]'),
+  ).toHaveAttribute("aria-pressed", "true");
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    ),
+  ).toBeLessThanOrEqual(0);
+});
+
+test("R2: roster columns are at least 8px apart at 320", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/roster");
+  await ready(page);
+  const picker = page.getByRole("combobox", { name: "Select crew" });
+  for (const index of [0, 1]) {
+    await picker.selectOption({ index });
+    const table = page.locator("table[aria-label$=' crew']");
+    await expect(table.locator("tbody tr")).toHaveCount(6);
+    await expect(table.locator("thead th").first()).toHaveText("fighter");
+    const data = await table.evaluate((el: HTMLTableElement) => {
+      const outer = el.getBoundingClientRect();
+      return {
+        outer: { left: outer.left, right: outer.right },
+        rows: [...el.rows].map((row) =>
+          [...row.cells]
+            .filter((c) => c.checkVisibility())
+            .map((c) => {
+              const rects: DOMRect[] = [];
+              const walker = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
+              while (walker.nextNode()) {
+                const n = walker.currentNode;
+                if (
+                  !n.textContent?.trim() ||
+                  !n.parentElement?.checkVisibility()
+                )
+                  continue;
+                const range = document.createRange();
+                range.selectNodeContents(n);
+                rects.push(
+                  ...[...range.getClientRects()].filter((r) => r.width > 0),
+                );
+              }
+              return {
+                text: (c as HTMLElement).innerText.trim(),
+                clipped: c.scrollWidth > c.clientWidth + 1,
+                left: Math.min(...rects.map((r) => r.left)),
+                right: Math.max(...rects.map((r) => r.right)),
+              };
+            }),
+        ),
+      };
+    });
+    for (const row of data.rows) {
+      expect(row).toHaveLength(5);
+      for (const [i, cell] of row.entries()) {
+        expect(cell.text.length).toBeGreaterThan(0);
+        const label = row.map((c) => c.text).join(" | ");
+        expect(cell.clipped, "truncated text: " + label).toBe(false);
+        expect(cell.left, label).toBeGreaterThanOrEqual(data.outer.left);
+        expect(cell.right, label).toBeLessThanOrEqual(data.outer.right);
+        if (i > 0) {
+          const previous = row[i - 1];
+          // The last header renders a visual "/arm" suffix with a CSS pseudo-element.
+          expect(cell.left - previous.right, label).toBeGreaterThanOrEqual(8);
+        }
+      }
+    }
+    await expect(table.locator("thead th").first()).toBeVisible();
+    expect(
+      (
+        await table
+          .locator("tbody tr")
+          .first()
+          .locator("td")
+          .first()
+          .innerText()
+      ).trim(),
+    ).not.toMatch(/[RB]\d+ /);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/roster");
+  await ready(page);
+  await expect(
+    page.locator("table tbody tr").first().locator("td").first(),
+  ).toContainText(/B1\s+SOL/);
+});

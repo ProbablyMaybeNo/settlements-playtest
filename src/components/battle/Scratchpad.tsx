@@ -596,7 +596,7 @@ export function Scratchpad() {
           {crews.map((crew) => (
             <div key={crew} className="group" data-crew={crew} role="group" aria-label={crew + " score"}>
               <TuiMeter
-                label={crew.toUpperCase() + " VP"}
+                label={<>{crew.toUpperCase()}<span className="score-vp"> VP</span></>}
                 value={vp[crew]}
                 max={15}
                 tone={crew === "red" ? "coral" : "steel"}
@@ -654,7 +654,12 @@ export function Scratchpad() {
               aria-pressed={current === side}
               onClick={() => setCurrent(side)}
             >
-              {side.toUpperCase()} · {teams[side].name} ({teams[side].fighters.length})
+              <span className="side-switch-full">
+                {side.toUpperCase()} · {teams[side].name} ({teams[side].fighters.length})
+              </span>
+              <span className="side-switch-short">
+                {side.toUpperCase()} ({teams[side].fighters.length})
+              </span>
             </button>
           ))}
         </div>

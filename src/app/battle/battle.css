@@ -538,3 +538,13 @@
   .battle .battle-over,
   .battle .battle-over button { letter-spacing: -0.05em; }
 }
+
+/* R2: single-line score labels and crew switch on the narrowest phones. */
+.battle .side-switch-short { display: none; }
+@media screen and (max-width: 359px) {
+  .battle .scores .score-vp { display: none; }
+  .battle .scores .tui-meter > :first-child { white-space: nowrap; }
+  .battle .side-switch-full { display: none; }
+  .battle .side-switch-short { display: inline; }
+  .battle .side-switch button { white-space: nowrap; justify-content: center; }
+}
