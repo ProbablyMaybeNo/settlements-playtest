@@ -384,6 +384,7 @@ function LiveRoster({ crew, onNew }: { crew: Crew; onNew: (id: string) => void }
           <div className="tui-num">
             {team.length} fighters · {crewCost(crew)}cr · {team.reduce((sum, f) => sum + f.stats.ORD, 0)}{" "}
             orders
+            <span className={styles.mobileHint}> · tap a fighter for full stats</span>
           </div>
         }
       >
@@ -396,7 +397,10 @@ function LiveRoster({ crew, onNew }: { crew: Crew; onNew: (id: string) => void }
               <th>role</th>
               <th title="Cost in Credits">pts</th>
               {columns.map((key) => (
-                <th key={key}>{key.toLowerCase()}</th>
+                <th key={key}>
+                  {key.toLowerCase()}
+                  {key === "WND" && <span className={styles.mobileArmour}>/arm</span>}
+                </th>
               ))}
               <th>loadout</th>
             </tr>
@@ -435,15 +439,15 @@ function LiveRoster({ crew, onNew }: { crew: Crew; onNew: (id: string) => void }
                   <span>
                     {f.role} · {gradeName(f.grade)}
                   </span>
-                  <span>
-                    {shortRole[f.role]} {gradeName(f.grade).slice(0, 3)}
+                  <span title={f.role + " · " + gradeName(f.grade)}>
+                    {f.role}
                   </span>
                 </td>
                 <td>{f.cost}cr</td>
                 {columns.map((key) => (
                   <td key={key}>
                     {display(key, f.stats[key])}
-                    {key === "WND" && <span className={styles.mobileArmour}> A{f.stats.ARM}</span>}
+                    {key === "WND" && <span className={styles.mobileArmour}>/{f.stats.ARM}</span>}
                   </td>
                 ))}
                 <td title={loadout(f)}>{loadout(f)}</td>

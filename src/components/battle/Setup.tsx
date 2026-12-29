@@ -60,7 +60,7 @@ function useCrewSelection() {
         const { spent, warnings } = summaries[selected];
         return (
           <div key={i} data-crew={i ? "blue" : "red"}>
-            <label htmlFor={"side" + i}>Crew {i ? "B" : "A"}</label>
+            <label htmlFor={"side" + i}>{i ? "Blue" : "Red"} crew</label>
             <span className="crew-summary">
               {options[selected].fighters.length} fighters · {spent}/{options[selected].creditLimit}cr{" "}
               {warnings.length > 0 && <strong>⚠ {warnings.length}</strong>}
@@ -78,9 +78,8 @@ function useCrewSelection() {
                 return (
                   <option key={c.id} value={c.id}>
                     {c.name}
-                    {j < 2 ? " (default)" : ""} · {c.fighters.length} fighters · {spent}/{c.creditLimit}{" "}
-                    cr
-                    {warnings.length ? " · ⚠ " + warnings.length : ""}
+                    {j < 2 ? " (default)" : ""} · {spent}cr
+                    {warnings.length ? " ⚠" + warnings.length : ""}
                   </option>
                 );
               })}
@@ -89,7 +88,7 @@ function useCrewSelection() {
           </div>
         );
       })}
-      <p>Mirror matches allowed · Side A and B track separately.</p>
+      <p>Mirror matches allowed · Red and Blue track separately.</p>
       {confirm ? (
         <div className="confirm">
           Replace active Round {game.round} battle?{" "}

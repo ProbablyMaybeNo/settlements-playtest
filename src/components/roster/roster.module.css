@@ -175,3 +175,11 @@
  .customGrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(75mm,auto)}
  .customGrid article {break-inside:avoid}
 }
+
+/* UX 5/5 Batch C: F-06 mobile roster labels & tap hint */
+.mobileHint { display: none; }
+@media screen and (max-width: 767px) {
+  .mobileHint { display: inline; color: var(--st-text-muted); }
+  .roster .table tr > :is(td, th):nth-child(2) { width: 9ch; }
+  .roster .table tr > :is(td, th):nth-child(10) { width: 8ch; padding-right: 12px; }
+}
