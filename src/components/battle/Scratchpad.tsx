@@ -462,7 +462,23 @@ export function Scratchpad() {
   let wideResult: ReactNode;
   let narrowResult: ReactNode;
   if (redOut && blueOut) {
-    wideResult = narrowResult = "DRAW (BOTH WIPED)";
+    const winner = vp.red > vp.blue ? "red" : vp.blue > vp.red ? "blue" : null;
+    if (winner) {
+      wideResult = (
+        <>
+          <span data-crew={winner}>{winner.toUpperCase()} WINS</span>
+          {" · BOTH WIPED, MORE VP"}
+        </>
+      );
+      narrowResult = (
+        <>
+          <span data-crew={winner}>{winner.toUpperCase()} WINS</span> (BOTH WIPED, VP)
+        </>
+      );
+    } else {
+      wideResult = "DRAW · BOTH WIPED, VP TIED";
+      narrowResult = "DRAW (BOTH WIPED, VP TIE)";
+    }
   } else if (redOut || blueOut) {
     const winner = redOut ? "blue" : "red";
     const loser = redOut ? "red" : "blue";
@@ -622,9 +638,9 @@ export function Scratchpad() {
           ))}
         </div>
         {battleOver && (
-          <div className="battle-over" role="status">
+          <div className={redOut && blueOut ? "battle-over battle-over-both" : "battle-over"} role="status">
             <span>
-              BATTLE OVER ·{" "}
+              <span className="battle-over-prefix">BATTLE OVER ·{" "}</span>
               <span className="battle-over-wide">{wideResult}</span>
               <span className="battle-over-narrow">{narrowResult}</span>
               {" "}·

@@ -548,3 +548,7 @@
   .battle .side-switch-short { display: inline; }
   .battle .side-switch button { white-space: nowrap; justify-content: center; }
 }
+/* R3: the both-wiped phone result keeps the winner and reason, which cannot fit beside the prefix. */
+@media screen and (max-width: 459px) {
+  .battle .battle-over-both .battle-over-prefix { display: none; }
+}

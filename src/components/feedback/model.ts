@@ -77,9 +77,9 @@ export function newDraft(): Draft {
     const redOut = !!game && crewEliminated(game as Game, "red");
     const blueOut = !!game && crewEliminated(game as Game, "blue");
     if (redOut && blueOut) {
-      // Provisional: the rules data does not state a result when both crews are wiped out.
-      result = "DRAW";
-      ending = "RED and BLUE wiped out";
+      // Ross's ruling, 2026-12-29: if both crews are wiped out, more VP wins; equal VP is a draw.
+      result = red > blue ? "RED" : blue > red ? "BLUE" : "DRAW";
+      ending = "RED and BLUE wiped out; " + (result === "DRAW" ? "VP tied" : "more VP wins");
     } else if (redOut) {
       result = "BLUE";
       ending = "RED wiped out";

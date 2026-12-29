@@ -59,14 +59,29 @@ it("F-21-1 / F-21-2: OK and PINNED fighters keep a crew active; otherwise VP dec
   }
 });
 
-it("F-21-2 / N-02: prefills a draw when both crews are eliminated", () => {
+function saveBothWiped(red: number, blue: number) {
   const game = initialGame();
-  game.vp = { red: 3, blue: 1 };
+  game.vp = { red, blue };
   for (const f of Object.values(game.fighters)) {
     f.casualty = "DOWN";
     f.downRound = 1;
   }
+  expect(crewEliminated(game, "red")).toBe(true);
+  expect(crewEliminated(game, "blue")).toBe(true);
   save(game);
+}
+
+it.each([
+  ["RED", 3, 1],
+  ["BLUE", 1, 3],
+] as const)("F-21-2 / N-02: prefills %s as the VP winner when both crews are eliminated", (winner, red, blue) => {
+  saveBothWiped(red, blue);
+  expect(newDraft().answers.result).toBe(winner);
+  expect(newDraft().answers.ending).toBe("RED and BLUE wiped out; more VP wins");
+});
+
+it.each([0, 2])("F-21-2 / N-02: prefills a draw when both crews are eliminated with tied VP (%i)", (vp) => {
+  saveBothWiped(vp, vp);
   expect(newDraft().answers.result).toBe("DRAW");
-  expect(newDraft().answers.ending).toBe("RED and BLUE wiped out");
+  expect(newDraft().answers.ending).toBe("RED and BLUE wiped out; VP tied");
 });

@@ -129,9 +129,15 @@ const cases = [
   { name: "blue wiped", out: ["blue"], vp: [1, 3], result: "RED", ending: "BLUE wiped out",
     wide: "BATTLE OVER · RED WINS · BLUE WIPED OUT · [log result]",
     narrow: "BATTLE OVER · RED WINS (WIPE) · [log]" },
-  { name: "both wiped", out: ["red", "blue"], vp: [3, 1], result: "DRAW", ending: "RED and BLUE wiped out",
-    wide: "BATTLE OVER · DRAW (BOTH WIPED) · [log result]",
-    narrow: "BATTLE OVER · DRAW (BOTH WIPED) · [log]" },
+  { name: "both wiped, red more VP", out: ["red", "blue"], vp: [3, 1], result: "RED", ending: "RED and BLUE wiped out; more VP wins",
+    wide: "BATTLE OVER · RED WINS · BOTH WIPED, MORE VP · [log result]",
+    narrow: "RED WINS (BOTH WIPED, VP) · [log]" },
+  { name: "both wiped, blue more VP", out: ["red", "blue"], vp: [1, 3], result: "BLUE", ending: "RED and BLUE wiped out; more VP wins",
+    wide: "BATTLE OVER · BLUE WINS · BOTH WIPED, MORE VP · [log result]",
+    narrow: "BLUE WINS (BOTH WIPED, VP) · [log]" },
+  { name: "both wiped, tied VP", out: ["red", "blue"], vp: [2, 2], result: "DRAW", ending: "RED and BLUE wiped out; VP tied",
+    wide: "BATTLE OVER · DRAW · BOTH WIPED, VP TIED · [log result]",
+    narrow: "DRAW (BOTH WIPED, VP TIE) · [log]" },
   { name: "red VP win", out: [], vp: [3, 1], result: "RED", ending: "",
     wide: "BATTLE OVER · RED WINS 03–01 · [log result]",
     narrow: "BATTLE OVER · RED WINS 03–01 · [log]" },
@@ -172,10 +178,15 @@ test("N-02: end line names the winner and report prefills the wipe-out", async (
     await expect(banner).toBeVisible();
     await ready(page);
 
-    for (const width of [1280, 768, 767, 391, 390, 332, 331, 320]) {
+    for (const width of [1280, 768, 767, 460, 459, 391, 390, 332, 331, 320]) {
       await page.setViewportSize({ width, height: width === 320 ? 700 : 844 });
       const label = c.name + " at " + width;
-      expect((await banner.innerText()).replace(/\s+/g, " ").trim(), label).toBe(width < 768 ? c.narrow : c.wide);
+      const expected = width >= 768
+        ? c.wide
+        : width >= 460 && c.out.length === 2
+          ? "BATTLE OVER · " + c.narrow
+          : c.narrow;
+      expect((await banner.innerText()).replace(/\s+/g, " ").trim(), label).toBe(expected);
       const layout = await banner.evaluate((e) => {
         const pane = e.closest(".tui-pane-body")!;
         const outer = e.closest(".tui-pane")!.getBoundingClientRect();
@@ -436,3 +447,53 @@ test("R2: roster columns are at least 8px apart at 320", async ({ page }) => {
     page.locator("table tbody tr").first().locator("td").first(),
   ).toContainText(/B1\s+SOL/);
 });
+
+for (const c of cases.filter((c) => c.name === "both wiped, blue more VP" || c.name === "both wiped, tied VP")) {
+  test("N-02: " + c.name + " shows the VP-based result and prefills the report", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/battle/setup");
+    await ready(page);
+    await page.getByRole("button", { name: /start battle with selected crews/ }).click();
+    await expect(page).toHaveURL(/\/battle\/scratchpad/);
+    await expect(page.locator(".pad")).toBeVisible();
+    await page.evaluate((c) => {
+      const key = "settlements.scratchpad.v1";
+      const game = JSON.parse(localStorage.getItem(key)!);
+      for (const side of ["red", "blue"]) {
+        for (const { id } of game.crews[side].fighters) {
+          game.fighters[id].casualty = "DOWN";
+          game.fighters[id].downRound = 2;
+        }
+      }
+      game.vp = { red: c.vp[0], blue: c.vp[1] };
+      game.round = 2;
+      game.phase = "INITIATIVE";
+      localStorage.setItem(key, JSON.stringify(game));
+    }, c);
+    await page.reload();
+    await ready(page);
+    const banner = page.locator(".battle-over");
+    for (const [width, height] of [[1280, 800], [390, 844], [320, 700]] as const) {
+      await page.setViewportSize({ width, height });
+      await expect(banner).toBeVisible();
+      const visible = banner.locator("> span > " + (width >= 768 ? ".battle-over-wide" : ".battle-over-narrow"));
+      await expect(visible).toBeVisible();
+      await expect.poll(async () => (await banner.innerText()).replace(/\s+/g, " ").trim())
+        .toBe(width >= 768 ? c.wide : c.narrow);
+      const fits = await banner.evaluate((e) => {
+        const result = e.children[0].getBoundingClientRect();
+        const button = e.children[1].getBoundingClientRect();
+        const outer = e.getBoundingClientRect();
+        return result.right <= button.left + 0.5 && button.right <= outer.right + 0.5
+          && Math.abs((result.top + result.bottom) / 2 - (button.top + button.bottom) / 2) < 8;
+      });
+      expect(fits, c.name + " at " + width).toBe(true);
+      await banner.getByRole("button", { name: "[log result]", exact: true }).click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog.getByLabel("Result and how it ended")).toHaveValue(c.result);
+      await expect(dialog.getByLabel("Any withdrawal or wipe-out?")).toHaveValue(c.ending);
+      await dialog.getByRole("button", { name: "[esc] close" }).click();
+      await expect(dialog).toHaveCount(0);
+    }
+  });
+}
