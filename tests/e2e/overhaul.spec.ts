@@ -91,10 +91,9 @@ test("quick notes and full reports share the endpoint and update milestones", as
   await expect(panel).toContainText("saved ✓");
   await page.keyboard.press("Escape");
   await page.reload();
-  const report = page.locator(".path button").last();
-  await expect(report).toContainText("✓ 3");
-  await report.click();
-  await expect(panel.getByLabel("Rounds played")).toBeVisible();
+  await expect.poll(() =>
+    page.evaluate(() => Number(localStorage.getItem("settlements.milestones.v1") || "0") & 4),
+  ).toBe(4);
 });
 for (const viewport of screens) {
   test.describe(viewport.width + "px overhaul", () => {

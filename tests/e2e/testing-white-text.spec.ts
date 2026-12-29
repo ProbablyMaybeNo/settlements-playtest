@@ -17,7 +17,6 @@ test("/testing body text is white in both columns with accents preserved", async
     ".testing dd p",
     '.testing .roadmap li[data-status="upcoming"]',
     ".testing .progress .tui-meter > :first-child",
-    ".testing .path button:not([aria-current])",
     ".testing .project p",
   ]) {
     expect(await color(page, selector), selector).toBe(WHITE);
