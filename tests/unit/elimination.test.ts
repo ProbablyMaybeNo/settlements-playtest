@@ -59,7 +59,7 @@ it("F-21-1 / F-21-2: OK and PINNED fighters keep a crew active; otherwise VP dec
   }
 });
 
-it("F-21-2: leaves the result unset when both crews are eliminated", () => {
+it("F-21-2 / N-02: prefills a draw when both crews are eliminated", () => {
   const game = initialGame();
   game.vp = { red: 3, blue: 1 };
   for (const f of Object.values(game.fighters)) {
@@ -67,5 +67,6 @@ it("F-21-2: leaves the result unset when both crews are eliminated", () => {
     f.downRound = 1;
   }
   save(game);
-  expect(newDraft().answers.result).toBeUndefined();
+  expect(newDraft().answers.result).toBe("DRAW");
+  expect(newDraft().answers.ending).toBe("RED and BLUE wiped out");
 });

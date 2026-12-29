@@ -68,6 +68,7 @@ export type Rule = { id: string; name: string };
 export function newDraft(): Draft {
   let round = 0;
   let result = "";
+  let ending = "";
   try {
     const game = JSON.parse(localStorage.getItem("settlements.scratchpad.v1") ?? "null");
     if (Number.isInteger(game?.round) && game.round >= 0 && game.round <= 6) round = game.round;
@@ -76,12 +77,15 @@ export function newDraft(): Draft {
     const redOut = !!game && crewEliminated(game as Game, "red");
     const blueOut = !!game && crewEliminated(game as Game, "blue");
     if (redOut && blueOut) {
-      // Neither crew wins; let the playtester choose the result.
-      result = "";
+      // Provisional: the rules data does not state a result when both crews are wiped out.
+      result = "DRAW";
+      ending = "RED and BLUE wiped out";
     } else if (redOut) {
       result = "BLUE";
+      ending = "RED wiped out";
     } else if (blueOut) {
       result = "RED";
+      ending = "BLUE wiped out";
     } else if (Number.isInteger(red) && Number.isInteger(blue) && (round === 6 || red > 0 || blue > 0)) {
       result = red > blue ? "RED" : blue > red ? "BLUE" : "DRAW";
     }
@@ -90,7 +94,7 @@ export function newDraft(): Draft {
   }
   return {
     id: crypto.getRandomValues(new Uint32Array(4)).join("-"),
-    answers: { category: categories[0], rounds: String(round), ...(result ? { result } : {}) },
+    answers: { category: categories[0], rounds: String(round), ...(result ? { result } : {}), ...(ending ? { ending } : {}) },
   };
 }
 

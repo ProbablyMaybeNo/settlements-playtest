@@ -91,9 +91,9 @@ function chip(entry: GlossaryEntry, key: number) {
   return <InspectChip key={key} entry={entry} />;
 }
 
-export function RichRuleText({ html, owner }: { html: string; owner?: string }) {
+export function RichRuleText({ html, owner, underPageTitle = false }: { html: string; owner?: string; underPageTitle?: boolean }) {
   const { suffix } = useContext(Inspect)!;
-  return <div className={styles.prose}>{annotateHtml(html, chip, owner, suffix)}</div>;
+  return <div className={styles.prose}>{annotateHtml(html, chip, owner, suffix, underPageTitle)}</div>;
 }
 
 export function InspectFlag({ card }: { card: Card }) {

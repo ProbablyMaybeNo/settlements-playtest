@@ -54,7 +54,7 @@ function useCrewSelection() {
   }
   const section = (
     <section className="crew-select" data-print="hide">
-      <h3>Select crews for battle</h3>
+      <h2>Select crews for battle</h2>
       {ids.map((id, i) => {
         const selected = options.findIndex((c) => c.id === id);
         const { spent, warnings } = summaries[selected];

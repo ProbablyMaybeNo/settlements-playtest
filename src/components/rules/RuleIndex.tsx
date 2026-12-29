@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Fragment, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Learn, RuleTabs } from "./Learn";
 import { useGuide } from "../terminal/useGuide";
 import meta from "@/data/generated/meta.json";
@@ -18,6 +18,12 @@ type Scope = (typeof types)[number];
 
 function groupName(card: Card) {
   return card.kind === "rule" ? (card.bookSection ?? card.category) : card.category;
+}
+
+function subscribeSmallScreen(update: () => void) {
+  const media = matchMedia("(max-width: 767px)");
+  media.addEventListener("change", update);
+  return () => media.removeEventListener("change", update);
 }
 
 const modeKey = "settlements.rules.mode";
@@ -209,10 +215,15 @@ function Browse({ choose }: { choose: (learn: boolean) => void }) {
   });
 
   const detail = !!card && (!!direct || reader);
+  const smallScreen = useSyncExternalStore(
+    subscribeSmallScreen,
+    () => matchMedia("(max-width: 767px)").matches,
+    () => false,
+  );
   return (
     <div className={styles.split} data-detail={detail}>
       <TuiPane
-        page
+        page={!(detail && smallScreen)}
         title="rules"
         number="³"
         focused={!reader}
