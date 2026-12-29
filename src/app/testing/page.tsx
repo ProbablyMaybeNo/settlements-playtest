@@ -1,12 +1,12 @@
 "use client";
-import { useContext, useEffect, useState, Fragment } from "react";
+import { useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { SetupGuide } from "@/components/guide/SetupGuide";
 import { Dialog } from "@/components/terminal/Dialog";
 import { TuiPane } from "@/components/terminal/TuiPane";
 import { TuiMeter } from "@/components/terminal/TuiMeter";
 import { OpenFeedback, usePaneCommands } from "@/components/shell/commands";
-import { complete, useMilestones } from "@/lib/milestones";
+import { complete } from "@/lib/milestones";
 import { steps, equipment, fallback, type EquipmentText } from "@/data/testing";
 import meta from "@/data/generated/meta.json";
 import { changelog } from "@/data/changelog";
@@ -17,10 +17,18 @@ const stageStatus = { done: "● DONE", current: "◉ CURRENT", upcoming: "○ U
 
 function Guide({ close, setup }: { close: () => void; setup: () => void }) {
   const [index, go] = useState(0);
+  const [desktop, setDesktop] = useState(true);
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 768px)");
+    const sync = () => setDesktop(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
   const step = steps[index];
   const last = index === steps.length - 1;
   return (
-    <Dialog title="START TEST BATTLE" className="guide" onDismiss={close}>
+    <Dialog title="HOW A ROUND WORKS" className="guide" onDismiss={close}>
       <button className="setup-link" onClick={setup}>[← need table setup? open Setup Guide]</button>
       <div className="stepper">
         {["Round", "Rolls", "Endgame"].map((title, i) => (
@@ -32,20 +40,24 @@ function Guide({ close, setup }: { close: () => void; setup: () => void }) {
       <div key={index} className="instructions" tabIndex={0}>
         <h3 aria-live="polite">{step.title}</h3>
         <ol>
-          {step.items.map(([text, ...sub]) => {
+          {step.items.map(([text, ...sub], itemIdx) => {
             const colon = text.indexOf(":") + 1;
             const List = index === 1 ? "ol" : "ul";
             return (
               <li key={text}>
-                <b>{text.slice(0, colon)}</b>
-                {text.slice(colon)}
-                {sub.length > 0 && (
-                  <List>
-                    {sub.map((line) => (
-                      <li key={line}>{line}</li>
-                    ))}
-                  </List>
-                )}
+                <details className="guide-item" open={desktop || itemIdx === 0}>
+                  <summary>
+                    <b>{text.slice(0, colon)}</b>
+                  </summary>
+                  <span>{text.slice(colon)}</span>
+                  {sub.length > 0 && (
+                    <List>
+                      {sub.map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </List>
+                  )}
+                </details>
               </li>
             );
           })}
@@ -181,7 +193,6 @@ export default function Testing() {
   const [guide, setGuide] = useState<"start" | "setup" | null>(null);
   const setup = () => setGuide("setup");
   const close = () => setGuide(null);
-  const done = useMilestones();
   const report = useContext(OpenFeedback);
   function start() {
     complete(1);
@@ -210,7 +221,7 @@ export default function Testing() {
           <h2>
             1. Learn the basics <small>5 min</small>
           </h2>
-          <button className="primary" onClick={setup}>
+          <button className="primary primary-cta" onClick={setup}>
             &gt; SETUP TEST BATTLE &gt;
           </button>
           <Link href="/rules?mode=learn">[→ full single-column guide]</Link>
@@ -218,17 +229,19 @@ export default function Testing() {
           <h2>
             2. Play a test battle <small>60–90 min</small>
           </h2>
-          <button className="primary" onClick={start}>
-            &gt; START TEST BATTLE &gt;
-          </button>
+          <Link className="outline-cta" href="/battle/setup">
+            &gt; OPEN BATTLE SETUP &gt;
+          </Link>
           <div>
-            <Link href="/battle/setup">[→ open battle setup]</Link>{" "}
+            <button type="button" className="guide-link" onClick={start}>
+              [→ how a round works]
+            </button>{" "}
             <Link href="/battle/scratchpad">[→ tracker]</Link>
           </div>
           <h2>
             3. Record your test <small>2 min</small>
           </h2>
-          <button className="primary" onClick={() => report(true)}>
+          <button className="outline-cta" onClick={() => report(true)}>
             &gt; LOG TEST FEEDBACK &gt;
           </button>
         </TuiPane>
@@ -268,38 +281,6 @@ export default function Testing() {
           </ol>
         </TuiPane>
         <Progress />
-        <TuiPane title="Your Playtest Path">
-          <div className="path">
-            {["Prep & Rules", "Play Battle", "Send Report"].map((label, i) => {
-              const active = done.indexOf(false) === i;
-              return (
-                <Fragment key={label}>
-                  {i > 0 && <i data-done={done[i - 1]} />}
-                  <button
-                    data-done={done[i]}
-                    aria-current={active ? "step" : undefined}
-                    aria-pressed={i === 1 ? done[i] : undefined}
-                    onClick={[start, () => complete(2, !done[1]), () => report()][i]}
-                  >
-                    <b>
-                      [{done[i] ? "✓" : active ? "▸" : "◌"} {i + 1}]
-                    </b>
-                    {label}
-                    <small>{done[i] ? "done" : active ? "in progress" : "next"}</small>
-                  </button>
-                </Fragment>
-              );
-            })}
-          </div>
-          <button
-            className="played"
-            role="checkbox"
-            aria-checked={done[1]}
-            onClick={() => complete(2, !done[1])}
-          >
-            [{done[1] ? "x" : " "}] played
-          </button>
-        </TuiPane>
         <Log />
       </div>
       {guide === "start" && <Guide close={close} setup={setup} />}

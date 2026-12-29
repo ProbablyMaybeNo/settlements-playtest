@@ -99,20 +99,18 @@ for (const viewport of screens) {
         await page.goto(url);
         const button = page.locator(".tui-pane-top .guide-toggle");
         const strip = page.locator(".orientation");
-        await expect(button).toHaveAttribute("aria-expanded", String(!mobile));
-        await expect(strip).toBeVisible({ visible: !mobile });
+        await expect(button).toHaveAttribute("aria-expanded", "true");
+        await expect(strip).toBeVisible();
         await expect(page.locator("dialog")).toHaveCount(0);
         if (mobile) expect((await box(button)).height).toBeGreaterThanOrEqual(44);
         await button.click();
-        await expect(button).toHaveAttribute("aria-expanded", String(mobile));
-        await expect(strip).toBeVisible({ visible: mobile });
-        if (!mobile) {
-          await page.reload();
-          await expect(button).toHaveText("[? guide]");
-          await expect(strip).toBeHidden();
-        }
+        await expect(button).toHaveAttribute("aria-expanded", "false");
+        await expect(strip).toBeHidden();
+        await page.reload();
+        await expect(button).toHaveText("[? guide]");
+        await expect(strip).toBeHidden();
         await button.click();
-        await expect(strip).toBeVisible({ visible: !mobile });
+        await expect(strip).toBeVisible();
       }
     });
 
@@ -124,7 +122,7 @@ for (const viewport of screens) {
       for (const mode of ["learn", "browse"]) {
         if (mode === "browse") await tabs.getByRole("tab", { name: mode }).click();
         await expect(tabs.getByRole("tab", { selected: true })).toContainText(mode);
-        for (const expanded of [!mobile, mobile]) {
+        for (const expanded of [true, false]) {
           await expect(guide).toHaveAttribute("aria-expanded", String(expanded));
           const strip = await box(tabs);
           const action = await box(guide);

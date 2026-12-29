@@ -1,0 +1,80 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("UX 5/5 Batch B — Testing hub, navigation, orientation strips & modals", () => {
+  test("F-02 & F-04: single primary CTA, renamed HOW A ROUND WORKS modal, step 2 routes to /battle/setup, no duplicate Playtest Path", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/testing");
+    await expect(page.locator(".overview .primary")).toHaveCount(1);
+    await expect(page.getByRole("region", { name: "Your Playtest Path" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /START TEST BATTLE/i })).toHaveCount(0);
+
+    const step2Link = page.locator(".overview a.outline-cta");
+    await expect(step2Link).toHaveAttribute("href", "/battle/setup");
+
+    await page.getByRole("button", { name: "[→ how a round works]" }).click();
+    await expect(page.getByRole("dialog")).toHaveAccessibleName("HOW A ROUND WORKS");
+    await page.keyboard.press("Escape");
+  });
+
+  test("F-08 & F-10: phone orientation strips visible by default, single line at 390 and 320, toggle keeps focus", async ({ page }) => {
+    for (const [width, height] of [[390, 844], [320, 700]] as const) {
+      await page.setViewportSize({ width, height });
+      for (const route of ["/rules", "/roster", "/battle/setup", "/battle/cheat-sheet"]) {
+        await page.goto(route);
+        await page.evaluate(() => document.fonts.ready);
+        const strip = page.locator(".orientation");
+        await expect(strip, `strip visible on ${route} at ${width}px`).toBeVisible();
+        const metrics = await strip.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          return {
+            height: r.height,
+            scrollWidth: el.scrollWidth,
+            clientWidth: el.clientWidth,
+            lineHeight: parseFloat(cs.lineHeight) || 20,
+          };
+        });
+        expect(metrics.height, `one line on ${route} at ${width}px`).toBeLessThanOrEqual(metrics.lineHeight + 12);
+        expect(metrics.scrollWidth, `no truncation on ${route} at ${width}px`).toBeLessThanOrEqual(metrics.clientWidth + 1);
+      }
+    }
+
+    // F-10: useGuide toggle keeps keyboard focus
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/rules");
+    const toggle = page.locator(".guide-toggle");
+    await toggle.focus();
+    await page.keyboard.press("Enter");
+    await expect(toggle).toBeFocused();
+    await expect(toggle).toHaveText("[? guide]");
+    await page.keyboard.press("Enter");
+    await expect(toggle).toBeFocused();
+    await expect(toggle).toHaveText("[hide guide]");
+  });
+
+  test("F-12: browser Back closes the setup modal and stays on /testing", async ({ page }) => {
+    await page.goto("/");
+    await page.goto("/testing");
+    await page.getByRole("button", { name: "> SETUP TEST BATTLE >" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page).toHaveURL(/\/testing$/);
+  });
+
+  test("I-01, I-06 & I-07: Notice explains Settlements, mobile HOW A ROUND WORKS collapses items, Learn keeps steps 02-06 collapsed", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("region", { name: "Notice" })).toContainText(/two-player tabletop skirmish game/i);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/testing");
+    await page.getByRole("button", { name: "[→ how a round works]" }).click();
+    const modal = page.getByRole("dialog");
+    await expect(modal.locator("details.guide-item[open]")).toHaveCount(1);
+    await page.keyboard.press("Escape");
+
+    await page.goto("/rules?mode=learn");
+    await expect(page.locator("main details[open]")).toHaveCount(1);
+    await expect(page.getByRole("button", { name: /expand all/i })).toBeVisible();
+  });
+});

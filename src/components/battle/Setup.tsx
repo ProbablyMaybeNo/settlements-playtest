@@ -186,7 +186,7 @@ export function Setup() {
   const state = useSyncExternalStore(setup.subscribe, setup.getSnapshot, setup.getServerSnapshot);
   const guide = useGuide(
     "setup",
-    "Set up Lights at the Gate on a 48″ × 48″ board. Check each step together, then open the tracker.",
+    "48″×48″ · check steps, then play.",
   );
   const steps = state.data;
   const progress = steps.filter(Boolean).length;

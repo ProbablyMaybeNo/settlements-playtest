@@ -422,3 +422,20 @@ html:has(dialog[open]) { overflow: hidden; }
   /* Also applies in compact tables, where row controls otherwise use 36px. */
   html body .tui-pane button[data-inspect-id] { min-height: 44px; min-width: 44px; }
 }
+
+@media screen and (max-width: 767px) {
+  .orientation {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+@media screen and (max-width: 389px) {
+  .orientation {
+    letter-spacing: -0.04em;
+  }
+  .guide-toggle {
+    letter-spacing: -0.07em;
+    padding-inline: 0;
+  }
+}

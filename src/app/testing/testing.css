@@ -303,7 +303,7 @@ dialog.guide {
     min-height: auto;
     grid-template-rows: min-content minmax(min-content, 1fr);
   }
-  .testing .project { grid-template-rows: auto auto auto minmax(0,1fr); }
+  .testing .project { grid-template-rows: auto auto minmax(0,1fr); }
 }
 @media screen and (max-width: 900px) {
   .progress .tui-meter { grid-template-columns: 1fr auto; height:auto; margin-bottom:6px; }
@@ -349,4 +349,58 @@ dialog.guide {
 .testing .project p,
 .testing .progress .tui-meter > :first-child {
   color: var(--st-text-bright);
+}
+
+/* UX 5/5 Batch B: F-04 single primary emphasis, F-02 outlined step 2/3, I-06 collapsible guide items */
+.testing .overview .primary-cta {
+  border-color: var(--st-accent-testing, #5af78e);
+  color: var(--st-accent-testing, #5af78e);
+}
+.testing .overview .outline-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 8px auto;
+  padding: 10px 14px;
+  border: 1px solid var(--st-border-control);
+  background: transparent;
+  color: var(--st-text-bright);
+  font-weight: bold;
+  letter-spacing: 0.04em;
+  min-height: var(--st-touch-min);
+}
+.testing .overview .outline-cta:hover {
+  border-color: var(--st-accent-steel);
+  color: var(--st-text-bright);
+}
+.testing .overview .guide-link {
+  color: var(--st-accent-steel);
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+}
+.testing .overview .guide-link:hover { color: var(--st-text-bright); }
+.instructions .guide-item summary {
+  cursor: pointer;
+  list-style: none;
+}
+.instructions .guide-item summary::-webkit-details-marker { display: none; }
+@media screen and (max-width: 767px) {
+  .testing .overview .guide-link { min-height: 44px; }
+  .instructions .guide-item summary {
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .instructions .guide-item summary::after {
+    content: "[+]";
+    color: var(--st-accent-steel);
+    margin-left: 1ch;
+    flex-shrink: 0;
+  }
+  .instructions .guide-item[open] summary::after {
+    content: "[-]";
+  }
 }

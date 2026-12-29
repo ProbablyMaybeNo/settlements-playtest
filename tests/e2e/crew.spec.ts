@@ -67,7 +67,7 @@ for (const viewport of screens) {
       page: p,
     }) => {
       await p.goto("/roster");
-      await expect(button(p, mobile ? "[? guide]" : "[hide guide]")).toBeVisible();
+      await expect(button(p, "[hide guide]")).toBeVisible();
       const select = p.getByLabel("Select crew");
       await expect(select.locator("option")).toHaveText([
         "RED CREW · 750cr default",

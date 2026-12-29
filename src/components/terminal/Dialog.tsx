@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import styles from "./terminal.module.css";
 
 type Props = {
@@ -14,6 +14,25 @@ type Props = {
 
 export function Dialog({ title, children, onDismiss, form, className, titleAction }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
+  const dismissRef = useRef(onDismiss);
+  useEffect(() => {
+    dismissRef.current = onDismiss;
+  }, [onDismiss]);
+
+  useEffect(() => {
+    try {
+      window.history.pushState({ ...(window.history.state ?? {}), settlementsDialog: true }, "");
+    } catch {
+      return;
+    }
+    function onPop() {
+      dismissRef.current();
+    }
+    window.addEventListener("popstate", onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+    };
+  }, []);
 
   useLayoutEffect(() => {
     const dialog = ref.current!;

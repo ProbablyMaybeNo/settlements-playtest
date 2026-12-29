@@ -118,7 +118,7 @@ export function StatusLine({
     <footer className={styles.status} data-print="hide" data-pending={!!pending}>
       {list && hint("arrowdown", "select", true, "↑↓")}
       {list && !scratchpad && hint("enter", active === "battle" ? "toggle" : "open", true, "↵")}
-      {active === "testing" && hint("enter", "start test battle", true, "↵")}
+      {active === "testing" && hint("enter", "how a round works", true, "↵")}
       {active === "rules" && hint("/", "filter")}
       {active === "battle" && hint("s", "setup")}
       {hint("panes", active === "menu" ? "jump" : "pane", true, "1-6")}
