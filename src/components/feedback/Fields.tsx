@@ -57,7 +57,7 @@ export function Fields({ full, answers, change, errors }: Props) {
           <label>
             Topic
             <select {...bind("topic")}>
-              {["Confusing rule", "Balance", "App UX", "Bug"].map((topic) => (
+              {["General", "Confusing rule", "Balance", "App UX", "Bug"].map((topic) => (
                 <option key={topic}>{topic}</option>
               ))}
             </select>

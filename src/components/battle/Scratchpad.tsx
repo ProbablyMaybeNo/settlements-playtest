@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useContext, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { InspectChip, InspectProvider, InlineInspector } from "../inspect/Inspect";
@@ -14,6 +14,7 @@ import { scratchpad, setup } from "@/lib/battleStorage";
 import { TuiMeter } from "../terminal/TuiMeter";
 import { TuiPane } from "../terminal/TuiPane";
 import { TuiPips } from "../terminal/TuiPips";
+import { OpenFeedback } from "../shell/commands";
 import { BattlePane, StorageStatus } from "./Common";
 
 function dispatch(action: Parameters<typeof reduceGame>[1]) {
@@ -28,12 +29,17 @@ const guideKey = "settlements.scratchpad.guide.v1";
 const guideListeners = new Set<() => void>();
 let guideShown: boolean | undefined;
 
+function defaultGuideShown() {
+  return typeof window === "undefined" ? false : window.matchMedia("(min-width: 768px)").matches;
+}
+
 function subscribeGuide(listener: () => void) {
   if (guideShown === undefined) {
     try {
-      guideShown = localStorage.getItem(guideKey) !== "hidden";
+      const saved = localStorage.getItem(guideKey);
+      guideShown = saved === "shown" ? true : saved === "hidden" ? false : defaultGuideShown();
     } catch {
-      guideShown = true;
+      guideShown = defaultGuideShown();
     }
   }
   guideListeners.add(listener);
@@ -56,14 +62,19 @@ function GuideButton({ shown }: { shown: boolean }) {
       className="tracker-toggle"
       aria-expanded={shown}
       aria-controls="tracker-guide"
-      onClick={() => setGuide(!shown)}
+      onClick={() => {
+        setGuide(!shown);
+        requestAnimationFrame(() =>
+          document.querySelector<HTMLButtonElement>(".tracker-toggle")?.focus({ preventScroll: true }),
+        );
+      }}
     >
       {shown ? "[hide guide]" : "[show guide]"}
     </button>
   );
 }
 
-function GuidePane() {
+function GuidePane({ battleOver }: { battleOver: boolean }) {
   const [stepsOpen, setStepsOpen] = useState(false);
   const [expanded, expand] = useState(false);
 
@@ -101,7 +112,11 @@ function GuidePane() {
             <li>Tap a condition tag (·ALERT, ·BROKEN …) to turn it on (*) or off (·).</li>
             <li>Tap a fighter&apos;s state (●OK) to cycle OK → Pinned → Down → Unconscious.</li>
           </ol>
-          <p>When both crews have finished activating, resolve the End Phase, then press next &gt; to start the next round.</p>
+          <p>
+            {battleOver
+              ? "The battle is over — use [log result] or press f to open the battle report."
+              : "When both crews have finished activating, resolve the End Phase, then press next > to start the next round."}
+          </p>
         </div>
         <div className="references">
           <button
@@ -329,7 +344,7 @@ export function Scratchpad() {
     scratchpad.getServerSnapshot,
   );
   const { round, phase, firstPlayer, vp, crateScored, fighters } = state.data;
-  const shown = useSyncExternalStore(subscribeGuide, () => guideShown ?? true, () => true);
+  const shown = useSyncExternalStore(subscribeGuide, () => guideShown ?? defaultGuideShown(), () => false);
   const blueFirst = useSearchParams().get("crew") === "blue";
   const order: readonly Crew[] = blueFirst ? ["blue", "red"] : crews;
   const [selected, select] = useState({ red: 0, blue: 0 });
@@ -337,7 +352,17 @@ export function Scratchpad() {
   const [reset, confirm] = useState(false);
   const resetButton = useRef<HTMLButtonElement>(null);
 
+  const openFeedback = useContext(OpenFeedback);
   const teams = state.data.crews;
+  const hasConscious = (crew: Crew) =>
+    teams[crew].fighters.some(({ id }) => {
+      const f = fighters[id];
+      return f && f.wounds > 0 && f.casualty !== "UNCONSCIOUS";
+    });
+  const battleOver =
+    (round === 6 && phase === "END PHASE") ||
+    (teams.red.fighters.length > 0 && !hasConscious("red")) ||
+    (teams.blue.fighters.length > 0 && !hasConscious("blue"));
   const packet = teams.red.fighters[0]?.id === "R1";
   function move(step: number) {
     const team = teams[current].fighters;
@@ -357,7 +382,7 @@ export function Scratchpad() {
   }
   return (
     <div className="pad">
-      {shown ? <GuidePane /> : <span id="tracker-guide" hidden />}
+      {shown ? <GuidePane battleOver={battleOver} /> : <span id="tracker-guide" hidden />}
       <BattlePane
         mode="scratchpad"
         className="round"
@@ -417,6 +442,9 @@ export function Scratchpad() {
           >
             [+ next phase]
           </button>
+          <Link href="/battle/cheat-sheet" className="tracker-quick-ref">
+            [quick ref]
+          </Link>
           <div className="group" role="group" aria-label="First player">
             first: &lt;
             <button
@@ -466,6 +494,16 @@ export function Scratchpad() {
             </div>
           ))}
         </div>
+        {battleOver && (
+          <div className="battle-over" role="status">
+            <span>
+              <span className="battle-over-word">BATTLE </span>OVER · RED {digits(vp.red)}–BLUE {digits(vp.blue)}
+            </span>
+            <button type="button" onClick={() => openFeedback(false)}>
+              [log result]
+            </button>
+          </div>
+        )}
         {reset && (
           <div className="group confirm">
             reset battle? <button onClick={clear}>[y] confirm</button>
@@ -485,7 +523,7 @@ export function Scratchpad() {
               aria-pressed={current === side}
               onClick={() => setCurrent(side)}
             >
-              Side {i ? "B" : "A"} · {teams[side].name} ({teams[side].fighters.length})
+              {side.toUpperCase()} · {teams[side].name} ({teams[side].fighters.length})
             </button>
           ))}
         </div>

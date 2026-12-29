@@ -28,6 +28,11 @@ for (const width of [320, 390, 768, 1280]) {
       const guide = page.getByRole("region", { name: "how this tracker works" });
       const hide = guide.getByRole("button", { name: "[hide guide]" });
       const show = page.locator(".round").getByRole("button", { name: "[show guide]" });
+      if (width < 768) {
+        await expect(guide).toHaveCount(0);
+        await expect(show).toHaveAttribute("aria-expanded", "false");
+        await show.click();
+      }
       await expect(guide.getByText(intro, { exact: false })).toBeVisible();
       if (width < 768) await guide.getByRole("button", { name: "[how to use ▾]" }).click();
       await expect(guide.locator("ol li:visible")).toHaveCount(5);
