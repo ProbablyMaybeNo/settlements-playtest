@@ -63,7 +63,7 @@
 }
 @media (max-width: 1023px) {
   .identity > span, .count > .desktop { display: none; }
-  .status { position: sticky; bottom: 0; z-index: var(--st-z-bar); }
+  .status { position: static; }
   .telemetry { letter-spacing: -.03em; }
 }
 .mobile {display:none}
@@ -142,3 +142,6 @@
 @media screen and (max-width:767px) {
  .shell:has([data-editor]) .status {position:static}
 }
+
+/* UX 5/5 F-09 */
+.status button { min-height: 24px; }

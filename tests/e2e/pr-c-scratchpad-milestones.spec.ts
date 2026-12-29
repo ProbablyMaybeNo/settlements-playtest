@@ -28,6 +28,11 @@ for (const width of [320, 390, 768, 1280]) {
       const guide = page.getByRole("region", { name: "how this tracker works" });
       const hide = guide.getByRole("button", { name: "[hide guide]" });
       const show = page.locator(".round").getByRole("button", { name: "[show guide]" });
+      if (width < 768) {
+        await expect(guide).toHaveCount(0);
+        await expect(show).toHaveAttribute("aria-expanded", "false");
+        await show.click();
+      }
       await expect(guide.getByText(intro, { exact: false })).toBeVisible();
       if (width < 768) await guide.getByRole("button", { name: "[how to use ▾]" }).click();
       await expect(guide.locator("ol li:visible")).toHaveCount(5);
@@ -63,10 +68,22 @@ for (const width of [320, 390, 768, 1280]) {
         const fighters = page.locator(".crew tbody tr[data-selected]");
         await expect(fighters).toHaveCount(12);
         for (const fighter of await fighters.all()) {
-          await expect(fighter.locator(".mobile-label button:visible")).toHaveText([
-            "wnd", "stress", "act", "state",
-          ]);
+          await expect(fighter.locator(".mobile-label button:visible")).toHaveCount(0);
+          await expect(fighter.locator(".compact-stat:visible")).toHaveCount(2);
         }
+        for (const crew of ["red", "blue"]) {
+          const header = page.locator('.crew[data-crew="' + crew + '"] thead');
+          await expect(header).toBeVisible();
+          await expect(header.locator("button:visible")).toHaveText(["wnd", "str", "act", "state", "cond"]);
+          for (const th of await header.locator("th").all())
+            await expect(th.locator("abbr")).toHaveAttribute("title", /\S/);
+        }
+        const first = fighters.first();
+        await first.locator(".cond-toggle").click();
+        await expect(page.locator(".mobile-tracks:visible").getByRole("button", { name: /^(wnd|stress|cond)$/ })).toHaveText([
+          "wnd", "stress", "cond",
+        ]);
+        await first.locator(".cond-toggle").click();
       }
       if (width === 1280) {
         await expect(page.locator(".crew th")).toHaveCount(12);

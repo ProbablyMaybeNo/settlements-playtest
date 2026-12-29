@@ -42,12 +42,22 @@ export function Account({ user, compact = false }: { user: string; compact?: boo
   );
 }
 export function Telemetry() {
+  const path = usePathname();
   const online = useSyncExternalStore(
     subscribe,
     () => navigator.onLine,
     () => true,
   );
   const { data: game, offline } = useGame();
+  const showBattle = battleStarted(game) || path.startsWith("/battle");
+  if (!showBattle && online && !offline) return null;
+  if (!showBattle) {
+    return (
+      <span className={styles.telemetry}>
+        <span className={styles.warning}>{offline ? "✗ unsaved" : "◌ local"}</span>
+      </span>
+    );
+  }
   const phase = { INITIATIVE: "INIT", ACTIVATIONS: "ACT", "END PHASE": "END" }[game.phase];
   return (
     <Link className={styles.telemetry} href="/battle/scratchpad">

@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useContext, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { InspectChip, InspectProvider, InlineInspector } from "../inspect/Inspect";
@@ -9,11 +10,12 @@ import { scratchpadLegend } from "@/data/scratchpadLegend";
 import { getCard } from "@/lib/rules";
 import { grade, type BattleFighterSnapshot as Fighter, type BattleCrewSnapshot } from "@/lib/crew";
 import { crews, type Crew } from "@/data/rosters";
-import { conditions, phases, reduceGame, type Game, type RecordSheet } from "@/lib/scratchpad";
+import { conditions, crewEliminated, phases, reduceGame, type Game, type RecordSheet } from "@/lib/scratchpad";
 import { scratchpad, setup } from "@/lib/battleStorage";
 import { TuiMeter } from "../terminal/TuiMeter";
 import { TuiPane } from "../terminal/TuiPane";
 import { TuiPips } from "../terminal/TuiPips";
+import { OpenFeedback } from "../shell/commands";
 import { BattlePane, StorageStatus } from "./Common";
 
 function dispatch(action: Parameters<typeof reduceGame>[1]) {
@@ -28,12 +30,17 @@ const guideKey = "settlements.scratchpad.guide.v1";
 const guideListeners = new Set<() => void>();
 let guideShown: boolean | undefined;
 
+function defaultGuideShown() {
+  return typeof window === "undefined" ? false : window.matchMedia("(min-width: 768px)").matches;
+}
+
 function subscribeGuide(listener: () => void) {
   if (guideShown === undefined) {
     try {
-      guideShown = localStorage.getItem(guideKey) !== "hidden";
+      const saved = localStorage.getItem(guideKey);
+      guideShown = saved === "shown" ? true : saved === "hidden" ? false : defaultGuideShown();
     } catch {
-      guideShown = true;
+      guideShown = defaultGuideShown();
     }
   }
   guideListeners.add(listener);
@@ -56,14 +63,19 @@ function GuideButton({ shown }: { shown: boolean }) {
       className="tracker-toggle"
       aria-expanded={shown}
       aria-controls="tracker-guide"
-      onClick={() => setGuide(!shown)}
+      onClick={() => {
+        setGuide(!shown);
+        requestAnimationFrame(() =>
+          document.querySelector<HTMLButtonElement>(".tracker-toggle")?.focus({ preventScroll: true }),
+        );
+      }}
     >
       {shown ? "[hide guide]" : "[show guide]"}
     </button>
   );
 }
 
-function GuidePane() {
+function GuidePane({ battleOver }: { battleOver: boolean }) {
   const [stepsOpen, setStepsOpen] = useState(false);
   const [expanded, expand] = useState(false);
 
@@ -101,7 +113,11 @@ function GuidePane() {
             <li>Tap a condition tag (·ALERT, ·BROKEN …) to turn it on (*) or off (·).</li>
             <li>Tap a fighter&apos;s state (●OK) to cycle OK → Pinned → Down → Unconscious.</li>
           </ol>
-          <p>When both crews have finished activating, resolve the End Phase, then press next &gt; to start the next round.</p>
+          <p>
+            {battleOver
+              ? "The battle is over — use [log result] or press f to open the battle report."
+              : "When both crews have finished activating, resolve the End Phase, then press next > to start the next round."}
+          </p>
         </div>
         <div className="references">
           <button
@@ -209,6 +225,32 @@ function Tracks({ fighter, record }: { fighter: Fighter; record: RecordSheet }) 
   );
 }
 
+function PhoneStats({ fighter, record }: { fighter: Fighter; record: RecordSheet }) {
+  const { id, name, stats } = fighter;
+  return (
+    <div className="phone-stats">
+      <div>
+        <InspectChip entry={helpEntry("wnd")} />
+        <TuiPips
+          label={name + " wounds"}
+          value={record.wounds}
+          max={stats.WND}
+          onChange={(value) => dispatch({ type: "wounds", id, value })}
+        />
+      </div>
+      <div>
+        <InspectChip entry={helpEntry("str")} label="stress" />
+        <TuiPips
+          label={name + " stress"}
+          value={record.stress}
+          max={5}
+          onChange={(value) => dispatch({ type: "stress", id, value })}
+        />
+      </div>
+    </div>
+  );
+}
+
 function CrewPane({
   snapshot,
   hidden,
@@ -225,6 +267,7 @@ function CrewPane({
   select: (index: number) => void;
 }) {
   const team = snapshot.fighters;
+  const [expanded, setExpanded] = useState<string | null>(null);
   const active = team.filter(({ id }) => {
     const f = fighters[id];
     return f.wounds && f.casualty !== "DOWN" && f.casualty !== "UNCONSCIOUS";
@@ -257,6 +300,21 @@ function CrewPane({
         {team.map(({ id, name, stats }, i) => {
           const f = fighters[id];
           const selected = i === index;
+          const open = expanded === id;
+          const panelId = "fighter-conditions-" + crew + "-" + id;
+          const openDetails = (event: MouseEvent<HTMLButtonElement>, stat: number) => {
+            event.stopPropagation();
+            const tbody = event.currentTarget.closest("tbody")!;
+            flushSync(() => {
+              select(i);
+              setExpanded(id);
+            });
+            const groups = tbody.querySelectorAll(".mobile-tracks .phone-stats [role='group']");
+            const target =
+              groups[stat]?.querySelector<HTMLButtonElement>(".tui-pip-btn") ??
+              tbody.querySelector<HTMLButtonElement>(".mobile-tracks button");
+            target?.focus();
+          };
           return (
             <tbody key={id}>
               <tr data-selected={selected} data-crew={crew} onClick={() => select(i)}>
@@ -276,6 +334,16 @@ function CrewPane({
                     max={stats.WND}
                     onChange={(value) => dispatch({ type: "wounds", id, value })}
                   />
+                  <button
+                    type="button"
+                    className="compact-stat"
+                    aria-label={`${name} wounds ${f.wounds}, open details`}
+                    aria-expanded={open}
+                    aria-controls={open ? panelId : undefined}
+                    onClick={(event) => openDetails(event, 0)}
+                  >
+                    {f.wounds}
+                  </button>
                 </td>
                 <td>
                   <span className="mobile-label">
@@ -287,6 +355,16 @@ function CrewPane({
                     max={5}
                     onChange={(value) => dispatch({ type: "stress", id, value })}
                   />
+                  <button
+                    type="button"
+                    className="compact-stat"
+                    aria-label={`${name} stress ${f.stress}, open details`}
+                    aria-expanded={open}
+                    aria-controls={open ? panelId : undefined}
+                    onClick={(event) => openDetails(event, 1)}
+                  >
+                    {f.stress}
+                  </button>
                 </td>
                 <td>
                   <span className="mobile-label">
@@ -305,14 +383,50 @@ function CrewPane({
                   </button>
                 </td>
                 <td>
-                  {f.downRound && "R" + f.downRound + " "}
-                  {f.conditions.map((c) => "*" + c).join(" ") || "–"}
+                  <span className="condition-summary">
+                    {f.downRound && "R" + f.downRound + " "}
+                    {f.conditions.map((c) => "*" + c).join(" ") || "–"}
+                  </span>
+                  <button
+                    type="button"
+                    className="cond-toggle"
+                    aria-label={name + " cond and details"}
+                    aria-expanded={open}
+                    aria-controls={open ? panelId : undefined}
+                    data-active={f.conditions.length > 0 || !!f.downRound}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      if (!open) select(i);
+                      setExpanded(open ? null : id);
+                    }}
+                  >
+                    {f.conditions.length || f.downRound ? "*cond" : "cond"}
+                  </button>
                 </td>
               </tr>
-              {selected && (
-                <tr className="mobile-tracks">
-                  <td colSpan={6}>{tracks}</td>
+              {selected && open ? (
+                <tr className="mobile-tracks" id={panelId} data-tablet="true" data-phone="true">
+                  <td colSpan={6}>
+                    <PhoneStats fighter={team[i]} record={f} />
+                    {tracks}
+                  </td>
                 </tr>
+              ) : (
+                <>
+                  {selected && (
+                    <tr className="mobile-tracks" data-tablet="true" data-phone="false">
+                      <td colSpan={6}>{tracks}</td>
+                    </tr>
+                  )}
+                  {open && (
+                    <tr className="mobile-tracks" id={panelId} data-tablet="false" data-phone="true">
+                      <td colSpan={6}>
+                        <PhoneStats fighter={team[i]} record={f} />
+                        <Tracks fighter={team[i]} record={f} />
+                      </td>
+                    </tr>
+                  )}
+                </>
               )}
             </tbody>
           );
@@ -329,7 +443,7 @@ export function Scratchpad() {
     scratchpad.getServerSnapshot,
   );
   const { round, phase, firstPlayer, vp, crateScored, fighters } = state.data;
-  const shown = useSyncExternalStore(subscribeGuide, () => guideShown ?? true, () => true);
+  const shown = useSyncExternalStore(subscribeGuide, () => guideShown ?? defaultGuideShown(), () => false);
   const blueFirst = useSearchParams().get("crew") === "blue";
   const order: readonly Crew[] = blueFirst ? ["blue", "red"] : crews;
   const [selected, select] = useState({ red: 0, blue: 0 });
@@ -337,7 +451,12 @@ export function Scratchpad() {
   const [reset, confirm] = useState(false);
   const resetButton = useRef<HTMLButtonElement>(null);
 
+  const openFeedback = useContext(OpenFeedback);
   const teams = state.data.crews;
+  const battleOver =
+    (round === 6 && phase === "END PHASE") ||
+    crewEliminated(state.data, "red") ||
+    crewEliminated(state.data, "blue");
   const packet = teams.red.fighters[0]?.id === "R1";
   function move(step: number) {
     const team = teams[current].fighters;
@@ -357,7 +476,7 @@ export function Scratchpad() {
   }
   return (
     <div className="pad">
-      {shown ? <GuidePane /> : <span id="tracker-guide" hidden />}
+      {shown ? <GuidePane battleOver={battleOver} /> : <span id="tracker-guide" hidden />}
       <BattlePane
         mode="scratchpad"
         className="round"
@@ -417,6 +536,9 @@ export function Scratchpad() {
           >
             [+ next phase]
           </button>
+          <Link href="/battle/cheat-sheet" className="tracker-quick-ref">
+            [quick ref]
+          </Link>
           <div className="group" role="group" aria-label="First player">
             first: &lt;
             <button
@@ -466,6 +588,21 @@ export function Scratchpad() {
             </div>
           ))}
         </div>
+        {battleOver && (
+          <div className="battle-over" role="status">
+            <span>
+              BATTLE OVER ·{" "}
+              <span className="battle-over-wide">RED {digits(vp.red)}–BLUE {digits(vp.blue)}</span>
+              <span className="battle-over-narrow">
+                <span data-crew="red">R{digits(vp.red)}</span>–<span data-crew="blue">B{digits(vp.blue)}</span>
+              </span>
+              {" "}·
+            </span>
+            <button type="button" onClick={() => openFeedback(false)}>
+              [log result]
+            </button>
+          </div>
+        )}
         {reset && (
           <div className="group confirm">
             reset battle? <button onClick={clear}>[y] confirm</button>
@@ -485,7 +622,7 @@ export function Scratchpad() {
               aria-pressed={current === side}
               onClick={() => setCurrent(side)}
             >
-              Side {i ? "B" : "A"} · {teams[side].name} ({teams[side].fighters.length})
+              {side.toUpperCase()} · {teams[side].name} ({teams[side].fighters.length})
             </button>
           ))}
         </div>

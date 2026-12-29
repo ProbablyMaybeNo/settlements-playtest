@@ -241,6 +241,7 @@ for (const viewport of screens) {
       await expect(p.locator('[data-fighter="A3"]')).toHaveText(/jacks-3/);
       await expect(p.locator('[data-fighter="B12"]')).toHaveText(/pack-12/);
       await check(p);
+      if (mobile) await p.locator('.crew[data-crew="red"] .cond-toggle').first().click();
       const tracks = p.locator(".tracks:visible").first();
       await expect(tracks).toContainText("BOMBER PAYLOAD");
       await expect(tracks).toContainText("SMOKE");
@@ -269,11 +270,16 @@ for (const viewport of screens) {
       const c = fixture("mirror", 1);
       await seed(p, c, fixture("empty", 0));
       await launch(p, c.id, c.id);
+      if (mobile)
+        await p.locator('.crew[data-crew="red"] tr[data-selected]').filter({ hasText: "mirror-1" }).locator(".compact-stat").first().click();
       await p
         .getByRole("button", { name: /Decrease mirror-1 wounds/ })
         .first()
         .click();
-      if (mobile) await p.getByText(/Side B · MIRROR/).click();
+      if (mobile) {
+        await p.getByText(/BLUE · MIRROR/).click();
+        await p.locator('.crew[data-crew="blue"] .cond-toggle').first().click();
+      }
       await expect(p.locator('[data-crew="blue"] .battle-profile:visible')).toContainText("WND 2/2");
       const game = await p.evaluate(() =>
         JSON.parse(localStorage.getItem("settlements.scratchpad.v1")!),
