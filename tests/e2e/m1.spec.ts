@@ -110,8 +110,9 @@ test("skip link, quick-jump selection, crew links and clickable hints", async ({
 test("live round, phase, scores and connectivity", async ({ page, context }) => {
   await page.goto("/");
   const telemetry = page.locator('header a[href="/battle/scratchpad"]');
+  await expect(telemetry).toHaveCount(0);
+  await page.goto("/battle/scratchpad");
   await expect(telemetry).toContainText(/rnd 01\s+INIT\s+R:0 B:0\s+● saved/);
-  await telemetry.click();
   await page.getByRole("button", { name: "Increase round" }).click();
   await page.getByRole("button", { name: "Increase red VP" }).click();
   await page.getByRole("group", { name: "Phase" }).getByRole("button", { name: /ACT/ }).click();

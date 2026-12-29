@@ -1,3 +1,5 @@
+import { crewEliminated, type Game } from "../../lib/scratchpad";
+
 export const categories = [
   "Balance",
   "Rules Clarity",
@@ -65,15 +67,30 @@ export type Rule = { id: string; name: string };
 
 export function newDraft(): Draft {
   let round = 0;
+  let result = "";
   try {
     const game = JSON.parse(localStorage.getItem("settlements.scratchpad.v1") ?? "null");
     if (Number.isInteger(game?.round) && game.round >= 0 && game.round <= 6) round = game.round;
+    const red = Number(game?.vp?.red);
+    const blue = Number(game?.vp?.blue);
+    const redOut = !!game && crewEliminated(game as Game, "red");
+    const blueOut = !!game && crewEliminated(game as Game, "blue");
+    if (redOut && blueOut) {
+      // Neither crew wins; let the playtester choose the result.
+      result = "";
+    } else if (redOut) {
+      result = "BLUE";
+    } else if (blueOut) {
+      result = "RED";
+    } else if (Number.isInteger(red) && Number.isInteger(blue) && (round === 6 || red > 0 || blue > 0)) {
+      result = red > blue ? "RED" : blue > red ? "BLUE" : "DRAW";
+    }
   } catch {
     // Scratchpad data is optional.
   }
   return {
     id: crypto.getRandomValues(new Uint32Array(4)).join("-"),
-    answers: { category: categories[0], rounds: String(round) },
+    answers: { category: categories[0], rounds: String(round), ...(result ? { result } : {}) },
   };
 }
 
@@ -153,9 +170,15 @@ export function makeSubmission({ id, answers }: Draft, flags: Rule[], route: str
 export type Submission = ReturnType<typeof makeSubmission>;
 
 export function submissionAnswers(answers: Answers, full: boolean): Answers {
-  const { topic = "Confusing rule", quickRating = "", summary, rounds, ...report } = answers;
+  const { topic = "General", quickRating = "", summary, rounds, ...report } = answers;
   const category =
-    topic === "Confusing rule" ? "Rules Clarity" : topic === "Balance" ? "Balance" : "Bug/UX";
+    topic === "General"
+      ? "Playtest Report"
+      : topic === "Confusing rule"
+        ? "Rules Clarity"
+        : topic === "Balance"
+          ? "Balance"
+          : "Bug/UX";
   return full
     ? { code: "", crew: "", ...report, summary, rounds, mode: "Full Battle Report" }
     : { category, topic, quickRating, summary, crew: "", rounds, code: "", mode: "Quick Note" };

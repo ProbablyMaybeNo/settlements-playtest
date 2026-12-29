@@ -340,3 +340,188 @@
   .battle .tracker-guide :is(button, a), .battle .tracker-toggle { min-height: var(--st-touch-min); }
   .battle #tracker-legend dl > div { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* UX 5/5 Batch A: F-01 battle-over line, F-07 mobile quick-ref, F-09/F-11 target sizes */
+@media screen {
+  .battle .battle-over {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1ch;
+    white-space: nowrap;
+    border-top: 1px solid var(--st-border-rule);
+    padding-top: 6px;
+    margin-top: 6px;
+    color: var(--st-accent-amber);
+    font-weight: bold;
+  }
+  .battle .battle-over button {
+    color: var(--st-accent-steel);
+    font-weight: bold;
+    min-height: var(--row);
+    white-space: nowrap;
+  }
+  .battle .battle-over button:hover { color: var(--st-text-bright); }
+  .battle .tracker-quick-ref { display: none; }
+}
+@media screen and (min-width: 768px) {
+  .battle .tracks span button[data-inspect-id],
+  .battle .crew .tracks span button,
+  .battle .crew button,
+  .battle .battle-profile summary {
+    min-width: 24px;
+    min-height: 24px;
+  }
+  .battle .battle-profile summary {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+@media screen and (max-width: 767px) {
+  .battle .tracker-quick-ref {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--st-touch-min);
+    color: var(--st-accent-steel);
+  }
+  .battle .battle-over {
+    gap: 4px;
+  }
+  .battle .battle-over button {
+    min-height: var(--st-touch-min);
+    min-width: var(--st-touch-min);
+  }
+  .battle .round .group button,
+  .battle .round .line > button,
+  .battle .scores button,
+  .battle .crew button,
+  .battle .crew .tui-pip-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .battle .crew tr:first-child td:nth-child(2) { grid-area: 2/1/3/4; }
+  .battle .crew tr:first-child td:nth-child(3) { grid-area: 3/1/4/4; }
+  .battle .crew td .mobile-label { display: inline-flex; vertical-align: middle; }
+  .battle .crew .tui-pips { vertical-align: middle; }
+}
+@media screen and (max-width: 767px) {
+  .battle .battle-over-word { display: none; }
+  .battle .crew td:nth-child(4) .mobile-label,
+  .battle .crew td:nth-child(5) .mobile-label { display: block; }
+}
+@media screen and (max-width: 339px) and (min-width: 332px) {
+  .battle .battle-over { gap: 0; }
+}
+@media screen and (max-width: 339px) {
+  .battle .battle-over > * { flex: none; }
+}
+
+/* UX review: F-01 narrow score; F-03 compact phone fighter rows */
+@media screen { .battle .battle-over { justify-content: flex-start; } }
+.battle .battle-over-narrow { display: none; }
+.battle .compact-stat, .battle .cond-toggle, .battle .phone-stats { display: none; }
+@media screen and (max-width: 390px) {
+  .battle .battle-over-wide { display: none; }
+  .battle .battle-over-narrow { display: inline; }
+  .battle .battle-over [data-crew] { color: var(--crew); }
+}
+/* F-21-3: only the narrowest phones need tighter tracking to keep the approved F-01 text on one line. */
+@media screen and (max-width: 331px) {
+  .battle .battle-over,
+  .battle .battle-over button {
+    letter-spacing: -0.05em;
+  }
+  .battle .battle-over { gap: 4px; }
+}
+@media screen and (max-width: 1023px) {
+  .battle .crew .mobile-tracks[data-tablet="false"] { display: none; }
+}
+@media screen and (max-width: 767px) {
+  .battle .pad .crew tbody { margin-top: 0; }
+  .battle .pad .crew thead {
+    display: block;
+    position: static;
+    clip-path: none;
+  }
+  .battle .pad .crew thead tr,
+  .battle .pad .crew tbody > tr[data-selected] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(44px, 1fr) minmax(44px, 1fr) minmax(44px, 1fr) minmax(44px, 1.15fr) minmax(44px, 1fr);
+    align-items: center;
+    height: auto;
+  }
+  .battle .pad .crew.tui-pane .tui-pane-body .tui-table > thead > tr > th,
+  .battle .pad .crew.tui-pane .tui-pane-body .tui-table > tbody > tr[data-selected] > td {
+    display: block;
+    grid-area: auto;
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    text-align: center;
+  }
+  .battle .pad .crew tbody > tr[data-selected] > td:nth-child(6),
+  .battle .pad .crew thead > tr > th:nth-child(6) { display: block; }
+  .battle .pad .crew thead th { white-space: nowrap; }
+  .battle .pad .crew thead th abbr { text-decoration: none; }
+  .battle .pad .crew.tui-pane .tui-pane-body .tui-table thead th:first-child {
+    padding-left: 12px;
+    text-align: left;
+  }
+  .battle .pad .crew thead th button {
+    min-width: 0;
+    min-height: 44px;
+    width: 100%;
+  }
+  .battle .pad .crew tbody > tr[data-selected] > td > :is(.mobile-label, .tui-pips, .condition-summary) {
+    display: none;
+  }
+  .battle .pad .crew tbody > tr[data-selected] > td > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    height: 44px;
+    padding: 0;
+    white-space: nowrap;
+    color: var(--st-text-primary);
+  }
+  .battle .pad .crew tbody > tr[data-selected] > td:nth-child(1) > button {
+    justify-content: flex-start;
+    padding-left: 12px;
+    display: block;
+    line-height: 44px;
+    text-align: left;
+  }
+  .battle .pad .crew tbody > tr[data-selected] [data-fighter] > span { display: none; }
+  .battle .pad .crew tbody > tr[data-selected] > td:nth-child(2) > .compact-stat { color: var(--st-accent-coral); }
+  .battle .pad .crew tbody > tr[data-selected] > td:nth-child(3) > .compact-stat { color: var(--st-accent-amber); }
+  .battle .pad .crew tbody > tr[data-selected] > td:nth-child(4) > button[aria-pressed="true"] { color: var(--st-accent-sage); }
+  .battle .pad .crew tbody > tr[data-selected] > td > button[data-state] { color: var(--st-accent-coral); }
+  .battle .pad .crew tbody > tr[data-selected] > td > button[data-state="PINNED"],
+  .battle .pad .crew tbody > tr[data-selected] .cond-toggle[data-active="true"] { color: var(--st-accent-amber); }
+  .battle .pad .crew tbody > tr[data-selected] > td > button[data-state="OK"] { color: var(--st-accent-sage); }
+  .battle .pad .crew tbody > tr[data-selected] .cond-toggle { color: var(--st-accent-steel); }
+  .battle .pad .crew tbody > tr[data-selected] .cond-toggle[data-active="true"],
+  .battle .pad .crew tbody > tr[data-selected] .cond-toggle[aria-expanded="true"] {
+    color: var(--st-accent-amber);
+  }
+  .battle .pad .crew .mobile-tracks[data-phone="false"] { display: none; }
+  .battle .pad .crew .mobile-tracks[data-phone="true"] { display: block; }
+  .battle .pad .crew .mobile-tracks .phone-stats {
+    display: grid;
+    gap: 0;
+    padding-left: 12px;
+    border-bottom: 1px solid var(--st-border-rule);
+  }
+  .battle .pad .crew .mobile-tracks .phone-stats > div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 4px;
+  }
+  .battle .pad .crew .mobile-tracks .phone-stats .tui-pips { display: inline-flex; flex-wrap: wrap; }
+  .battle .pad .crew .mobile-tracks .tracks { padding-left: 12px; }
+}

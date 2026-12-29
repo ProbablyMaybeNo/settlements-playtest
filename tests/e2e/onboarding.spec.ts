@@ -180,6 +180,7 @@ for (const viewport of screens) {
       await page.goto("/battle");
       await expect(page.getByRole("tab", { selected: true })).toContainText("2. tracker");
       if (mobile) await checkMobileTabs();
+      if (mobile) await page.locator('.crew[data-crew="red"] .cond-toggle:visible').first().click();
       for (const term of [
         "wnd",
         "str",

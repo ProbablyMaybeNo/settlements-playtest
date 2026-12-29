@@ -233,6 +233,15 @@ export function isGame(value: unknown): value is Game {
   );
 }
 
+export function isConscious(f: RecordSheet | undefined) {
+  return !!f && f.wounds > 0 && f.casualty !== "DOWN" && f.casualty !== "UNCONSCIOUS";
+}
+
+export function crewEliminated(game: Pick<Game, "crews" | "fighters">, crew: Crew) {
+  const team = game.crews?.[crew]?.fighters;
+  return Array.isArray(team) && team.length > 0 && !team.some(({ id }) => isConscious(game.fighters?.[id]));
+}
+
 export function battleStarted(game: Game) {
   return (
     game.crews.red.sourceId !== "default:red" ||
