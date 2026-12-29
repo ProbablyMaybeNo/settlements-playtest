@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
+import { useContext, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -457,6 +457,55 @@ export function Scratchpad() {
     (round === 6 && phase === "END PHASE") ||
     crewEliminated(state.data, "red") ||
     crewEliminated(state.data, "blue");
+  const redOut = crewEliminated(state.data, "red");
+  const blueOut = crewEliminated(state.data, "blue");
+  let wideResult: ReactNode;
+  let narrowResult: ReactNode;
+  if (redOut && blueOut) {
+    const winner = vp.red > vp.blue ? "red" : vp.blue > vp.red ? "blue" : null;
+    if (winner) {
+      wideResult = (
+        <>
+          <span data-crew={winner}>{winner.toUpperCase()} WINS</span>
+          {" · BOTH WIPED, MORE VP"}
+        </>
+      );
+      narrowResult = (
+        <>
+          <span data-crew={winner}>{winner.toUpperCase()} WINS</span> (BOTH WIPED, VP)
+        </>
+      );
+    } else {
+      wideResult = "DRAW · BOTH WIPED, VP TIED";
+      narrowResult = "DRAW (BOTH WIPED, VP TIE)";
+    }
+  } else if (redOut || blueOut) {
+    const winner = redOut ? "blue" : "red";
+    const loser = redOut ? "red" : "blue";
+    wideResult = (
+      <>
+        <span data-crew={winner}>{winner.toUpperCase()} WINS</span>
+        {" · "}<span data-crew={loser}>{loser.toUpperCase()} WIPED OUT</span>
+      </>
+    );
+    narrowResult = (
+      <>
+        <span data-crew={winner}>{winner.toUpperCase()} WINS</span> (WIPE)
+      </>
+    );
+  } else {
+    const winner = vp.red > vp.blue ? "red" : vp.blue > vp.red ? "blue" : null;
+    const label = winner ? (
+      <span data-crew={winner}>{winner.toUpperCase()} WINS</span>
+    ) : (
+      "DRAW"
+    );
+    wideResult = narrowResult = (
+      <>
+        {label} <span data-crew="red">{digits(vp.red)}</span>–<span data-crew="blue">{digits(vp.blue)}</span>
+      </>
+    );
+  }
   const packet = teams.red.fighters[0]?.id === "R1";
   function move(step: number) {
     const team = teams[current].fighters;
@@ -563,7 +612,7 @@ export function Scratchpad() {
           {crews.map((crew) => (
             <div key={crew} className="group" data-crew={crew} role="group" aria-label={crew + " score"}>
               <TuiMeter
-                label={crew.toUpperCase() + " VP"}
+                label={<>{crew.toUpperCase()}<span className="score-vp"> VP</span></>}
                 value={vp[crew]}
                 max={15}
                 tone={crew === "red" ? "coral" : "steel"}
@@ -589,17 +638,16 @@ export function Scratchpad() {
           ))}
         </div>
         {battleOver && (
-          <div className="battle-over" role="status">
+          <div className={redOut && blueOut ? "battle-over battle-over-both" : "battle-over"} role="status">
             <span>
-              BATTLE OVER ·{" "}
-              <span className="battle-over-wide">RED {digits(vp.red)}–BLUE {digits(vp.blue)}</span>
-              <span className="battle-over-narrow">
-                <span data-crew="red">R{digits(vp.red)}</span>–<span data-crew="blue">B{digits(vp.blue)}</span>
-              </span>
+              <span className="battle-over-prefix">BATTLE OVER ·{" "}</span>
+              <span className="battle-over-wide">{wideResult}</span>
+              <span className="battle-over-narrow">{narrowResult}</span>
               {" "}·
             </span>
-            <button type="button" onClick={() => openFeedback(false)}>
-              [log result]
+            <button type="button" aria-label="[log result]" onClick={() => openFeedback(false)}>
+              <span className="battle-over-wide">[log result]</span>
+              <span className="battle-over-narrow">[log]</span>
             </button>
           </div>
         )}
@@ -622,7 +670,12 @@ export function Scratchpad() {
               aria-pressed={current === side}
               onClick={() => setCurrent(side)}
             >
-              {side.toUpperCase()} · {teams[side].name} ({teams[side].fighters.length})
+              <span className="side-switch-full">
+                {side.toUpperCase()} · {teams[side].name} ({teams[side].fighters.length})
+              </span>
+              <span className="side-switch-short">
+                {side.toUpperCase()} ({teams[side].fighters.length})
+              </span>
             </button>
           ))}
         </div>

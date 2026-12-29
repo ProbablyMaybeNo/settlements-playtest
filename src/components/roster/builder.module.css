@@ -343,3 +343,8 @@ dialog.picker {
     grid-template-columns: 1fr 1fr 1.25fr 1fr;
   }
 }
+@media screen and (max-width: 359px) {
+  .controls > .line > select {
+    flex: 1 0 100%;
+  }
+}

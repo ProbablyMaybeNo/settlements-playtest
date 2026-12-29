@@ -280,7 +280,14 @@ for (const viewport of screens) {
         .first()
         .click();
       if (mobile) {
-        await p.getByText(/BLUE · MIRROR/).click();
+        if (p.viewportSize()!.width <= 359) {
+          const blue = p.locator('.side-switch button[data-crew="blue"]');
+          await expect(blue).toHaveText("BLUE (1)", { useInnerText: true });
+          await blue.click();
+          await expect(p.locator('.crew[data-crew="blue"] .tui-pane-title')).toContainText(/MIRROR/);
+        } else {
+          await p.getByText(/BLUE · MIRROR/).click();
+        }
         await p.locator('.crew[data-crew="blue"] .cond-toggle').first().click();
       }
       await expect(p.locator('[data-crew="blue"] .battle-profile:visible')).toContainText("WND 2/2");

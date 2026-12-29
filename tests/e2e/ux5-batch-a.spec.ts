@@ -20,23 +20,23 @@ test.describe("UX 5/5 Batch A — Battle tracker & feedback", () => {
     await page.getByRole("group", { name: "Phase" }).getByRole("button", { name: /END/ }).click();
     const banner = page.locator(".battle-over");
     await expect(banner).toBeVisible();
-    for (const width of [1280, 768, 391]) {
+    for (const width of [1280, 768]) {
       await page.setViewportSize({ width, height: 844 });
-      await expect(banner.locator(".battle-over-wide")).toBeVisible();
-      await expect(banner.locator(".battle-over-narrow")).toBeHidden();
+      await expect(banner.locator(":scope > span > .battle-over-wide")).toBeVisible();
+      await expect(banner.locator(":scope > span > .battle-over-narrow")).toBeHidden();
       expect((await banner.innerText()).replace(/\s+/g, " ").trim()).toBe(
-        "BATTLE OVER · RED 03–BLUE 01 · [log result]",
+        "BATTLE OVER · RED WINS 03–01 · [log result]",
       );
     }
 
     // Must fit on one line at 390px and 320px
-    for (const width of [390, 340, 336, 332, 331, 320]) {
+    for (const width of [391, 390, 340, 336, 332, 331, 320]) {
       await page.setViewportSize({ width, height: 844 });
       await page.evaluate(() => document.fonts.ready);
-      await expect(banner.locator(".battle-over-wide")).toBeHidden();
-      await expect(banner.locator(".battle-over-narrow")).toBeVisible();
+      await expect(banner.locator(":scope > span > .battle-over-wide")).toBeHidden();
+      await expect(banner.locator(":scope > span > .battle-over-narrow")).toBeVisible();
       expect((await banner.innerText()).replace(/\s+/g, " ").trim()).toBe(
-        "BATTLE OVER · R03–B01 · [log result]",
+        "BATTLE OVER · RED WINS 03–01 · [log]",
       );
       const colors = await banner.evaluate((e) => {
         const crewColor = (crew: string) => {
@@ -121,7 +121,8 @@ test.describe("UX 5/5 Batch A — Battle tracker & feedback", () => {
     await expect(page.locator('.crew[data-crew="red"]')).toContainText("(0/6 active)");
     await expect(banner).toBeVisible();
     await expect(banner).toContainText("BATTLE OVER");
-    await expect(banner).toContainText("R03–B01");
+    await expect(banner.locator(":scope > span > .battle-over-narrow")).toHaveText("BLUE WINS (WIPE)");
+    await expect(banner).not.toContainText("RED WINS");
 
     const wounds = await page.evaluate(() => {
       const game = JSON.parse(localStorage.getItem("settlements.scratchpad.v1")!);
@@ -132,6 +133,7 @@ test.describe("UX 5/5 Batch A — Battle tracker & feedback", () => {
     await banner.getByRole("button", { name: "[log result]" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByLabel("Result and how it ended")).toHaveValue("BLUE");
+    await expect(dialog.getByLabel("Any withdrawal or wipe-out?")).toHaveValue("RED wiped out");
     await expect(dialog.getByLabel("Rounds played")).toHaveValue("1");
     await dialog.getByRole("button", { name: "[esc] close" }).click();
     if (await dialog.getByRole("button", { name: "[ DISCARD ]" }).count())

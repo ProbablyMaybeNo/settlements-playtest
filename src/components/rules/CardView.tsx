@@ -128,7 +128,7 @@ export function CardView({ back, card, suffix, focused, detail = focused, onFocu
             )}
           </div>
           {!card.ruleText.startsWith(card.summary) && <p className={styles.summary}>{card.summary}</p>}
-          <RichRuleText html={card.ruleHtml} owner={card.id} />
+          <RichRuleText html={card.ruleHtml} owner={card.id} underPageTitle={detail && isSinglePane} />
           <div className={styles.related}>
             {catalogue && <Link href={link(catalogue.id)}>catalogue · {catalogue.name}</Link>}
             {!!card.related.length && <span>related</span>}

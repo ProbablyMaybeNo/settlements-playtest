@@ -282,9 +282,6 @@
  .battle .crew th:nth-child(3) {width:130px}
 }
 @media screen and (max-width:767px) {
- .battle .pad:has(.side-switch) .crew tr:first-child {grid-template-columns:repeat(3,minmax(0,1fr))}
- .battle .pad:has(.side-switch) .crew tr:first-child td:nth-child(2) {grid-area:2/1/3/4}
- .battle .pad:has(.side-switch) .crew tr:first-child td:nth-child(3) {grid-area:3/1/4/4}
  .battle .pad:has(.side-switch) .crew button {min-height:44px;min-width:44px}
  .battle .pad:has(.side-switch) .crew td .mobile-label {display:inline-flex;vertical-align:middle}
  .battle .pad:has(.side-switch) .crew .tui-pips {vertical-align:middle}
@@ -420,7 +417,8 @@
 @media screen { .battle .battle-over { justify-content: flex-start; } }
 .battle .battle-over-narrow { display: none; }
 .battle .compact-stat, .battle .cond-toggle, .battle .phone-stats { display: none; }
-@media screen and (max-width: 390px) {
+/* The full result needs more room than a phone has; use the short form below tablet width. */
+@media screen and (max-width: 767px) {
   .battle .battle-over-wide { display: none; }
   .battle .battle-over-narrow { display: inline; }
   .battle .battle-over [data-crew] { color: var(--crew); }
@@ -524,4 +522,33 @@
   }
   .battle .pad .crew .mobile-tracks .phone-stats .tui-pips { display: inline-flex; flex-wrap: wrap; }
   .battle .pad .crew .mobile-tracks .tracks { padding-left: 12px; }
+}
+.battle .battle-over [data-crew] { color: var(--crew); }
+/* N-02: give the explicit result the pane's full width on the narrowest phones. */
+@media screen and (max-width: 359px) {
+  .battle .round:has(.battle-over) { padding-inline: 3px; }
+  .battle .round:has(.battle-over) > .tui-pane-top { margin-inline: -3px; }
+  .battle .round:has(.battle-over) > .tui-pane-body > div > :not(.battle-over) {
+    padding-inline: 11px;
+    box-sizing: border-box;
+  }
+  .battle .battle-over { gap: 2px; }
+}
+@media screen and (min-width: 332px) and (max-width: 359px) {
+  .battle .battle-over,
+  .battle .battle-over button { letter-spacing: -0.05em; }
+}
+
+/* R2: single-line score labels and crew switch on the narrowest phones. */
+.battle .side-switch-short { display: none; }
+@media screen and (max-width: 359px) {
+  .battle .scores .score-vp { display: none; }
+  .battle .scores .tui-meter > :first-child { white-space: nowrap; }
+  .battle .side-switch-full { display: none; }
+  .battle .side-switch-short { display: inline; }
+  .battle .side-switch button { white-space: nowrap; justify-content: center; }
+}
+/* R3: the both-wiped phone result keeps the winner and reason, which cannot fit beside the prefix. */
+@media screen and (max-width: 459px) {
+  .battle .battle-over-both .battle-over-prefix { display: none; }
 }

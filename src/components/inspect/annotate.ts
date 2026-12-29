@@ -25,7 +25,7 @@ const allowed = new Set(
 
 // The generator marks some terms with buttons. Walk their text like other
 // inline markup so existing and unmarked terms share one budget per block.
-export function annotateHtml(html: string, chip: Chip, owner?: string, suffix = "") {
+export function annotateHtml(html: string, chip: Chip, owner?: string, suffix = "", promoteH3 = false) {
   function render(nodes: Nodes, used?: Set<string>): ReactNode {
     return nodes.map((node, key) => {
       if (node.type === "text") {
@@ -46,7 +46,7 @@ export function annotateHtml(html: string, chip: Chip, owner?: string, suffix = 
           ? node.attribs.href + suffix
           : undefined;
       const element = createElement(
-        tag,
+        promoteH3 && tag === "h3" ? "h2" : tag,
         { key, href },
         tag === "br" ? undefined : render(node.children, budget),
       );
