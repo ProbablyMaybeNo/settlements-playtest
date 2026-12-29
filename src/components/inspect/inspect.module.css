@@ -62,3 +62,13 @@
   }
   @keyframes hint { from { visibility: hidden; } to { visibility: visible; } }
 }
+
+/* UX 5/5 Batch C: F-09 WCAG 2.5.8 target-size >= 24px on inline inspector links */
+@media screen {
+  .inline > a,
+  .inline > div button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
+}

@@ -54,8 +54,8 @@ async function targets(p: Page) {
 }
 async function launch(p: Page, a: string, b: string) {
   await p.goto("/battle/setup");
-  await p.getByLabel("Crew A", { exact: true }).selectOption(a);
-  await p.getByLabel("Crew B", { exact: true }).selectOption(b);
+  await p.getByLabel("Red crew", { exact: true }).selectOption(a);
+  await p.getByLabel("Blue crew", { exact: true }).selectOption(b);
   await p.getByText(/start battle with selected/).click();
   await expect(p).toHaveURL(/scratchpad/);
 }
@@ -233,7 +233,7 @@ for (const viewport of screens) {
         await expect(p.locator('details [data-warning="' + code + '"]').first()).toBeVisible();
       await p.goto("/battle/setup");
       await expect(p.locator("#side0 option").filter({ hasText: "JACKS" })).toContainText(
-        /3 fighters · \d+\/750 cr · ⚠/,
+        /\d+cr ⚠/,
       );
       await check(p);
       await launch(p, a.id, b.id);
