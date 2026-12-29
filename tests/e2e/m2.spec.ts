@@ -322,6 +322,7 @@ test("mount drains a durable queue and unknown cards return the terminal 404", a
 test("slash reaches search from Menu and narrow print keeps rule terms", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-shortcuts-ready", "true");
   await page.keyboard.press("/");
   await expect(page.getByRole("searchbox")).toBeFocused();
   await page.goto("/rules/V2-570");

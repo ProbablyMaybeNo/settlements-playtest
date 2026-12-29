@@ -79,7 +79,7 @@ export function CheatSheet() {
         right={<button onClick={() => window.print()}>[p] print 1-page sheet</button>}
       >
         <div className="orientation" data-print="hide">
-          Keep this open beside the table. Each round follows Init → Alternate Activations → End Phase.
+          Round: Init → Activations → End.
         </div>
         <h2 className="on-paper">SETTLEMENTS · ONE ROUND ON ONE PAGE · {meta.vaultRev}</h2>
         <div className="topics">

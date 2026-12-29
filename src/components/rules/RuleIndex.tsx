@@ -65,7 +65,7 @@ export function RuleIndex() {
 function Browse({ choose }: { choose: (learn: boolean) => void }) {
   const guide = useGuide(
     "rules",
-    "Filter by name, keyword or V2 number. Select a result to read its full card.",
+    "Filter by name, keyword or V2 id.",
   );
   const path = usePathname();
   const params = useSearchParams();

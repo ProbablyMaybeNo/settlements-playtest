@@ -41,9 +41,9 @@ export default function Menu() {
         </header>
         <TuiPane title="Notice">
           <p>
-            Settlements is currently being tested for balance. The rules contained in this app are
-            provisional and may change throughout the testing period. To participate click the
-            &apos;testing&apos; menu item below.
+            Settlements is a two-player tabletop skirmish game currently being tested for balance.
+            The rules contained in this app are provisional and may change throughout the testing
+            period. To participate click the &apos;testing&apos; menu item below.
           </p>
         </TuiPane>
         <nav aria-label="Main Menu">

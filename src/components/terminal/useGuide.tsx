@@ -1,35 +1,52 @@
 "use client";
 
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useId, useSyncExternalStore, type ReactNode } from "react";
+
+const listeners = new Map<string, Set<() => void>>();
+const memory = new Map<string, boolean>();
+
+function readOpen(key: string) {
+  if (memory.has(key)) return memory.get(key)!;
+  try {
+    return localStorage.getItem(key) !== "hidden";
+  } catch {
+    return true;
+  }
+}
+
+function subscribe(key: string, listener: () => void) {
+  let set = listeners.get(key);
+  if (!set) {
+    set = new Set();
+    listeners.set(key, set);
+  }
+  set.add(listener);
+  return () => {
+    set!.delete(listener);
+  };
+}
+
+function writeOpen(key: string, next: boolean) {
+  memory.set(key, next);
+  try {
+    localStorage.setItem(key, next ? "open" : "hidden");
+  } catch {
+    // Keep the disclosure usable when storage is disabled.
+  }
+  listeners.get(key)?.forEach((fn) => fn());
+}
 
 export function useGuide(name: string, content: ReactNode) {
   const id = useId();
   const key = "settlements.guide." + name;
-  const [open, setOpen] = useState(false);
-  const [desktop, setDesktop] = useState(false);
-  useEffect(() => {
-    const media = matchMedia("(min-width: 768px)");
-    function sync() {
-      setDesktop(media.matches);
-      try {
-        setOpen(media.matches && localStorage.getItem(key) !== "hidden");
-      } catch {
-        setOpen(media.matches);
-      }
-    }
-    sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, [key]);
+  const open = useSyncExternalStore(
+    (cb) => subscribe(key, cb),
+    () => readOpen(key),
+    () => true,
+  );
 
   function toggle() {
-    setOpen(!open);
-    if (!desktop) return;
-    try {
-      localStorage.setItem(key, open ? "hidden" : "open");
-    } catch {
-      // Keep the disclosure usable when storage is disabled.
-    }
+    writeOpen(key, !open);
   }
 
   return {
@@ -41,7 +58,7 @@ export function useGuide(name: string, content: ReactNode) {
         aria-controls={id}
         onClick={toggle}
       >
-        {open && desktop ? "[hide guide]" : "[? guide]"}
+        {open ? "[hide guide]" : "[? guide]"}
       </button>
     ),
     strip: (

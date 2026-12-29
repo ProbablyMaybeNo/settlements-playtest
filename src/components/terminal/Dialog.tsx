@@ -1,7 +1,10 @@
 "use client";
 
-import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import styles from "./terminal.module.css";
+
+let sequence = 0;
 
 type Props = {
   title: string;
@@ -14,13 +17,48 @@ type Props = {
 
 export function Dialog({ title, children, onDismiss, form, className, titleAction }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
+  const dismissRef = useRef(onDismiss);
+  const alive = useRef(true);
+  useEffect(() => {
+    dismissRef.current = onDismiss;
+  }, [onDismiss]);
+
+  useEffect(() => {
+    const id = ++sequence;
+    const arm = () => {
+      window.history.pushState({ ...(window.history.state ?? {}), settlementsDialog: id }, "");
+    };
+    try {
+      arm();
+    } catch {
+      return;
+    }
+    function onPop() {
+      if (window.history.state?.settlementsDialog === id) return;
+      flushSync(() => dismissRef.current());
+      // Some dialogs decline dismissal, for example to confirm discarding a draft.
+      if (alive.current) {
+        try {
+          arm();
+        } catch {
+          // The dialog can still be closed with its controls.
+        }
+      }
+    }
+    window.addEventListener("popstate", onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+    };
+  }, []);
 
   useLayoutEffect(() => {
     const dialog = ref.current!;
     const trigger = document.activeElement;
+    alive.current = true;
     dialog.showModal();
     dialog.querySelector<HTMLElement>("[data-initial]")?.focus();
     return () => {
+      alive.current = false;
       dialog.close();
       if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
     };
