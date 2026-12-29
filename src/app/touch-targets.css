@@ -9,26 +9,38 @@
   html body .guide-item > summary::before {
     content: "";
     position: absolute;
-    top: 50%;
-    left: 50%;
+    /* TouchTargets sets these values to keep neighbouring hit areas separate. */
+    top: var(--hit-top, 50%);
+    left: var(--hit-left, 50%);
     right: auto;
     bottom: auto;
-    transform: translate(-50%, -50%);
-    width: 100%;
-    height: 100%;
-    min-width: 44px;
-    min-height: 44px;
+    transform: var(--hit-transform, translate(-50%, -50%));
+    width: var(--hit-width, 100%);
+    height: var(--hit-height, 100%);
+    min-width: var(--hit-min, 44px);
+    min-height: var(--hit-min, 44px);
+    box-sizing: border-box;
     z-index: 0;
     background: transparent;
   }
 
   /* Rule links retain their existing link target over the whole row. */
   html body a[data-result]::after {
-    top: 50%;
+    top: var(--hit-top, 50%);
+    left: var(--hit-left, 0);
+    right: auto;
     bottom: auto;
-    height: 100%;
-    min-height: 44px;
-    transform: translateY(-50%);
+    width: var(--hit-width, 100%);
+    height: var(--hit-height, 100%);
+    min-height: var(--hit-min, 44px);
+    transform: var(--hit-transform, translateY(-50%));
+    box-sizing: border-box;
   }
+}
 
+/* Give tablet fighter rows room for non-overlapping 44px vertical hit areas. */
+@media screen and (min-width: 768px) and (max-width: 1023px) {
+  html body .battle .pad .crew table > tbody > tr[data-selected] {
+    height: 44px;
+  }
 }

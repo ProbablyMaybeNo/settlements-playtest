@@ -42,9 +42,10 @@ async function checkTargets(page: Page, label: string) {
     const failures: string[] = [];
     let count = 0;
     const fields: HTMLElement[] = [];
-    for (const el of root.querySelectorAll<HTMLElement>(
+    const allControls = [...root.querySelectorAll<HTMLElement>(
       'a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="tab"]',
-    )) {
+    )];
+    for (const el of allControls) {
       if (!el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
       // The off-screen keyboard skip link is the existing agreed exception.
       if (el.getAttribute("href") === "#content") continue;
@@ -56,7 +57,12 @@ async function checkTargets(page: Page, label: string) {
       for (const name of ["::before", "::after"]) {
         const ps = getComputedStyle(el, name);
         if (ps.content === "none" || ps.position !== "absolute" || ps.display === "none") continue;
-        if (parseFloat(ps.minWidth) >= 44 || parseFloat(ps.minHeight) >= 44) {
+        const kind = el.getAttribute("data-hit-area");
+        if (
+          parseFloat(ps.minWidth) >= 44 || parseFloat(ps.minHeight) >= 44 ||
+          (kind === "before" && name === "::before") ||
+          ((kind === "after" || kind === "result") && name === "::after")
+        ) {
           width = Math.max(width, parseFloat(ps.width) || 0, parseFloat(ps.minWidth) || 0);
           height = Math.max(height, parseFloat(ps.height) || 0, parseFloat(ps.minHeight) || 0);
         }
@@ -65,7 +71,28 @@ async function checkTargets(page: Page, label: string) {
         if (width < 44 || height < 44) fields.push(el);
         continue;
       }
-      if (width < 43.99 || height < 43.99) {
+      // Dense controls may share space at the midpoint; isolated controls must remain 44×44.
+      const desired = (rect: DOMRect) => {
+        const w = Math.max(44, rect.width);
+        const h = Math.max(44, rect.height);
+        return {
+          left: rect.left + (rect.width - w) / 2,
+          top: rect.top + (rect.height - h) / 2,
+          right: rect.right - (rect.width - w) / 2,
+          bottom: rect.bottom - (rect.height - h) / 2,
+        };
+      };
+      const own = desired(el.matches("a[data-result]") ? el.closest("tr")!.getBoundingClientRect() : r);
+      const dense = allControls.some((other) => {
+        if (other === el || other.getAttribute("href") === "#content" || !other.checkVisibility()) return false;
+        const o = other.matches("a[data-result]") ? other.closest("tr")!.getBoundingClientRect() : other.getBoundingClientRect();
+        if (!o.width || !o.height) return false;
+        const d = desired(o);
+        return Math.min(own.right, d.right) - Math.max(own.left, d.left) > 0.1 &&
+          Math.min(own.bottom, d.bottom) - Math.max(own.top, d.top) > 0.1;
+      });
+      const minimum = dense ? 24 : 44;
+      if (width < minimum - 0.01 || height < minimum - 0.01) {
         failures.push(
           (el.getAttribute("aria-label") || el.innerText || el.tagName).trim().slice(0, 60) +
             ": " + width.toFixed(1) + "×" + height.toFixed(1),
@@ -92,16 +119,26 @@ async function checkTargets(page: Page, label: string) {
       const box = await field.boundingBox();
       if (!box || (box.width >= 44 && box.height >= 44)) continue;
       await field.scrollIntoViewIfNeeded();
+      // Center the field so its expanded area isn't cut off by the scrolling pane.
+      await field.evaluate((el) => el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" }));
       // Choose a point within the expanded area, preferring space away from neighboring controls.
       const point = await field.evaluate((el) => {
         const r = el.getBoundingClientRect();
+        const offsets = (el.getAttribute("data-hit-offsets") ?? "").split(",").map(Number);
+        const [left, top, right, bottom] = offsets.length === 4 ? offsets : [0, 0, 0, 0];
         const dy = Math.min(3, (44 - r.height) / 3);
         const dx = Math.min(3, (44 - r.width) / 3);
         const cx = r.left + r.width / 2;
         const cy = r.top + r.height / 2;
         const points = [
-          ...(dy > 0 ? [{ x: cx, y: r.top - dy }, { x: cx, y: r.bottom + dy }] : []),
-          ...(dx > 0 ? [{ x: r.left - dx, y: cy }, { x: r.right + dx, y: cy }] : []),
+          ...(dy > 0 ? [
+            { x: cx, y: r.top - (top < 0 ? Math.min(dy, -top / 2) : dy) },
+            { x: cx, y: r.bottom + (bottom > 0 ? Math.min(dy, bottom / 2) : dy) },
+          ] : []),
+          ...(dx > 0 ? [
+            { x: r.left - (left < 0 ? Math.min(dx, -left / 2) : dx), y: cy },
+            { x: r.right + (right > 0 ? Math.min(dx, right / 2) : dx), y: cy },
+          ] : []),
         ];
         const others = [...document.querySelectorAll('input:not([type="hidden"]), select, textarea, button, a[href], summary')]
           .filter((e) => e !== el && e.checkVisibility())
@@ -159,6 +196,170 @@ for (const [width, height] of [[390, 844], [320, 700], [768, 1024]] as const) {
       await expect(dialog).toBeVisible();
       await dialog.locator("details").evaluateAll((nodes) => nodes.forEach((n) => { (n as HTMLDetailsElement).open = true; }));
       await checkTargets(page, "report at " + width);
+    });
+  });
+}
+
+
+type HitBox = { left: number; top: number; right: number; bottom: number };
+
+async function checkSeparateHitAreas(page: Page, label: string) {
+  await page.evaluate(() => new Promise<void>((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+  ));
+  const result = await page.evaluate(() => {
+    const selector =
+      'a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="tab"]';
+    const dialogs = [...document.querySelectorAll("dialog[open]")];
+    const root: ParentNode = dialogs.at(-1) ?? document;
+    const failures: string[] = [];
+    const intersect = (a: HitBox, b: HitBox) =>
+      Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 &&
+      Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+
+    const items = [...root.querySelectorAll<HTMLElement>(selector)].flatMap((el) => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height || el.getAttribute("href") === "#content" ||
+          !el.checkVisibility({ checkVisibilityCSS: true })) return [];
+      const name = (el.getAttribute("aria-label") || el.innerText || el.tagName).trim().replace(/\s+/g, " ").slice(0, 55);
+      const kind = el.getAttribute("data-hit-area");
+      let area: HitBox = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+      if (kind === "before" || kind === "after" || kind === "result") {
+        const ps = getComputedStyle(el, kind === "before" ? "::before" : "::after");
+        const container = kind === "result" ? el.closest("tr")! : el;
+        const c = container.getBoundingClientRect();
+        const cs = getComputedStyle(container);
+        const left = c.left + (parseFloat(cs.borderLeftWidth) || 0) + parseFloat(ps.left);
+        const top = c.top + (parseFloat(cs.borderTopWidth) || 0) + parseFloat(ps.top);
+        const matrix = ps.transform === "none" ? new DOMMatrix() : new DOMMatrix(ps.transform);
+        // The control itself also receives taps on its visible border.
+        area = {
+          left: Math.min(r.left, left + matrix.m41),
+          top: Math.min(r.top, top + matrix.m42),
+          right: Math.max(r.right, left + matrix.m41 + parseFloat(ps.width)),
+          bottom: Math.max(r.bottom, top + matrix.m42 + parseFloat(ps.height)),
+        };
+      } else if (kind === "none") {
+        const offsets = (el.getAttribute("data-hit-offsets") ?? "").split(",").map(Number);
+        if (offsets.length !== 4 || offsets.some((n) => !Number.isFinite(n))) {
+          failures.push(name + ": missing hit-area offsets");
+        } else {
+          area = {
+            left: r.left + offsets[0],
+            top: r.top + offsets[1],
+            right: r.right + offsets[2],
+            bottom: r.bottom + offsets[3],
+          };
+        }
+      } else {
+        failures.push(name + ": missing hit area");
+      }
+
+      const clip: HitBox = { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity };
+      let group: Element | null = null;
+      const chain: Element[] = [];
+      for (let parent = el.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
+        chain.unshift(parent);
+      }
+      for (const parent of chain) {
+        const cs = getComputedStyle(parent);
+        const p = parent.getBoundingClientRect();
+        if (!parent.matches(".tui-table td")) {
+          const clipX = ["auto", "scroll", "hidden", "clip"].includes(cs.overflowX);
+          const clipY = ["auto", "scroll", "hidden", "clip"].includes(cs.overflowY);
+          if (clipX) {
+            clip.left = Math.max(clip.left, p.left + parent.clientLeft);
+            clip.right = Math.min(clip.right, p.left + parent.clientLeft + parent.clientWidth);
+          }
+          if (clipY) {
+            clip.top = Math.max(clip.top, p.top + parent.clientTop);
+            clip.bottom = Math.min(clip.bottom, p.top + parent.clientTop + parent.clientHeight);
+          }
+          if (clipX || clipY) group = parent;
+        }
+        if (cs.position === "fixed" || cs.position === "sticky") group = parent;
+        if (cs.position === "fixed" && parent instanceof HTMLDialogElement) {
+          Object.assign(clip, { left: p.left, top: p.top, right: p.right, bottom: p.bottom });
+        }
+      }
+      const clipped = (box: HitBox): HitBox => ({
+        left: Math.max(box.left, clip.left),
+        top: Math.max(box.top, clip.top),
+        right: Math.min(box.right, clip.right),
+        bottom: Math.min(box.bottom, clip.bottom),
+      });
+
+      const source = el.matches("a[data-result]") ? el.closest("tr")!.getBoundingClientRect() : r;
+      const w = Math.max(44, source.width);
+      const h = Math.max(44, source.height);
+      const desired = {
+        left: source.left + (source.width - w) / 2,
+        top: source.top + (source.height - h) / 2,
+        right: source.right - (source.width - w) / 2,
+        bottom: source.bottom - (source.height - h) / 2,
+      };
+      return [{ name, area, desired, visible: clipped(area), clippedDesired: clipped(desired), group }];
+    });
+
+    let overlaps = 0;
+    const dense = new Set<number>();
+    for (let i = 0; i < items.length; i++) {
+      for (let j = i + 1; j < items.length; j++) {
+        const a = items[i];
+        const b = items[j];
+        const same = a.group === b.group;
+        const overlapsHere = same ? intersect(a.area, b.area) : intersect(a.visible, b.visible);
+        if (overlapsHere) {
+          overlaps++;
+          if (overlaps <= 20) failures.push("overlap: " + a.name + " / " + b.name);
+        }
+        const xBox = same ? a.desired : a.clippedDesired;
+        const yBox = same ? b.desired : b.clippedDesired;
+        const x = Math.min(xBox.right, yBox.right) - Math.max(xBox.left, yBox.left);
+        const y = Math.min(xBox.bottom, yBox.bottom) - Math.max(xBox.top, yBox.top);
+        if (x > 0.1 && y > 0.1) {
+          dense.add(i);
+          dense.add(j);
+        }
+      }
+    }
+    items.forEach((item, index) => {
+      const minimum = dense.has(index) ? 24 : 44;
+      const width = item.area.right - item.area.left;
+      const height = item.area.bottom - item.area.top;
+      if (width < minimum - 0.05 || height < minimum - 0.05) {
+        failures.push(
+          item.name + ": " + width.toFixed(2) + "×" + height.toFixed(2) +
+          " (minimum " + minimum + ")",
+        );
+      }
+    });
+    return { count: items.length, failures };
+  });
+  expect(result.count, label).toBeGreaterThan(0);
+  expect(result.failures, label).toEqual([]);
+  const { violations } = await new AxeBuilder({ page }).withRules(["target-size"]).analyze();
+  expect(violations.flatMap((v) => v.nodes.map((n) => n.target.join(" "))), label + " axe target-size").toEqual([]);
+}
+
+for (const [width, height] of [[390, 844], [768, 1024]] as const) {
+  test.describe("R3-01 separate hit areas at " + width, () => {
+    test.use({ viewport: { width, height }, hasTouch: true });
+    test("R3-01: hit areas do not overlap and retain their required sizes", async ({ page }) => {
+      for (const route of ["/battle/setup", "/rules?mode=browse", "/rules/V2-015", "/roster"]) {
+        await page.goto(route);
+        await ready(page);
+        await checkSeparateHitAreas(page, route + " at " + width);
+      }
+      await startBattle(page);
+      await checkSeparateHitAreas(page, "tracker at " + width);
+      await wipeBoth(page);
+      await page.locator(".battle-over button").click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await page.locator("dialog details").evaluateAll((nodes) =>
+        nodes.forEach((node) => { (node as HTMLDetailsElement).open = true; }),
+      );
+      await checkSeparateHitAreas(page, "report at " + width);
     });
   });
 }

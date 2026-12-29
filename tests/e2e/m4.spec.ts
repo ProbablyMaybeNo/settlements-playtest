@@ -190,29 +190,29 @@ for (const [width, height] of [
     const problems = await panel.locator("*:visible").evaluateAll((nodes) => {
       // Transparent touch extensions may add a few pixels without moving visible content.
       // Measure the same nodes with those horizontal extensions removed to retain the content check.
-      const styles: CSSStyleDeclaration[] = [];
-      const visit = (rules: CSSRuleList) => {
-        for (const rule of Array.from(rules)) {
-          if (rule instanceof CSSStyleRule) {
-            if (
-              rule.selectorText.includes("button:not([data-inspect-id])") &&
-              rule.style.minWidth === "44px"
-            ) styles.push(rule.style);
-          } else if ("cssRules" in rule) {
-            visit((rule as CSSGroupingRule).cssRules);
-          }
-        }
-      };
-      for (const sheet of Array.from(document.styleSheets)) visit(sheet.cssRules);
+      const layers = [...document.querySelectorAll<HTMLElement>("[data-hit-area]")].filter(
+        (el) => el.dataset.hitArea !== "none",
+      );
+      const saved = layers.map((el) => ({
+        el,
+        left: el.style.getPropertyValue("--hit-left"),
+        width: el.style.getPropertyValue("--hit-width"),
+      }));
       const expandedHitAreas = new Set<Element>();
-      if (styles.length) {
-        for (const style of styles) style.setProperty("min-width", "0px");
+      if (layers.length) {
         try {
+          for (const { el } of saved) {
+            el.style.setProperty("--hit-left", "0px");
+            el.style.setProperty("--hit-width", "100%");
+          }
           for (const node of nodes) {
             if (!node.clientWidth || node.scrollWidth <= node.clientWidth + 1) expandedHitAreas.add(node);
           }
         } finally {
-          for (const style of styles) style.setProperty("min-width", "44px");
+          for (const { el, left, width } of saved) {
+            el.style.setProperty("--hit-left", left);
+            el.style.setProperty("--hit-width", width);
+          }
         }
       }
       return nodes.flatMap((node) => {
