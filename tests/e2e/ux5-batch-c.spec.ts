@@ -39,7 +39,8 @@ test.describe("UX 5/5 Batch C — Roster, pickers, Red/Blue names & a11y target 
       await page.goto("/roster");
       await page.evaluate(() => document.fonts.ready);
 
-      await expect(page.locator("table thead")).toContainText("wnd/arm");
+      const wndAfter = await page.locator("table thead th").filter({ hasText: /^wnd$/ }).evaluate((el) => getComputedStyle(el, "::after").content);
+      expect(wndAfter).toBe('"/arm"');
       await expect(page.locator("table tbody tr").first()).toContainText("2/2");
       await expect(page.locator("table tbody tr").first()).not.toContainText("A2");
       await expect(page.locator("table tbody tr").first()).toContainText(/LEADER/i);

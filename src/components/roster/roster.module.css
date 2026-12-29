@@ -178,8 +178,10 @@
 
 /* UX 5/5 Batch C: F-06 mobile roster labels & tap hint */
 .mobileHint { display: none; }
+.wndArm {}
 @media screen and (max-width: 767px) {
   .mobileHint { display: inline; color: var(--st-text-muted); }
+  .wndArm::after { content: "/arm"; }
   .roster .table tr > :is(td, th):nth-child(2) { width: 9ch; }
   .roster .table tr > :is(td, th):nth-child(10) { width: 8ch; padding-right: 12px; }
 }

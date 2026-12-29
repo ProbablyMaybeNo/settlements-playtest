@@ -35,7 +35,7 @@
 }
 
 /* UX 5/5 Batch C: F-09 WCAG 2.5.8 target-size >= 24px on rule-card links */
-@media screen {
+@media screen and (min-width: 768px) {
   .related > *,
   .reader a {
     display: inline-flex;

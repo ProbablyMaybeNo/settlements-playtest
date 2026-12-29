@@ -397,9 +397,8 @@ function LiveRoster({ crew, onNew }: { crew: Crew; onNew: (id: string) => void }
               <th>role</th>
               <th title="Cost in Credits">pts</th>
               {columns.map((key) => (
-                <th key={key}>
+                <th key={key} className={key === "WND" ? styles.wndArm : undefined}>
                   {key.toLowerCase()}
-                  {key === "WND" && <span className={styles.mobileArmour}>/arm</span>}
                 </th>
               ))}
               <th>loadout</th>
