@@ -1,6 +1,7 @@
 "use client";
 
-import { useContext, useRef, useState, useSyncExternalStore } from "react";
+import { useContext, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { InspectChip, InspectProvider, InlineInspector } from "../inspect/Inspect";
@@ -301,6 +302,19 @@ function CrewPane({
           const selected = i === index;
           const open = expanded === id;
           const panelId = "fighter-conditions-" + crew + "-" + id;
+          const openDetails = (event: MouseEvent<HTMLButtonElement>, stat: number) => {
+            event.stopPropagation();
+            const tbody = event.currentTarget.closest("tbody")!;
+            flushSync(() => {
+              select(i);
+              setExpanded(id);
+            });
+            const groups = tbody.querySelectorAll(".mobile-tracks .phone-stats [role='group']");
+            const target =
+              groups[stat]?.querySelector<HTMLButtonElement>(".tui-pip-btn") ??
+              tbody.querySelector<HTMLButtonElement>(".mobile-tracks button");
+            target?.focus();
+          };
           return (
             <tbody key={id}>
               <tr data-selected={selected} data-crew={crew} onClick={() => select(i)}>
@@ -323,9 +337,10 @@ function CrewPane({
                   <button
                     type="button"
                     className="compact-stat"
-                    aria-label={`Decrease ${name} wounds: ${f.wounds} remaining`}
-                    aria-disabled={!f.wounds}
-                    onClick={() => dispatch({ type: "wounds", id, value: Math.max(0, f.wounds - 1) })}
+                    aria-label={`${name} wounds ${f.wounds}, open details`}
+                    aria-expanded={open}
+                    aria-controls={open ? panelId : undefined}
+                    onClick={(event) => openDetails(event, 0)}
                   >
                     {f.wounds}
                   </button>
@@ -343,9 +358,10 @@ function CrewPane({
                   <button
                     type="button"
                     className="compact-stat"
-                    aria-label={`Increase ${name} stress: ${f.stress} of 5`}
-                    aria-disabled={f.stress >= 5}
-                    onClick={() => dispatch({ type: "stress", id, value: Math.min(5, f.stress + 1) })}
+                    aria-label={`${name} stress ${f.stress}, open details`}
+                    aria-expanded={open}
+                    aria-controls={open ? panelId : undefined}
+                    onClick={(event) => openDetails(event, 1)}
                   >
                     {f.stress}
                   </button>

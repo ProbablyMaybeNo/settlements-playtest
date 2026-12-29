@@ -270,6 +270,8 @@ for (const viewport of screens) {
       const c = fixture("mirror", 1);
       await seed(p, c, fixture("empty", 0));
       await launch(p, c.id, c.id);
+      if (mobile)
+        await p.locator('.crew[data-crew="red"] tr[data-selected]').filter({ hasText: "mirror-1" }).locator(".compact-stat").first().click();
       await p
         .getByRole("button", { name: /Decrease mirror-1 wounds/ })
         .first()

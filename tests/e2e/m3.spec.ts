@@ -191,17 +191,23 @@ for (const viewport of screens) {
           .filter({ has: page.getByText(name, { exact: false }) })
           .first();
         await row.getByRole("button", { name: /ACT/ }).click();
-        await row
+        if (mobile) await row.locator(".compact-stat").first().click();
+        const stats = mobile ? row.locator("xpath=..").locator(".phone-stats:visible") : row;
+        await stats
           .getByRole("button", { name: /Decrease .* wounds/ })
           .first()
           .click();
-        await row
+        await stats
           .getByRole("button", { name: /Increase .* stress/ })
           .first()
           .click();
         await row.getByText("●OK").click();
         await row.getByText("●PIN").click();
-        if (mobile) await pad.getByRole("button", { name: name + " cond and details", exact: true }).click();
+        if (mobile)
+          await expect(pad.getByRole("button", { name: name + " cond and details", exact: true })).toHaveAttribute(
+            "aria-expanded",
+            "true",
+          );
         const tracks = page.getByRole("group", { name: name + " conditions and tracks" });
         for (const condition of conditions)
           await tracks.getByText(condition.split(" ")[0], { exact: false }).click();

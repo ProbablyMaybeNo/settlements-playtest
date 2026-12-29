@@ -199,15 +199,18 @@ test.describe("UX 5/5 Batch A — Battle tracker & feedback", () => {
       await expect(juno).toHaveAttribute("aria-expanded", "false");
       await expect(red.locator(".mobile-tracks:visible")).toHaveCount(0);
 
-      // Compact stats change the same saved values; the expanded pips restore them.
-      const wound = rows.first().getByRole("button", { name: /Decrease MARA wounds/ });
-      await wound.click();
-      await expect(wound).toHaveText("1");
-      const stress = rows.first().getByRole("button", { name: /Increase MARA stress/ });
-      await stress.click();
-      await expect(stress).toHaveText("1");
+      // Compact stats open the panel; only the full pips change the counts.
+      const wound = rows.first().locator(".compact-stat").first();
+      await expect(wound).toHaveAccessibleName("MARA wounds 2, open details");
+      const stress = rows.first().locator(".compact-stat").nth(1);
       const mara = red.getByRole("button", { name: "MARA cond and details", exact: true });
-      await mara.click();
+      await wound.click();
+      await expect(wound).toHaveText("2");
+      await expect(panel).toBeVisible();
+      await panel.getByRole("button", { name: "Decrease MARA wounds" }).first().click();
+      await panel.getByRole("button", { name: "Increase MARA stress" }).first().click();
+      await expect(wound).toHaveText("1");
+      await expect(stress).toHaveText("1");
       await panel.getByRole("button", { name: "Increase MARA wounds" }).first().click();
       await panel.getByRole("button", { name: "Decrease MARA stress" }).first().click();
       await expect(wound).toHaveText("2");
@@ -219,6 +222,96 @@ test.describe("UX 5/5 Batch A — Battle tracker & feedback", () => {
         await checkRows();
       }
     }
+  });
+
+  test("F-03: phone wound and stress values open details without changing counts", async ({ page }) => {
+    const counts = () =>
+      page.evaluate(() => {
+        const saved = JSON.parse(localStorage.getItem("settlements.scratchpad.v1") ?? "null");
+        return saved
+          ? Object.fromEntries(
+              Object.entries(saved.fighters as Record<string, { wounds: number; stress: number }>).map(
+                ([id, f]) => [id, { wounds: f.wounds, stress: f.stress }],
+              ),
+            )
+          : null;
+      });
+    for (const [width, height] of [[390, 844], [320, 700]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/battle/scratchpad");
+      const red = page.locator(".crew[data-crew='red']");
+      for (const [name, stat] of [["MARA", "wounds"], ["MARA", "stress"], ["JUNO", "wounds"], ["JUNO", "stress"]] as const) {
+        const row = red.locator("tbody > tr[data-selected]").filter({
+          has: page.getByRole("button", { name, exact: true }),
+        });
+        const trigger = row.locator(".compact-stat").nth(stat === "wounds" ? 0 : 1);
+        await expect(trigger).toBeVisible();
+        const before = await red.locator("tbody > tr[data-selected] .compact-stat").allInnerTexts();
+        const savedBefore = await counts();
+        const value = await trigger.innerText();
+        await expect(trigger).toHaveAccessibleName(name + " " + stat + " " + value + ", open details");
+        await expect(trigger).toHaveAttribute("aria-expanded", "false");
+        const size = (await trigger.boundingBox())!;
+        expect(size.height).toBeGreaterThanOrEqual(44);
+        expect(size.width).toBeGreaterThanOrEqual(44);
+
+        if (stat === "stress" && name === "MARA") {
+          await trigger.focus();
+          await page.keyboard.press("Enter");
+        } else {
+          await trigger.click();
+        }
+
+        const panel = red.locator(".mobile-tracks:visible");
+        await expect(panel).toHaveCount(1);
+        await expect(row.locator("xpath=..").locator(".mobile-tracks")).toBeVisible();
+        await expect(panel.getByRole("group", { name: name + " wounds", exact: true })).toBeVisible();
+        await expect(panel.getByRole("group", { name: name + " stress", exact: true })).toBeVisible();
+        await expect(trigger).toHaveAttribute("aria-expanded", "true");
+        await expect(row.locator(".cond-toggle")).toHaveAttribute("aria-expanded", "true");
+        expect(await trigger.getAttribute("aria-controls")).toBe(await panel.getAttribute("id"));
+        expect(await panel.evaluate((e) => e.contains(document.activeElement))).toBe(true);
+        await expect(
+          panel.getByRole("group", { name: name + " " + stat, exact: true }).locator(".tui-pip-btn").first(),
+        ).toBeFocused();
+        expect(await red.locator("tbody > tr[data-selected] .compact-stat").allInnerTexts()).toEqual(before);
+
+        // Opening an already expanded panel keeps it open and leaves counts unchanged.
+        await trigger.click();
+        await expect(panel).toHaveCount(1);
+        expect(await panel.evaluate((e) => e.contains(document.activeElement))).toBe(true);
+        expect(await red.locator("tbody > tr[data-selected] .compact-stat").allInnerTexts()).toEqual(before);
+        const savedAfter = await counts();
+        if (savedBefore && savedAfter) expect(savedAfter).toEqual(savedBefore);
+
+        await row.locator(".cond-toggle").click();
+        await expect(trigger).toHaveAttribute("aria-expanded", "false");
+        await expect(panel).toHaveCount(0);
+      }
+    }
+
+    // Zero wounds remains an enabled trigger.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/battle/scratchpad");
+    const juno = page.locator(".crew[data-crew='red'] tbody").nth(1);
+    await juno.locator(".compact-stat").first().click();
+    await juno.locator(".mobile-tracks").getByRole("button", { name: "Decrease JUNO wounds" }).first().click();
+    await page.keyboard.press("Escape");
+    await juno.locator(".cond-toggle").click();
+    const zero = juno.getByRole("button", { name: "JUNO wounds 0, open details", exact: true });
+    await zero.click();
+    await expect(zero).toHaveText("0");
+    await expect(zero).toHaveAttribute("aria-expanded", "true");
+
+    // Desktop pips still change counts directly.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const red = page.locator(".crew[data-crew='red']");
+    const mara = red.locator("tbody").first();
+    await expect(red.locator(".compact-stat:visible")).toHaveCount(0);
+    const pips = mara.locator("tr[data-selected]").getByRole("group", { name: "MARA wounds", exact: true });
+    await expect(pips.locator("[data-filled=true]")).toHaveCount(2);
+    await pips.getByRole("button", { name: "Decrease MARA wounds" }).first().click();
+    await expect(pips.locator("[data-filled=true]")).toHaveCount(1);
   });
 
   test("F-03: tablet keeps the selected fighter's condition panel", async ({ page }) => {
