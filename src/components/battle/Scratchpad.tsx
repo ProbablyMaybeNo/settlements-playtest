@@ -224,6 +224,32 @@ function Tracks({ fighter, record }: { fighter: Fighter; record: RecordSheet }) 
   );
 }
 
+function PhoneStats({ fighter, record }: { fighter: Fighter; record: RecordSheet }) {
+  const { id, name, stats } = fighter;
+  return (
+    <div className="phone-stats">
+      <div>
+        <InspectChip entry={helpEntry("wnd")} />
+        <TuiPips
+          label={name + " wounds"}
+          value={record.wounds}
+          max={stats.WND}
+          onChange={(value) => dispatch({ type: "wounds", id, value })}
+        />
+      </div>
+      <div>
+        <InspectChip entry={helpEntry("str")} label="stress" />
+        <TuiPips
+          label={name + " stress"}
+          value={record.stress}
+          max={5}
+          onChange={(value) => dispatch({ type: "stress", id, value })}
+        />
+      </div>
+    </div>
+  );
+}
+
 function CrewPane({
   snapshot,
   hidden,
@@ -240,6 +266,7 @@ function CrewPane({
   select: (index: number) => void;
 }) {
   const team = snapshot.fighters;
+  const [expanded, setExpanded] = useState<string | null>(null);
   const active = team.filter(({ id }) => {
     const f = fighters[id];
     return f.wounds && f.casualty !== "DOWN" && f.casualty !== "UNCONSCIOUS";
@@ -272,6 +299,8 @@ function CrewPane({
         {team.map(({ id, name, stats }, i) => {
           const f = fighters[id];
           const selected = i === index;
+          const open = expanded === id;
+          const panelId = "fighter-conditions-" + crew + "-" + id;
           return (
             <tbody key={id}>
               <tr data-selected={selected} data-crew={crew} onClick={() => select(i)}>
@@ -291,6 +320,15 @@ function CrewPane({
                     max={stats.WND}
                     onChange={(value) => dispatch({ type: "wounds", id, value })}
                   />
+                  <button
+                    type="button"
+                    className="compact-stat"
+                    aria-label={`Decrease ${name} wounds: ${f.wounds} remaining`}
+                    aria-disabled={!f.wounds}
+                    onClick={() => dispatch({ type: "wounds", id, value: Math.max(0, f.wounds - 1) })}
+                  >
+                    {f.wounds}
+                  </button>
                 </td>
                 <td>
                   <span className="mobile-label">
@@ -302,6 +340,15 @@ function CrewPane({
                     max={5}
                     onChange={(value) => dispatch({ type: "stress", id, value })}
                   />
+                  <button
+                    type="button"
+                    className="compact-stat"
+                    aria-label={`Increase ${name} stress: ${f.stress} of 5`}
+                    aria-disabled={f.stress >= 5}
+                    onClick={() => dispatch({ type: "stress", id, value: Math.min(5, f.stress + 1) })}
+                  >
+                    {f.stress}
+                  </button>
                 </td>
                 <td>
                   <span className="mobile-label">
@@ -320,14 +367,50 @@ function CrewPane({
                   </button>
                 </td>
                 <td>
-                  {f.downRound && "R" + f.downRound + " "}
-                  {f.conditions.map((c) => "*" + c).join(" ") || "–"}
+                  <span className="condition-summary">
+                    {f.downRound && "R" + f.downRound + " "}
+                    {f.conditions.map((c) => "*" + c).join(" ") || "–"}
+                  </span>
+                  <button
+                    type="button"
+                    className="cond-toggle"
+                    aria-label={name + " cond and details"}
+                    aria-expanded={open}
+                    aria-controls={open ? panelId : undefined}
+                    data-active={f.conditions.length > 0 || !!f.downRound}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      if (!open) select(i);
+                      setExpanded(open ? null : id);
+                    }}
+                  >
+                    {f.conditions.length || f.downRound ? "*cond" : "cond"}
+                  </button>
                 </td>
               </tr>
-              {selected && (
-                <tr className="mobile-tracks">
-                  <td colSpan={6}>{tracks}</td>
+              {selected && open ? (
+                <tr className="mobile-tracks" id={panelId} data-tablet="true" data-phone="true">
+                  <td colSpan={6}>
+                    <PhoneStats fighter={team[i]} record={f} />
+                    {tracks}
+                  </td>
                 </tr>
+              ) : (
+                <>
+                  {selected && (
+                    <tr className="mobile-tracks" data-tablet="true" data-phone="false">
+                      <td colSpan={6}>{tracks}</td>
+                    </tr>
+                  )}
+                  {open && (
+                    <tr className="mobile-tracks" id={panelId} data-tablet="false" data-phone="true">
+                      <td colSpan={6}>
+                        <PhoneStats fighter={team[i]} record={f} />
+                        <Tracks fighter={team[i]} record={f} />
+                      </td>
+                    </tr>
+                  )}
+                </>
               )}
             </tbody>
           );
@@ -497,7 +580,12 @@ export function Scratchpad() {
         {battleOver && (
           <div className="battle-over" role="status">
             <span>
-              <span className="battle-over-word">BATTLE </span>OVER · RED {digits(vp.red)}–BLUE {digits(vp.blue)}
+              BATTLE OVER ·{" "}
+              <span className="battle-over-wide">RED {digits(vp.red)}–BLUE {digits(vp.blue)}</span>
+              <span className="battle-over-narrow">
+                <span data-crew="red">R{digits(vp.red)}</span>–<span data-crew="blue">B{digits(vp.blue)}</span>
+              </span>
+              {" "}·
             </span>
             <button type="button" onClick={() => openFeedback(false)}>
               [log result]

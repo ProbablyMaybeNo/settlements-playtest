@@ -201,6 +201,7 @@ for (const viewport of screens) {
           .click();
         await row.getByText("●OK").click();
         await row.getByText("●PIN").click();
+        if (mobile) await pad.getByRole("button", { name: name + " cond and details", exact: true }).click();
         const tracks = page.getByRole("group", { name: name + " conditions and tracks" });
         for (const condition of conditions)
           await tracks.getByText(condition.split(" ")[0], { exact: false }).click();
@@ -230,6 +231,11 @@ for (const viewport of screens) {
       await expect(pad.getByText("✗DOWN")).toHaveCount(2);
       await next.click();
       await expect(round).toHaveText("rnd 02/06");
+      if (mobile) {
+        await expect(pad.locator(".mobile-tracks:visible")).toHaveCount(0);
+        for (const name of leaders)
+          await pad.getByRole("button", { name: name + " cond and details", exact: true }).click();
+      }
       await expect(pad.locator(".tracks:visible [aria-pressed=true]")).toHaveCount(14);
       await expect(pad.getByText("●ACT", { exact: true })).toHaveCount(0);
       await pad.getByText("✗DOWN").first().click();
@@ -241,6 +247,7 @@ for (const viewport of screens) {
       ).toBe(true);
       await pad.getByText("✗UNCON").click();
       await pad.getByRole("button", { name: "PIKE", exact: true }).click();
+      if (mobile) await pad.getByRole("button", { name: "PIKE cond and details", exact: true }).click();
       await pad.getByRole("button", { name: "SMOKE 2 spent" }).click();
       await page.keyboard.press("r");
       await expect(pad.locator(".confirm")).toBeVisible();
@@ -255,7 +262,9 @@ for (const viewport of screens) {
       await expect(round).toHaveText("rnd 01/06");
       await expect(pad.locator(".tracks [aria-pressed=true]")).toHaveCount(0);
       await expect(pad.locator('[data-state="OK"]')).toHaveCount(12);
-      await expect(pad.locator(".crew .tui-pip-btn[data-filled=true]")).toHaveCount(14);
+      await expect(pad.locator(".crew tr[data-selected] .tui-pip-btn[data-filled=true]")).toHaveCount(14);
+      if (mobile)
+        await expect(pad.locator(".phone-stats:visible .tui-pip-btn[data-filled=true]")).toHaveCount(3);
     });
 
     test("sheet references, direct and inspected flags, single-page PDF", async ({ page }) => {
@@ -334,9 +343,14 @@ for (const viewport of screens) {
             expect(mobile ? tile.top - rects[i].bottom : tile.left - rects[i].right).toBeCloseTo(paneGap);
           }
           if (mobile && path.endsWith("scratchpad")) {
+            for (const crew of ["red", "blue"]) {
+              const section = page.locator('.crew[data-crew="' + crew + '"]');
+              await section.locator(".cond-toggle").first().click();
+            }
+            await expect(page.locator(".phone-stats:visible")).toHaveCount(2);
             expect(
               await page
-                .locator(".tui-pip-btn")
+                .locator(".tui-pip-btn:visible")
                 .evaluateAll((nodes) => nodes.every((n) => n.clientWidth >= 24 && n.clientHeight >= 36)),
             ).toBe(true);
           }
