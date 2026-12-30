@@ -43,3 +43,27 @@
     min-height: 24px;
   }
 }
+
+/* R5-03: keep whole words in rule-card tables on narrow phones. */
+@media screen and (max-width: 359px) {
+  .reader article table {
+    display: block;
+    width: 100%;
+  }
+  .reader article table :is(thead, tbody, tr, th, td) {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+  }
+  .reader article table tr {
+    border-bottom: 1px solid var(--st-border-pane);
+    padding-block: 2px;
+  }
+  .reader article table :is(th, td) {
+    border-bottom: 0;
+    padding-block: 2px;
+  }
+}

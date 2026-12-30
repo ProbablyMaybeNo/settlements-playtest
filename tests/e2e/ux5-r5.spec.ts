@@ -1,0 +1,148 @@
+import { expect, test, type Page } from "@playwright/test";
+
+async function ready(page: Page) {
+  await expect(page.locator("html")).toHaveAttribute("data-shortcuts-ready", "true");
+  await page.evaluate(() => document.fonts.ready);
+}
+
+test.describe("R5 at 320×700", () => {
+  test.use({ viewport: { width: 320, height: 700 }, hasTouch: true });
+
+  test("R5-02: the last setup step keeps its continue action visible without covering content", async ({ page }) => {
+    await page.goto("/testing");
+    await ready(page);
+    await page.getByRole("button", { name: /SETUP TEST BATTLE/ }).first().click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("tab").last().click();
+    const panel = dialog.getByRole("tabpanel");
+    await expect(panel).toContainText("STEP 6 OF 6");
+    const action = dialog.getByRole("link", { name: "[→ open battle setup checklist]", exact: true });
+    await expect(action).toHaveCount(1);
+    await expect(action).toBeInViewport({ ratio: 1 });
+
+    const initial = await panel.evaluate((el) => {
+      const action = document.querySelector('dialog[open] a[href="/battle/setup"]')!;
+      return {
+        scroll: el.scrollTop,
+        panelBottom: el.getBoundingClientRect().bottom,
+        action: action.getBoundingClientRect().toJSON() as DOMRect,
+        dialogBottom: el.closest("dialog")!.getBoundingClientRect().bottom,
+      };
+    });
+    expect(initial.scroll).toBe(0);
+    expect(initial.action.bottom).toBeLessThanOrEqual(initial.dialogBottom);
+    expect(initial.panelBottom).toBeLessThanOrEqual(initial.action.top);
+
+    await panel.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    await expect(action).toBeInViewport({ ratio: 1 });
+    const end = await panel.evaluate((el) => {
+      const p = el.getBoundingClientRect();
+      const items = [...el.querySelectorAll<HTMLElement>("h3, p, li, summary, a, button")]
+        .filter((item) => item.checkVisibility());
+      return {
+        panelTop: p.top,
+        panelBottom: p.bottom,
+        lastBottom: items.at(-1)!.getBoundingClientRect().bottom,
+        padding: parseFloat(getComputedStyle(el).paddingBottom),
+      };
+    });
+    expect(end.padding).toBeGreaterThan(0);
+    expect(end.lastBottom).toBeLessThanOrEqual(end.panelBottom);
+    expect(end.lastBottom).toBeGreaterThan(end.panelTop);
+    await action.click();
+    await expect(page).toHaveURL(/\/battle\/setup$/);
+  });
+
+  test("R5-03: rule-card tables keep whole words without horizontal overflow", async ({ page }) => {
+    await page.goto("/rules/V2-015");
+    await ready(page);
+    const tables = page.locator("article table");
+    await expect(tables.first()).toBeVisible();
+    const result = await tables.evaluateAll((nodes) => {
+      const problems: string[] = [];
+      let cells = 0;
+      for (const table of nodes) {
+        for (const cell of table.querySelectorAll<HTMLElement>("th, td")) {
+          cells++;
+          if (cell.scrollWidth > cell.clientWidth + 1) {
+            problems.push("overflow: " + cell.innerText);
+          }
+          for (const el of [cell, ...cell.querySelectorAll<HTMLElement>("*")]) {
+            const cs = getComputedStyle(el);
+            if (["anywhere", "break-word"].includes(cs.overflowWrap) ||
+                ["break-all", "break-word"].includes(cs.wordBreak) ||
+                cs.hyphens === "auto") {
+              problems.push("break style: " + el.tagName + " " + el.innerText);
+            }
+          }
+          const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            if (!node.parentElement?.checkVisibility()) continue;
+            for (const match of (node.textContent ?? "").matchAll(/[\p{L}\p{N}]+/gu)) {
+              const range = document.createRange();
+              range.setStart(node, match.index!);
+              range.setEnd(node, match.index! + match[0].length);
+              const lines = new Set([...range.getClientRects()]
+                .filter((r) => r.width > 0 && r.height > 0)
+                .map((r) => Math.round(r.top)));
+              if (lines.size > 1) problems.push("split word: " + match[0]);
+            }
+          }
+        }
+      }
+      return {
+        cells,
+        problems,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+    expect(result.cells).toBeGreaterThan(0);
+    expect(result.problems).toEqual([]);
+    expect(result.overflow).toBeLessThanOrEqual(0);
+  });
+});
+
+test.describe("R5 at 1280×800", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  for (const ending of ["both crews", "one crew", "round 6"] as const) {
+    test("R5-04: desktop footer shows battle over after " + ending, async ({ page }) => {
+      await page.goto("/battle/setup");
+      await ready(page);
+      await page.getByRole("button", { name: /start battle with selected crews/ }).click();
+      await expect(page).toHaveURL(/\/battle\/scratchpad$/);
+      await expect(page.locator(".pad")).toBeVisible();
+      await ready(page);
+      const footer = page.getByRole("contentinfo").getByRole("status");
+      await expect(footer).toHaveText(/round \d+ · \d+ ready/);
+      const original = await page.evaluate(() => localStorage.getItem("settlements.scratchpad.v1")!);
+
+      await page.evaluate((ending) => {
+        const key = "settlements.scratchpad.v1";
+        const game = JSON.parse(localStorage.getItem(key)!);
+        if (ending === "round 6") {
+          game.round = 6;
+          game.phase = "END PHASE";
+        } else {
+          for (const side of ending === "both crews" ? ["red", "blue"] : ["red"]) {
+            for (const { id } of game.crews[side].fighters) {
+              game.fighters[id].casualty = "DOWN";
+              game.fighters[id].downRound = 1;
+            }
+          }
+        }
+        localStorage.setItem(key, JSON.stringify(game));
+      }, ending);
+      await page.reload();
+      await ready(page);
+      await expect(page.locator(".battle-over")).toContainText("BATTLE OVER");
+      await expect(footer).toHaveText("BATTLE OVER");
+
+      await page.evaluate((original) => localStorage.setItem("settlements.scratchpad.v1", original), original);
+      await page.reload();
+      await ready(page);
+      await expect(page.locator(".battle-over")).toHaveCount(0);
+      await expect(footer).toHaveText(/round \d+ · \d+ ready/);
+    });
+  }
+});

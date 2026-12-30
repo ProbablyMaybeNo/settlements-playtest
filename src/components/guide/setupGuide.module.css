@@ -101,3 +101,29 @@ dialog.modal { max-width: var(--st-modal-max-guide); }
   .step { break-inside: avoid; margin-block: var(--st-space-group); }
   .step::details-content { content-visibility: visible; }
 }
+
+/* R5-02: keep the last step's continue action outside the scrolling panel on narrow phones. */
+.continue {
+  flex: none;
+  padding: var(--st-space-item) 0;
+  border-bottom: 1px solid var(--st-border-rule);
+  margin-bottom: var(--st-space-item);
+  background: var(--st-surface-raised);
+}
+.continue :global(a.primary) {
+  display: flex;
+  align-items: center;
+  min-height: var(--st-touch-min);
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--st-space-item);
+  color: var(--st-text-bright);
+  line-height: var(--st-leading-ui);
+}
+@media print {
+  .continue { display: none; }
+}
+
+.finish {
+  padding-bottom: calc(var(--st-space-group) + var(--st-space-item));
+}
