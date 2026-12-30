@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { screens } from "./tui";
 
 async function inspectStat(page: Page) {
-  const chip = page.locator('article strong button[data-inspect-term="Stat"]').first();
+  const chip = page.locator('article strong [data-inspect-term="Stat"]').first();
   await expect(chip).toHaveText("Stat");
   await chip.click();
   const panel = page.getByRole("complementary", { name: "Keyword inspector" });
