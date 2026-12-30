@@ -22,7 +22,7 @@ export function SetupGuide(props: Props) {
   );
 }
 
-function StepBody({ step, onOpenCard }: { step: SetupStep; onOpenCard?: OpenCard }) {
+function StepBody({ step, onOpenCard, separatePrimary = false }: { step: SetupStep; onOpenCard?: OpenCard; separatePrimary?: boolean }) {
   return (
     <div className={styles.body}>
       {step.formula && <strong>{step.formula}</strong>}
@@ -78,7 +78,7 @@ function StepBody({ step, onOpenCard }: { step: SetupStep; onOpenCard?: OpenCard
       </div>
       {(!onOpenCard || step.id !== "finish") && (
         <div className={styles.row}>
-          {step.links?.map(({ href, label, primary }) => (
+          {step.links?.filter(({ primary }) => !separatePrimary || !primary).map(({ href, label, primary }) => (
             <Link key={href} href={href} className={primary ? "primary" : undefined}>
               [{label}]
             </Link>
@@ -168,8 +168,22 @@ function Steps({ mobile, onOpenCard }: { mobile: boolean; onOpenCard: OpenCard }
   );
 }
 
+function subscribeNarrow(update: () => void) {
+  const query = matchMedia("screen and (max-width: 359px)");
+  query.addEventListener("change", update);
+  return () => query.removeEventListener("change", update);
+}
+function narrowSnapshot() {
+  return matchMedia("screen and (max-width: 359px)").matches;
+}
+
 function GuideModal({ onDismiss }: { onDismiss: () => void }) {
   const [index, setIndex] = useState(0);
+  const narrow = useSyncExternalStore(subscribeNarrow, narrowSnapshot, () => false);
+  const finishAction =
+    narrow && setupSteps[index].id === "finish"
+      ? setupSteps[index].links?.find((link) => link.primary)
+      : undefined;
   const tabs = useRef<HTMLDivElement>(null);
   const count = setupSteps.length;
   function focusTab(target: number) {
@@ -220,7 +234,7 @@ function GuideModal({ onDismiss }: { onDismiss: () => void }) {
       {setupSteps.map((step, i) => (
         <div
           key={step.id}
-          className={styles.panel}
+          className={finishAction && index === i ? `${styles.panel} ${styles.finish}` : styles.panel}
           role="tabpanel"
           hidden={index !== i}
           id={"setup-panel-" + i}
@@ -246,11 +260,18 @@ function GuideModal({ onDismiss }: { onDismiss: () => void }) {
                 </span>
                 <small>{step.estimate}</small>
               </h3>
-              <StepBody step={step} />
+              <StepBody step={step} separatePrimary={!!finishAction && index === i} />
             </>
           )}
         </div>
       ))}
+      {finishAction && (
+        <div className={styles.continue} data-print="hide">
+          <Link href={finishAction.href} className="primary">
+            [{finishAction.label}]
+          </Link>
+        </div>
+      )}
       <div className={styles.controls} data-print="hide">
         <button disabled={!index} onClick={() => move(index - 1)}>
           [← prev]
