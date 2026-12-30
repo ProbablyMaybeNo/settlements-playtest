@@ -5,6 +5,9 @@ import { flushSync } from "react-dom";
 import styles from "./terminal.module.css";
 
 let sequence = 0;
+let closing: { id: number; href: string } | null = null;
+let traversing = false;
+let afterTraversal: Array<() => void> = [];
 
 type Props = {
   title: string;
@@ -19,20 +22,19 @@ export function Dialog({ title, children, onDismiss, form, className, titleActio
   const ref = useRef<HTMLDialogElement>(null);
   const dismissRef = useRef(onDismiss);
   const alive = useRef(true);
+  const leaving = useRef(false);
   useEffect(() => {
     dismissRef.current = onDismiss;
   }, [onDismiss]);
 
   useEffect(() => {
     const id = ++sequence;
+    const href = window.location.href;
+    let released = false;
+    const owns = () => window.history.state?.settlementsDialog === id && window.location.href === href;
     const arm = () => {
       window.history.pushState({ ...(window.history.state ?? {}), settlementsDialog: id }, "");
     };
-    try {
-      arm();
-    } catch {
-      return;
-    }
     function onPop() {
       if (window.history.state?.settlementsDialog === id) return;
       flushSync(() => dismissRef.current());
@@ -45,9 +47,66 @@ export function Dialog({ title, children, onDismiss, form, className, titleActio
         }
       }
     }
-    window.addEventListener("popstate", onPop);
+    function start() {
+      if (released) return;
+      try {
+        // A dialog replacing another one takes over its history entry.
+        if (closing && closing.href === window.location.href &&
+            window.history.state?.settlementsDialog === closing.id) {
+          closing = null;
+          window.history.replaceState({ ...window.history.state, settlementsDialog: id }, "");
+        } else {
+          arm();
+        }
+      } catch {
+        return;
+      }
+      window.addEventListener("popstate", onPop);
+    }
+    if (traversing) {
+      afterTraversal.push(start);
+    } else {
+      start();
+    }
     return () => {
+      released = true;
+      afterTraversal = afterTraversal.filter((fn) => fn !== start);
       window.removeEventListener("popstate", onPop);
+      if (!owns()) return;
+      // A link closes some dialogs before the router commits the destination.
+      if (leaving.current) return;
+      const entry = { id, href };
+      closing = entry;
+      // Let a replacement dialog, or a following navigation, settle first.
+      queueMicrotask(() => {
+        if (closing !== entry) return;
+        closing = null;
+        if (!owns()) return;
+        traversing = true;
+        const focused = document.activeElement;
+        const done = () => {
+          window.removeEventListener("popstate", done);
+          traversing = false;
+          const queued = afterTraversal;
+          afterTraversal = [];
+          for (const fn of queued) fn();
+          requestAnimationFrame(() => {
+            // History traversal can reset the focus restored when the dialog closed.
+            if (
+              window.location.href === href &&
+              !document.querySelector("dialog[open]") &&
+              focused instanceof HTMLElement &&
+              focused.isConnected &&
+              focused !== document.body &&
+              (document.activeElement === document.body || document.activeElement === null)
+            ) {
+              focused.focus({ preventScroll: true });
+            }
+          });
+        };
+        window.addEventListener("popstate", done);
+        window.history.back();
+      });
     };
   }, []);
 
@@ -87,6 +146,17 @@ export function Dialog({ title, children, onDismiss, form, className, titleActio
       aria-modal="true"
       aria-labelledby="dialog-title"
       className={`${styles.dialog} ${className ?? ""}`}
+      onClickCapture={(event) => {
+        leaving.current = false;
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = (event.target as Element).closest<HTMLAnchorElement>("a[href]");
+        if (!link || (link.target && link.target !== "_self") || link.hasAttribute("download")) return;
+        const destination = new URL(link.href, window.location.href);
+        if (destination.href !== window.location.href) leaving.current = true;
+      }}
+      onKeyDownCapture={() => {
+        leaving.current = false;
+      }}
       onCancel={(event) => {
         event.preventDefault();
         onDismiss();

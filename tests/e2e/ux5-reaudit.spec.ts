@@ -221,6 +221,7 @@ test("N-02: end line names the winner and report prefills the wipe-out", async (
     await expect(dialog.getByLabel("Any withdrawal or wipe-out?")).toHaveValue(c.ending);
     await dialog.getByRole("button", { name: "[esc] close" }).click();
     await expect(dialog).toHaveCount(0);
+    await page.waitForFunction(() => !window.history.state?.settlementsDialog);
   }
 });
 

@@ -552,3 +552,12 @@
 @media screen and (max-width: 459px) {
   .battle .battle-over-both .battle-over-prefix { display: none; }
 }
+
+/* R3-03: ended desktop games show every fighter; the outer view scrolls if needed. */
+@media screen and (min-width: 1024px) {
+  .battle:has(.battle-over),
+  .battle:has(.battle-over) .pad:has(.battle-over) { height: auto; min-height: 100%; }
+  .battle .pad:has(.battle-over) { grid-template-rows: auto minmax(max-content, 1fr); }
+  .battle .pad:has(.battle-over) .crew { max-height: none; min-height: max-content; }
+  .battle .pad:has(.battle-over) .crew > .tui-pane-body { flex: 1 0 auto; overflow: visible; }
+}

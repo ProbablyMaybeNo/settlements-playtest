@@ -187,8 +187,35 @@ for (const [width, height] of [
     await panel.getByText(/battle report/).click();
     await checkTui(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    const problems = await panel.locator("*:visible").evaluateAll((nodes) =>
-      nodes.flatMap((node) => {
+    const problems = await panel.locator("*:visible").evaluateAll((nodes) => {
+      // Transparent touch extensions may add a few pixels without moving visible content.
+      // Measure the same nodes with those horizontal extensions removed to retain the content check.
+      const layers = [...document.querySelectorAll<HTMLElement>("[data-hit-area]")].filter(
+        (el) => el.dataset.hitArea !== "none",
+      );
+      const saved = layers.map((el) => ({
+        el,
+        left: el.style.getPropertyValue("--hit-left"),
+        width: el.style.getPropertyValue("--hit-width"),
+      }));
+      const expandedHitAreas = new Set<Element>();
+      if (layers.length) {
+        try {
+          for (const { el } of saved) {
+            el.style.setProperty("--hit-left", "0px");
+            el.style.setProperty("--hit-width", "100%");
+          }
+          for (const node of nodes) {
+            if (!node.clientWidth || node.scrollWidth <= node.clientWidth + 1) expandedHitAreas.add(node);
+          }
+        } finally {
+          for (const { el, left, width } of saved) {
+            el.style.setProperty("--hit-left", left);
+            el.style.setProperty("--hit-width", width);
+          }
+        }
+      }
+      return nodes.flatMap((node) => {
         const css = getComputedStyle(node);
         const rect = node.getBoundingClientRect();
         if (
@@ -196,15 +223,15 @@ for (const [width, height] of [
           css.boxShadow !== "none" ||
           css.animationName !== "none" ||
           css.transitionDuration !== "0s" ||
-          (node.clientWidth && node.scrollWidth > node.clientWidth + 1) ||
+          (node.clientWidth && node.scrollWidth > node.clientWidth + 1 && !expandedHitAreas.has(node)) ||
           (node.matches(".tui-pip-btn") &&
             (rect.width < 24 || rect.height < (innerWidth < 768 ? 36 : 24)))
         ) {
           return [node.outerHTML.slice(0, 140)];
         }
         return [];
-      }),
-    );
+      });
+    });
     expect(problems).toEqual([]);
   });
 }

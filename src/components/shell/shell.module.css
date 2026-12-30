@@ -145,3 +145,8 @@
 
 /* UX 5/5 F-09 */
 .status button { min-height: 24px; }
+
+/* R3-03: let the outer desktop view scroll when an ended battle needs more room. */
+@media screen and (min-width: 1024px) {
+  .content:has(:global(.battle .battle-over)) { overflow-y: auto; }
+}
