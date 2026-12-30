@@ -9,6 +9,38 @@ let closing: { id: number; href: string } | null = null;
 let traversing = false;
 let afterTraversal: Array<() => void> = [];
 
+let cancelLinkNavigation: (() => void) | null = null;
+
+// Commit the destination of a dialog link into the dialog's existing history entry.
+function replaceNextLinkNavigation(id: number | undefined) {
+  cancelLinkNavigation?.();
+  if (!id || window.history.state?.settlementsDialog !== id) return;
+  const history = window.history;
+  const original = history.pushState;
+  const source = window.location.href;
+
+  function cancel() {
+    if (history.pushState === wrapped) history.pushState = original;
+    window.removeEventListener("popstate", cancel);
+    if (cancelLinkNavigation === cancel) cancelLinkNavigation = null;
+  }
+  function wrapped(this: History, data: unknown, unused: string, url?: string | URL | null) {
+    cancel();
+    if (
+      window.location.href === source &&
+      history.state?.settlementsDialog === id &&
+      url != null &&
+      new URL(String(url), source).href !== source
+    ) {
+      return history.replaceState(data, unused, url);
+    }
+    return original.call(history, data, unused, url);
+  }
+  history.pushState = wrapped;
+  cancelLinkNavigation = cancel;
+  window.addEventListener("popstate", cancel);
+}
+
 type Props = {
   title: string;
   children: ReactNode;
@@ -23,12 +55,14 @@ export function Dialog({ title, children, onDismiss, form, className, titleActio
   const dismissRef = useRef(onDismiss);
   const alive = useRef(true);
   const leaving = useRef(false);
+  const dialogId = useRef<number | undefined>(undefined);
   useEffect(() => {
     dismissRef.current = onDismiss;
   }, [onDismiss]);
 
   useEffect(() => {
     const id = ++sequence;
+    dialogId.current = id;
     const href = window.location.href;
     let released = false;
     const owns = () => window.history.state?.settlementsDialog === id && window.location.href === href;
@@ -75,6 +109,7 @@ export function Dialog({ title, children, onDismiss, form, className, titleActio
       if (!owns()) return;
       // A link closes some dialogs before the router commits the destination.
       if (leaving.current) return;
+      cancelLinkNavigation?.();
       const entry = { id, href };
       closing = entry;
       // Let a replacement dialog, or a following navigation, settle first.
@@ -148,11 +183,17 @@ export function Dialog({ title, children, onDismiss, form, className, titleActio
       className={`${styles.dialog} ${className ?? ""}`}
       onClickCapture={(event) => {
         leaving.current = false;
+        cancelLinkNavigation?.();
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         const link = (event.target as Element).closest<HTMLAnchorElement>("a[href]");
         if (!link || (link.target && link.target !== "_self") || link.hasAttribute("download")) return;
         const destination = new URL(link.href, window.location.href);
-        if (destination.href !== window.location.href) leaving.current = true;
+        if (destination.href !== window.location.href) {
+          leaving.current = true;
+          if (destination.origin === window.location.origin) {
+            replaceNextLinkNavigation(dialogId.current);
+          }
+        }
       }}
       onKeyDownCapture={() => {
         leaving.current = false;

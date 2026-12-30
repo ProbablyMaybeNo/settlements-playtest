@@ -104,3 +104,14 @@
   .index :global(.tui-pane-title) { padding-inline: 2px; }
   .index :global(.tui-pane-ctrl) button { padding-inline: 0; }
 }
+
+/* R4-01: make room for the 44px search input below the mode tabs. */
+@media screen and (max-width: 1023px) {
+  .tools {
+    top: calc(100% + 6px);
+    height: 44px;
+  }
+  .index:has(.tools) > :global(.tui-pane-body) {
+    margin-top: 50px;
+  }
+}

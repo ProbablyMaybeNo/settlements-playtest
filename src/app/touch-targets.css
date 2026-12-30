@@ -44,3 +44,21 @@
     height: 44px;
   }
 }
+
+/* R4-01: give the Rules search field and adjacent condition controls distinct touch areas. */
+@media screen and (max-width: 1023px) {
+  html body input#search-rules {
+    box-sizing: border-box;
+    height: 44px;
+    min-height: 44px;
+  }
+  html body .battle .pad .crew .tracks > span > button[aria-label^="Toggle "]:has(+ button[data-inspect-id]) {
+    margin-right: 6px;
+  }
+  html body .battle .pad .crew .tracks > span:has(> button[aria-label^="Toggle "]) {
+    margin-right: 6px;
+  }
+  html body .battle .pad .crew .tracks:has(> span > button[aria-label^="Toggle "]) {
+    row-gap: 6px;
+  }
+}
