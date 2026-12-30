@@ -1,5 +1,63 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import cards from "../../src/data/generated/cards.json";
+
+async function checkRuleTables(page: Page, id: string, stacked: boolean) {
+  const tables = page.locator("article table");
+  await expect(tables.first()).toBeVisible();
+  const result = await tables.evaluateAll((nodes, stacked) => {
+      const problems: string[] = [];
+      let cells = 0;
+      for (const table of nodes) {
+        const firstCell = table.querySelector("td");
+        const expected = stacked ? "block" : "table-cell";
+        if (firstCell && getComputedStyle(firstCell).display !== expected) {
+          problems.push("layout: expected " + expected + ", got " + getComputedStyle(firstCell).display);
+        }
+        for (const cell of table.querySelectorAll<HTMLElement>("th, td")) {
+          cells++;
+          if (cell.scrollWidth > cell.clientWidth + 1) {
+            problems.push("overflow: " + cell.innerText);
+          }
+          for (const el of [cell, ...cell.querySelectorAll<HTMLElement>("*")]) {
+            const cs = getComputedStyle(el);
+            if (["anywhere", "break-word"].includes(cs.overflowWrap) ||
+                ["break-all", "break-word"].includes(cs.wordBreak) ||
+                cs.hyphens === "auto") {
+              problems.push("break style: " + el.tagName + " " + el.innerText);
+            }
+          }
+          const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            if (!node.parentElement?.checkVisibility()) continue;
+            for (const match of (node.textContent ?? "").matchAll(/[\p{L}\p{N}]+/gu)) {
+              const range = document.createRange();
+              range.setStart(node, match.index!);
+              range.setEnd(node, match.index! + match[0].length);
+              const lines = new Set([...range.getClientRects()]
+                .filter((r) => r.width > 0 && r.height > 0)
+                .map((r) => Math.round(r.top)));
+              if (lines.size > 1) problems.push("split word: " + match[0]);
+            }
+          }
+        }
+      }
+      return {
+        cells,
+        problems,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    }, stacked);
+  expect(result.cells, id).toBeGreaterThan(0);
+  expect(result.problems, id).toEqual([]);
+  expect(result.overflow, id).toBeLessThanOrEqual(0);
+}
+
+const tableCards = [
+  "V2-015",
+  ...cards.filter((card) => card.id !== "V2-015" && card.ruleHtml.includes("<table")).map((card) => card.id),
+];
+
 async function ready(page: Page) {
   await expect(page.locator("html")).toHaveAttribute("data-shortcuts-ready", "true");
   await page.evaluate(() => document.fonts.ready);
@@ -52,54 +110,6 @@ test.describe("R5 at 320×700", () => {
     await action.click();
     await expect(page).toHaveURL(/\/battle\/setup$/);
   });
-
-  test("R5-03: rule-card tables keep whole words without horizontal overflow", async ({ page }) => {
-    await page.goto("/rules/V2-015");
-    await ready(page);
-    const tables = page.locator("article table");
-    await expect(tables.first()).toBeVisible();
-    const result = await tables.evaluateAll((nodes) => {
-      const problems: string[] = [];
-      let cells = 0;
-      for (const table of nodes) {
-        for (const cell of table.querySelectorAll<HTMLElement>("th, td")) {
-          cells++;
-          if (cell.scrollWidth > cell.clientWidth + 1) {
-            problems.push("overflow: " + cell.innerText);
-          }
-          for (const el of [cell, ...cell.querySelectorAll<HTMLElement>("*")]) {
-            const cs = getComputedStyle(el);
-            if (["anywhere", "break-word"].includes(cs.overflowWrap) ||
-                ["break-all", "break-word"].includes(cs.wordBreak) ||
-                cs.hyphens === "auto") {
-              problems.push("break style: " + el.tagName + " " + el.innerText);
-            }
-          }
-          const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
-          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-            if (!node.parentElement?.checkVisibility()) continue;
-            for (const match of (node.textContent ?? "").matchAll(/[\p{L}\p{N}]+/gu)) {
-              const range = document.createRange();
-              range.setStart(node, match.index!);
-              range.setEnd(node, match.index! + match[0].length);
-              const lines = new Set([...range.getClientRects()]
-                .filter((r) => r.width > 0 && r.height > 0)
-                .map((r) => Math.round(r.top)));
-              if (lines.size > 1) problems.push("split word: " + match[0]);
-            }
-          }
-        }
-      }
-      return {
-        cells,
-        problems,
-        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      };
-    });
-    expect(result.cells).toBeGreaterThan(0);
-    expect(result.problems).toEqual([]);
-    expect(result.overflow).toBeLessThanOrEqual(0);
-  });
 });
 
 test.describe("R5 at 1280×800", () => {
@@ -143,6 +153,32 @@ test.describe("R5 at 1280×800", () => {
       await ready(page);
       await expect(page.locator(".battle-over")).toHaveCount(0);
       await expect(footer).toHaveText(/round \d+ · \d+ ready/);
+    });
+  }
+});
+
+test.describe("R5-03 / R6-01: rule-card tables at every width", () => {
+  test.describe.configure({ mode: "parallel" });
+  const viewports = [
+    { width: 320, height: 700 },
+    { width: 390, height: 844 },
+    { width: 768, height: 1024 },
+    { width: 1280, height: 800 },
+  ];
+  for (const viewport of viewports) {
+    test.describe(viewport.width + "×" + viewport.height, () => {
+      test.use({ viewport, hasTouch: viewport.width < 1024 });
+      for (let offset = 0; offset < tableCards.length; offset += 24) {
+        const group = tableCards.slice(offset, offset + 24);
+        test("R5-03 / R6-01: rule-card tables keep whole words without horizontal overflow (" + group[0] + "–" + group[group.length - 1] + ")", async ({ page }) => {
+          test.setTimeout(120000);
+          for (const id of group) {
+            await page.goto("/rules/" + id);
+            await ready(page);
+            await checkRuleTables(page, id, viewport.width < 360);
+          }
+        });
+      }
     });
   }
 });

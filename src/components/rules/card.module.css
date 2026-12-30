@@ -44,7 +44,23 @@
   }
 }
 
-/* R5-03: keep whole words in rule-card tables on narrow phones. */
+/* R5-03, R6-01: keep whole words in rule-card tables at every screen width. */
+@media screen {
+  .reader article table,
+  .reader article table * {
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+  }
+}
+@media screen and (min-width: 360px) {
+  .reader article table { table-layout: auto; }
+  .reader article table tr > :first-child {
+    min-width: min-content;
+  }
+}
+
+/* R5-03: stack rule-card table rows on narrow phones. */
 @media screen and (max-width: 359px) {
   .reader article table {
     display: block;
