@@ -182,3 +182,98 @@ test.describe("R5-03 / R6-01: rule-card tables at every width", () => {
     });
   }
 });
+
+for (const viewport of [
+  { width: 1280, height: 800 },
+  { width: 768, height: 1024 },
+  { width: 390, height: 844 },
+  { width: 320, height: 700 },
+]) {
+  test.describe("R6 inline glossary links at " + viewport.width, () => {
+    test.use({ viewport, hasTouch: viewport.width < 1024 });
+
+    test("R6: inline glossary links keep the height of plain text lines", async ({ page }) => {
+      await page.goto("/rules/V2-015");
+      await ready(page);
+      const result = await page.locator("article table").first().evaluate((table) => {
+        const plain = (table as HTMLTableElement).tBodies[0].rows[0].cells[1];
+        const textRects = (root: Element) => {
+          const rects: DOMRect[] = [];
+          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            if (!node.parentElement?.checkVisibility() || !node.textContent?.trim()) continue;
+            for (const match of node.textContent.matchAll(/\S+/g)) {
+              const range = document.createRange();
+              range.setStart(node, match.index!);
+              range.setEnd(node, match.index! + match[0].length);
+              rects.push(...[...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0));
+            }
+          }
+          return rects;
+        };
+        const lines = (root: Element) => {
+          const tops: number[] = [];
+          for (const rect of textRects(root).sort((a, b) => a.top - b.top)) {
+            if (!tops.some((top) => Math.abs(top - rect.top) < 2)) tops.push(rect.top);
+          }
+          return tops;
+        };
+        const plainRects = textRects(plain);
+        const plainLines = lines(plain);
+        const problems: string[] = [];
+        const terms = [...table.querySelectorAll<HTMLElement>("[data-inspect-term]")];
+        for (const term of terms) {
+          const name = term.textContent;
+          const cell = term.closest("td")!;
+          const cs = getComputedStyle(term);
+          const rect = term.getBoundingClientRect();
+          if (cs.display !== "inline") problems.push(name + ": display " + cs.display);
+          for (const prop of [cs.paddingTop, cs.paddingBottom, cs.marginTop, cs.marginBottom]) {
+            if (parseFloat(prop) !== 0) problems.push(name + ": vertical padding or margin " + prop);
+          }
+          if (cs.lineHeight !== getComputedStyle(plain).lineHeight) {
+            problems.push(name + ": line-height " + cs.lineHeight);
+          }
+          if (Math.abs(rect.height - plainRects[0].height) > 1) {
+            problems.push(name + ": height " + rect.height + " vs " + plainRects[0].height);
+          }
+          const cellText = textRects(cell);
+          for (const text of cellText) {
+            if (Math.abs(text.height - plainRects[0].height) > 1) {
+              problems.push(name + ": text height " + text.height);
+            }
+          }
+          const tops = lines(cell);
+          const plainStep = plainLines.length > 1
+            ? plainLines[1] - plainLines[0]
+            : parseFloat(getComputedStyle(plain).lineHeight);
+          for (let i = 1; i < tops.length; i++) {
+            if (Math.abs(tops[i] - tops[i - 1] - plainStep) > 1) {
+              problems.push(name + ": line spacing " + (tops[i] - tops[i - 1]) + " vs " + plainStep);
+            }
+          }
+          const cellStyle = getComputedStyle(cell);
+          const plainStyle = getComputedStyle(plain);
+          const first = tops[0] - cell.getBoundingClientRect().top - parseFloat(cellStyle.paddingTop);
+          const plainFirst = plainLines[0] - plain.getBoundingClientRect().top - parseFloat(plainStyle.paddingTop);
+          if (Math.abs(first - plainFirst) > 1) {
+            problems.push(name + ": first line offset " + first + " vs " + plainFirst);
+          }
+        }
+        return { count: terms.length, problems, standalone: table.querySelector("tbody td a")?.hasAttribute("data-inline-link") };
+      });
+      expect(result.count).toBe(3);
+      expect(result.problems).toEqual([]);
+      expect(result.standalone).toBe(false);
+
+      const glossary = page.getByRole("article").getByRole("button", { name: "Agile", exact: true });
+      await glossary.focus();
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("complementary", { name: "Keyword inspector" })).toContainText("Agile");
+      await page.keyboard.press("Escape");
+      await glossary.focus();
+      await page.keyboard.press("Space");
+      await expect(page.getByRole("complementary", { name: "Keyword inspector" })).toContainText("Agile");
+    });
+  });
+}

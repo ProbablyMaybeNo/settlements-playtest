@@ -19,7 +19,7 @@ import styles from "./inspect.module.css";
 
 type Inspection = {
   entry: GlossaryEntry;
-  trigger: HTMLButtonElement;
+  trigger: HTMLElement;
   flag?: "direct" | "drawer";
   nested?: GlossaryEntry;
 };
@@ -46,7 +46,7 @@ function cardEntry(card: Card): GlossaryEntry {
 }
 
 export function InspectChip(
-  props: { entry: GlossaryEntry; label?: string } | { card: Card; label?: string },
+  props: { entry: GlossaryEntry; label?: string; inline?: boolean } | { card: Card; label?: string; inline?: boolean },
 ) {
   const entry = "entry" in props ? props.entry : cardEntry(props.card);
   const label = props.label ?? entry.term;
@@ -56,30 +56,55 @@ export function InspectChip(
   const nested = useContext(Inside);
   if (nested && inspection?.nested) {
     return (
-      <Link className={styles.chip} href={`/rules/${entry.id}${suffix}`} onNavigate={() => show(null)}>
+      <Link className={styles.chip} data-inline-link={props.inline ? "" : undefined} href={`/rules/${entry.id}${suffix}`} onNavigate={() => show(null)}>
         {entry.term}
       </Link>
     );
   }
+  const common = {
+    id: chipId,
+    "aria-label": label === "?" ? "Inspect " + entry.term : undefined,
+    className: styles.chip,
+    "data-inspect-id": entry.id,
+    "data-hint": definition(entry),
+    "data-inspect-term": entry.term,
+    "aria-expanded": expanded,
+    "aria-controls": id,
+    onClick: ({ currentTarget: trigger }: { currentTarget: HTMLElement }) => {
+      if (nested && inspection) return show({ ...inspection, nested: entry });
+      show(expanded ? null : { entry, trigger });
+    },
+  };
   return (
     <>
-      <button
-        id={chipId}
-        aria-label={label === "?" ? "Inspect " + entry.term : undefined}
-        type="button"
-        className={styles.chip}
-        data-inspect-id={entry.id}
-        data-hint={definition(entry)}
-        data-inspect-term={entry.term}
-        aria-expanded={expanded}
-        aria-controls={id}
-        onClick={({ currentTarget: trigger }) => {
-          if (nested && inspection) return show({ ...inspection, nested: entry });
-          show(expanded ? null : { entry, trigger });
-        }}
-      >
-        {label}
-      </button>
+      {props.inline ? (
+        // Native buttons cannot form inline boxes, so inline glossary terms use an accessible span.
+        <span
+          {...common}
+          role="button"
+          tabIndex={0}
+          data-inline-link=""
+          data-print="hide"
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              if (event.key === "Enter" && !event.repeat) event.currentTarget.click();
+            }
+          }}
+          onKeyUp={(event) => {
+            if (event.key === " ") {
+              event.preventDefault();
+              event.currentTarget.click();
+            }
+          }}
+        >
+          {label}
+        </span>
+      ) : (
+        <button {...common} type="button">
+          {label}
+        </button>
+      )}
       <span className={styles.print}>{label}</span>
     </>
   );
@@ -87,13 +112,13 @@ export function InspectChip(
 
 const Inside = createContext(false);
 
-function chip(entry: GlossaryEntry, key: number) {
-  return <InspectChip key={key} entry={entry} />;
+function chip(entry: GlossaryEntry, key: number, inline = false) {
+  return <InspectChip key={key} entry={entry} inline={inline} />;
 }
 
-export function RichRuleText({ html, owner, underPageTitle = false }: { html: string; owner?: string; underPageTitle?: boolean }) {
+export function RichRuleText({ html, owner, underPageTitle = false, inlineLinks = false }: { html: string; owner?: string; underPageTitle?: boolean; inlineLinks?: boolean }) {
   const { suffix } = useContext(Inspect)!;
-  return <div className={styles.prose}>{annotateHtml(html, chip, owner, suffix, underPageTitle)}</div>;
+  return <div className={styles.prose}>{annotateHtml(html, chip, owner, suffix, underPageTitle, inlineLinks)}</div>;
 }
 
 export function InspectFlag({ card }: { card: Card }) {
@@ -136,7 +161,7 @@ export function InlineInspector() {
         show(null);
         // React restores the previously focused element after layout cleanup.
         // Leave deliberate focus changes to other controls alone.
-        if (!e.target.closest("a,button,input,select,textarea,summary"))
+        if (!e.target.closest("a,button,input,select,textarea,summary,[data-inline-link]"))
           requestAnimationFrame(() => trigger?.focus({ preventScroll: true }));
       }
     }

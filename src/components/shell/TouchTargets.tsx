@@ -124,7 +124,8 @@ export function TouchTargets() {
           const top = (base.top + base.bottom - height) / 2;
           targets.push({
             el, base,
-            area: { left, top, right: left + width, bottom: top + height },
+            // Inline sentence links use their visible text as the target and remain obstacles for nearby controls.
+            area: el.hasAttribute("data-inline-link") ? { ...base } : { left, top, right: left + width, bottom: top + height },
             clip: clipOf(el.parentElement),
             group: el.parentElement ? groups.get(el.parentElement) ?? null : null,
             root: el.closest("dialog"),
@@ -193,7 +194,7 @@ export function TouchTargets() {
         const { el, area } = target;
         const r = el.getBoundingClientRect();
         const field = el.matches("input, select, textarea");
-        const supported = !field && el.matches("button, a[href], summary") &&
+        const supported = !field && !el.hasAttribute("data-inline-link") && el.matches("button, a[href], summary") &&
           !el.parentElement?.closest('[class*="password"]');
         const kind = !supported ? "none" :
           el.matches("a[data-result]") ? "result" :

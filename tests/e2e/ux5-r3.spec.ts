@@ -45,7 +45,16 @@ async function checkTargets(page: Page, label: string) {
     const allControls = [...root.querySelectorAll<HTMLElement>(
       'a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="tab"]',
     )];
+    const isInlineSentenceLink = (el: Element) => {
+        const block = el.closest("article :is(p, li, td, th)");
+        if (!block || !el.matches("a[href], [data-inspect-id]")) return false;
+        const copy = block.cloneNode(true) as Element;
+        copy.querySelectorAll("a[href], [data-inspect-id], ul, ol").forEach((node) => node.remove());
+        return /[\p{L}\p{N}]/u.test(copy.textContent ?? "");
+      };
     for (const el of allControls) {
+      // Inline links within sentences are exempt from the minimum target size.
+      if (isInlineSentenceLink(el)) continue;
       if (!el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
       // The off-screen keyboard skip link is the existing agreed exception.
       if (el.getAttribute("href") === "#content") continue;
@@ -217,6 +226,13 @@ async function checkSeparateHitAreas(page: Page, label: string) {
       Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 &&
       Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
 
+    const isInlineSentenceLink = (el: Element) => {
+        const block = el.closest("article :is(p, li, td, th)");
+        if (!block || !el.matches("a[href], [data-inspect-id]")) return false;
+        const copy = block.cloneNode(true) as Element;
+        copy.querySelectorAll("a[href], [data-inspect-id], ul, ol").forEach((node) => node.remove());
+        return /[\p{L}\p{N}]/u.test(copy.textContent ?? "");
+      };
     const items = [...root.querySelectorAll<HTMLElement>(selector)].flatMap((el) => {
       const r = el.getBoundingClientRect();
       if (!r.width || !r.height || el.getAttribute("href") === "#content" ||
@@ -298,7 +314,7 @@ async function checkSeparateHitAreas(page: Page, label: string) {
         right: source.right - (source.width - w) / 2,
         bottom: source.bottom - (source.height - h) / 2,
       };
-      return [{ name, area, desired, visible: clipped(area), clippedDesired: clipped(desired), group }];
+      return [{ name, area, desired, visible: clipped(area), clippedDesired: clipped(desired), group, inline: isInlineSentenceLink(el) }];
     });
 
     let overlaps = 0;
@@ -324,6 +340,8 @@ async function checkSeparateHitAreas(page: Page, label: string) {
       }
     }
     items.forEach((item, index) => {
+      // Inline sentence links are exempt from minimum sizes, but still checked for overlap above.
+      if (item.inline) return;
       const minimum = dense.has(index) ? 24 : 44;
       const width = item.area.right - item.area.left;
       const height = item.area.bottom - item.area.top;

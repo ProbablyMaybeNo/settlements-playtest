@@ -83,3 +83,29 @@
     padding-block: 2px;
   }
 }
+
+/* R6: inline sentence links flow with the surrounding text. */
+@media screen {
+  html body .reader.reader article [data-inline-link] {
+    display: inline;
+    font: inherit;
+    line-height: inherit;
+    vertical-align: baseline;
+    height: auto;
+    width: auto;
+    min-height: 0;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    cursor: pointer;
+  }
+  html body .reader.reader article span[data-inline-link]:hover {
+    color: var(--st-text-bright);
+    background-color: var(--st-surface-hover);
+  }
+  html body .reader.reader article span[data-inline-link]:active {
+    color: var(--st-text-inverse);
+    background-color: var(--st-surface-inverse);
+  }
+}
